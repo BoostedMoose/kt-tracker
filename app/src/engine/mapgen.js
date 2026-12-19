@@ -50,6 +50,8 @@
 //       frame?: { origin, rot },             // custom pieces: research frame → local frame (mapgen-sets.js)
 //       traits?: ['heavy' | 'light' | 'vantage' | 'exposed' | 'obscuring' | …],   // terrain traits: used by the
 //                                            // sight model below (and shown in the legend)
+//       h?: 2.5,                             // height of the piece (top of its walls) in inches, if known
+//       levels?: [2.5, 5],                   // heights of its Vantage levels above the killzone floor, if known
 //       look?: 'rubble' | …, access?: 'hatch' | 'breach',   // display only
 //       color?: '#8a5532',                   // wall colour on the map
 //     }],
@@ -63,8 +65,15 @@
 //   cover     terrain is intervening within the target's control range (1" from its base); never within 2" of the
 //             shooter; from a Vantage point Light terrain gives no cover (a Conceal order does not hide there)
 //   open      none of these. Exposed terrain is never intervening.
-// Vantage = the `upper` polygon of a piece, or the footprint of a piece with the trait 'vantage'. Heights are not
-// known, so every Vantage counts as at least 2" above the floor; terrain of the shooter's own feature is ignored.
+// Vantage = the `upper` polygon of a piece, or the footprint of a piece with the trait 'vantage'. Its height is the
+// piece's highest `levels` entry; without one it counts as 2" (the lowest band of core/terrain:vantage). From 2" up
+// Light terrain gives no cover and shots count as Accurate 1, from 4" as Accurate 2 (exposure × 1.15 / × 1.3, our
+// weighting). A shooter at height H sees over a blocking piece of known height h when the line from H down to the
+// target (taken as 0.5" tall) passes above h at that piece. Terrain of the shooter's own feature is ignored.
+// Movement (core/movement:climb, :drop, core/terrain:insignificant): Insignificant terrain is walked over; a wall of
+// known height up to 3" can be climbed over (up: at least 2", down: the first 2" of a drop are free); a Light wall
+// that does not block sight counts as such a low wall when its height is not given; other walls are impassable.
+// Reaching a Vantage level costs its height (at least 2") on top of the walk.
 // Positions are points (base centre); "within 1\" of the base" is taken as 1" + baseR from the centre.
 // Sets whose pieces carry no traits keep the plain yes/no model.
 // To add terrain: push a set into TERRAIN_SETS (or pass any set object as config.terrain). A new shape
@@ -408,11 +417,23 @@ export function losSegments(pieces) {
   return out;
 }
 
-/** Segments that block movement: every wall (minus its doors) plus the outline of solid, not walkable footprints. */
+/**
+ * Extra movement (inches) for crossing the walls of a piece: 0 = walked over (Insignificant), a number = climbed over,
+ * Infinity = impassable. core/movement:climb (each climb at least 2" vertical), core/movement:drop (2" of drop ignored).
+ */
+export function climbCost(p) {
+  const tr = p.traits || [];
+  if (!tr.length) return Infinity; // sets without traits: every wall is a wall
+  if (tr.includes('insignificant')) return 0;
+  if (Number.isFinite(p.h)) return p.h <= 3 ? Math.max(2, p.h) + Math.max(0, p.h - 2) : Infinity;
+  return tr.includes('light') && !p.blocksLos ? 2 : Infinity; // a low Light wall of unknown height
+}
+
+/** Segments that block movement: walls that cannot be climbed (minus doors) plus the outline of solid, not walkable footprints. */
 function moveSegments(pieces) {
   const out = [];
   for (const p of pieces) {
-    out.push(...cutDoors(p.walls, p.doors));
+    if (climbCost(p) === Infinity) out.push(...cutDoors(p.walls, p.doors));
     if (p.solid && !p.walkable && p.footprint) out.push(...polyEdges(p.footprint));
   }
   return out;
@@ -509,6 +530,8 @@ function makePiece(def, geo, x, y, a, grid) {
   if (g.upper) p.upper = g.upper;
   if (def.walkable && def.solid) p.walkable = true;
   if (def.traits?.length) p.traits = def.traits.slice();
+  if (Number.isFinite(def.h)) p.h = def.h;
+  if (def.levels?.length) p.levels = def.levels.slice();
   if (grid && def.cells > 0 && g.walls.length) p.edge = gridEdge(g.walls[0], grid);
   return p;
 }
@@ -570,7 +593,9 @@ export function losBlocked(l, segs) {
   return false;
 }
 
-function dijkstra(free, nx, ny, src) {
+// extra: optional cost per cell for cells that are not free floor but can be crossed (climbing over a low wall)
+function dijkstra(free, nx, ny, src, extra = null) {
+  const open = extra ? (k) => free[k] || extra[k] > 0 : (k) => free[k];
   const N = nx * ny;
   const d = new Float64Array(N).fill(1e9);
   const h = [];
@@ -619,9 +644,9 @@ function dijkstra(free, nx, ny, src) {
         const jj = j + b;
         if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) continue;
         const kk = jj * nx + ii;
-        if (!free[kk]) continue;
-        if (a && b && (!free[j * nx + ii] || !free[jj * nx + i])) continue;
-        const nv = v + (a && b ? 0.7071 : 0.5);
+        if (!open(kk)) continue;
+        if (a && b && (!open(j * nx + ii) || !open(jj * nx + i))) continue;
+        const nv = v + (a && b ? 0.7071 : 0.5) + (extra ? extra[kk] : 0);
         if (nv < d[kk]) {
           d[kk] = nv;
           push(kk, nv);
@@ -640,6 +665,10 @@ const sum = (a) => a.reduce((x, y) => x + y, 0);
  *  in cover a Conceal order makes an operative no valid target at all, obscured costs the attacker a success. */
 export const EXPOSURE = Object.freeze({ blocked: 0, cover: 0.3, obscured: 0.5, open: 1 });
 
+/** Weighting of the Vantage bands (Accurate 1 / Accurate 2): our heuristic, like EXPOSURE. */
+export const ACCURATE = Object.freeze({ 1: 1.15, 2: 1.3 });
+const TARGET_Z = 0.5; // height at which a target on the floor is seen (roughly half an operative)
+
 const has = (p, t) => !!p.traits && p.traits.includes(t);
 
 /** True when the pieces carry terrain traits (then the sight classes apply instead of plain yes/no). */
@@ -652,9 +681,10 @@ export function sightModel(pieces, baseR = DEFAULTS.baseR) {
   const soft = [];
   pieces.forEach((p, i) => {
     const n = hard.length;
-    if (p.blocksLos) for (const s of p.walls) hard.push([s[0], s[1], s[2], s[3], i]);
-    if (p.blocksLos && p.doors) for (const s of p.doors) hard.push([s[0], s[1], s[2], s[3], i]);
-    if (p.solid && p.footprint) for (const s of polyEdges(p.footprint)) hard.push([s[0], s[1], s[2], s[3], i]);
+    const ht = Number.isFinite(p.h) ? p.h : Infinity; // unknown height: cannot be seen over
+    if (p.blocksLos) for (const s of p.walls) hard.push([s[0], s[1], s[2], s[3], i, ht]);
+    if (p.blocksLos && p.doors) for (const s of p.doors) hard.push([s[0], s[1], s[2], s[3], i, ht]);
+    if (p.solid && p.footprint) for (const s of polyEdges(p.footprint)) hard.push([s[0], s[1], s[2], s[3], i, ht]);
     if (hard.length > n || has(p, 'exposed')) return; // core/terrain:exposed: never intervening
     const segs = outline(p);
     if (!segs.length) return;
@@ -685,13 +715,23 @@ function crossAt(l, q) {
 
 /**
  * Exposure (EXPOSURE value) of a target at (bx, by) to a shooter at (ax, ay).
- * from: index of the piece the shooter stands on (its own feature is ignored), high: shooter on a Vantage point.
+ * from: index of the piece the shooter stands on (its own feature is ignored); height: the shooter's height above
+ * the floor in inches (true = a Vantage point of unknown height = 2").
  */
-export function sightClass(M, ax, ay, bx, by, from = -1, high = false) {
+export function sightClass(M, ax, ay, bx, by, from = -1, height = 0) {
+  const H = height === true ? 2 : +height || 0;
+  const high = H >= 2; // core/terrain:vantage: at least 2" above the target (targets stand on the floor here)
   const l = [ax, ay, bx, by];
   for (const s of M.hard) {
     if (s[4] === from) continue;
-    if (properCross(l, s) || ptSeg(s[0], s[1], l) < 0.07 || ptSeg(s[2], s[3], l) < 0.07) return EXPOSURE.blocked;
+    if (properCross(l, s) || ptSeg(s[0], s[1], l) < 0.07 || ptSeg(s[2], s[3], l) < 0.07) {
+      if (H > 0 && s[5] < Infinity) {
+        const t = crossAt(l, s);
+        const u = t < 0 ? 0.5 : t;
+        if (H * (1 - u) + TARGET_Z * u > s[5]) continue; // the line passes above this piece
+      }
+      return EXPOSURE.blocked;
+    }
   }
   const len = Math.hypot(bx - ax, by - ay);
   const near = len <= 2 + 2 * M.baseR; // core/concepts:cover: never in cover within 2" of the other operative
@@ -719,10 +759,12 @@ export function sightClass(M, ax, ay, bx, by, from = -1, high = false) {
       }
     }
   }
-  return cover ? EXPOSURE.cover : obscured ? EXPOSURE.obscured : EXPOSURE.open;
+  const e = cover ? EXPOSURE.cover : obscured ? EXPOSURE.obscured : EXPOSURE.open;
+  return high ? Math.min(1, e * (H >= 4 ? ACCURATE[2] : ACCURATE[1])) : e; // Accurate 1 from 2", Accurate 2 from 4"
 }
 
-/** Vantage areas of placed pieces: [{ i, poly, pts }] (pts: positions on it, 1.5" apart, at least its centre). */
+/** Vantage areas of placed pieces: [{ i, poly, pts, h, assumed }] (pts: positions on it, 1.5" apart, at least its
+ *  centre; h: height of the highest level, 2" with assumed = true when the piece gives no levels). */
 export function vantages(pieces) {
   const out = [];
   pieces.forEach((p, i) => {
@@ -733,7 +775,8 @@ export function vantages(pieces) {
     const pts = [];
     for (let x = Math.min(...xs) + 0.5; x < Math.max(...xs); x += 1.5) for (let y = Math.min(...ys) + 0.5; y < Math.max(...ys); y += 1.5) if (pointInPoly(x, y, poly)) pts.push([round6(x), round6(y)]);
     if (!pts.length) pts.push([round6(sum(xs) / xs.length), round6(sum(ys) / ys.length)]);
-    out.push({ i, poly, pts });
+    const known = p.levels?.length > 0;
+    out.push({ i, poly, pts, h: known ? Math.max(...p.levels) : 2, assumed: !known });
   });
   return out;
 }
@@ -810,6 +853,13 @@ export function evaluate(cfg, Z, objectives, pieces) {
   const srcB = [];
   let emptyR = 0;
   let nf = 0;
+  const band = cfg.baseR + 0.06;
+  const climbList = pieces.flatMap((p) => {
+    const c = climbCost(p);
+    return c > 0 && c < Infinity ? cutDoors(p.walls, p.doors).map((seg) => [seg, c]) : [];
+  });
+  const climbs = climbList.length ? climbList : null;
+  const extra = climbs ? new Float32Array(N) : null;
   for (let j = 0; j < ny; j++) {
     for (let i = 0; i < nx; i++) {
       const x = (i + 0.5) * g;
@@ -823,6 +873,19 @@ export function evaluate(cfg, Z, objectives, pieces) {
       const inSolid = solids.some((p) => pointInPoly(x, y, p.footprint));
       const ed = Math.min(x, y, W - x, H - y);
       free[k] = !inSolid && d >= cfg.baseR + 0.06 && ed >= cfg.baseR - 0.01 ? 1 : 0;
+      if (free[k] && climbs) {
+        // within a base radius of a climbable wall: not floor to stand on, but crossable at the climb's cost
+        let c = 0;
+        for (const [seg, cost] of climbs) {
+          const v = ptSeg(x, y, seg);
+          if (v < d) d = v; // still terrain for the "empty mid-field" radius
+          if (v < band && cost > c) c = cost;
+        }
+        if (c) {
+          free[k] = 0;
+          extra[k] = (c * g) / (2 * band); // a straight crossing passes 2 × band / g cells
+        }
+      }
       if (!free[k]) continue;
       nf++;
       const inA = rectDist(x, y, Z.A) === 0;
@@ -844,8 +907,8 @@ export function evaluate(cfg, Z, objectives, pieces) {
     }
   }
   m.emptyR = emptyR;
-  const dA = dijkstra(free, nx, ny, srcA);
-  const dB = dijkstra(free, nx, ny, srcB);
+  const dA = dijkstra(free, nx, ny, srcA, extra);
+  const dB = dijkstra(free, nx, ny, srcB, extra);
   let ra = 0;
   for (let k = 0; k < N; k++) if (free[k] && dA[k] < 1e8) ra++;
   m.reach = nf ? ra / nf : 0;
@@ -882,7 +945,7 @@ export function evaluate(cfg, Z, objectives, pieces) {
         const y = (((k / nx) | 0) + 0.5) * g;
         if (pointInPoly(x, y, v.poly) || polyEdges(v.poly).some((e) => ptSeg(x, y, e) <= 1)) b = d[k];
       }
-      return b;
+      return b + Math.max(2, v.h); // core/movement:climb: the way up counts at least 2"
     };
     const overlooked = (targets, takenBy) => {
       const vs = V.filter(takenBy);
@@ -890,7 +953,7 @@ export function evaluate(cfg, Z, objectives, pieces) {
       let tot = 0;
       for (const q of targets) {
         let e = 0;
-        for (const v of vs) for (const o of v.pts) e = Math.max(e, sightClass(M, o[0], o[1], q[0], q[1], v.i, true));
+        for (const v of vs) for (const o of v.pts) e = Math.max(e, sightClass(M, o[0], o[1], q[0], q[1], v.i, v.h));
         tot += e;
       }
       return tot / targets.length;
@@ -899,7 +962,7 @@ export function evaluate(cfg, Z, objectives, pieces) {
       v.dA = access(dA, v);
       v.dB = access(dB, v);
     }
-    m.vantage = { a: overlooked(pa, (v) => v.dB <= v.dA + 2), b: overlooked(pb, (v) => v.dA <= v.dB + 2), n: V.length };
+    m.vantage = { a: overlooked(pa, (v) => v.dB <= v.dA + 2), b: overlooked(pb, (v) => v.dA <= v.dB + 2), n: V.length, assumed: V.some((v) => v.assumed) };
     const fire = (from, o) => sum(from.map((q) => sightClass(M, q[0], q[1], o[0], o[1]))) / from.length;
     m.objExp = objectives.length ? { a: sum(objectives.map((o) => fire(pb, o))) / objectives.length, b: sum(objectives.map((o) => fire(pa, o))) / objectives.length } : { a: 0, b: 0 };
     sc += 40 * Math.abs(m.vantage.a - m.vantage.b) + 25 * Math.max(0, Math.max(m.vantage.a, m.vantage.b) - 0.5) + 60 * Math.abs(m.objExp.a - m.objExp.b);
@@ -1032,7 +1095,7 @@ export function vantageView(map) {
         let e = 0;
         for (const v of V) {
           if (pointInPoly(x, y, v.poly)) continue;
-          for (const o of v.pts) e = Math.max(e, sightClass(M, o[0], o[1], x, y, v.i, true));
+          for (const o of v.pts) e = Math.max(e, sightClass(M, o[0], o[1], x, y, v.i, v.h));
         }
         if (e) cells.push([x, y, e]);
       }

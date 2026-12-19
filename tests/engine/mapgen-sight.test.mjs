@@ -3,7 +3,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  EXPOSURE, sightModel, sightClass, vantages, hasTraits, evaluate, normalizeConfig, generate, assessMetrics, visibleFrom, vantageView, MDF_SET, TERRAIN_SETS, layoutToMap,
+  EXPOSURE, ACCURATE, climbCost, sightModel, sightClass, vantages, hasTraits, evaluate, normalizeConfig, generate, assessMetrics, visibleFrom, vantageView, MDF_SET, TERRAIN_SETS, layoutToMap,
 } from '../../app/src/engine/mapgen.js';
 import { LAYOUTS } from '../../app/src/engine/mapgen-layouts.js';
 
@@ -52,7 +52,7 @@ describe('sight classes', () => {
     const light = rect(17, 4, 18, 6, { traits: ['light'] });
     const heavy = rect(17, 4, 18, 6, { traits: ['heavy'] });
     assert.equal(cls([light], [0, 5], [19, 5], -1, true), EXPOSURE.open);
-    assert.equal(cls([heavy], [0, 5], [19, 5], -1, true), EXPOSURE.cover);
+    assert.equal(cls([heavy], [0, 5], [19, 5], -1, true), EXPOSURE.cover * ACCURATE[1]); // cover stays, Accurate 1 applies
     const tower = rect(0, 3, 4, 7, { solid: true, walkable: true, traits: ['heavy', 'vantage'] });
     assert.equal(cls([tower], [2, 5], [20, 5]), EXPOSURE.blocked); // from inside on the ground: its own walls
     assert.equal(cls([tower], [2, 5], [20, 5], 0, true), EXPOSURE.open); // from its upper level
@@ -113,5 +113,67 @@ describe('trait-aware metrics', () => {
       assert.ok(ids.includes('objExp'), l.id);
       for (const v of [m.metrics.vantage.a, m.metrics.vantage.b, m.metrics.objExp.a, m.metrics.objExp.b]) assert.ok(v >= 0 && v <= 1, l.id);
     }
+  });
+});
+
+describe('heights: seeing over terrain, Accurate bands, climbing (core/terrain:vantage, core/movement:climb, :drop)', () => {
+  test('a shooter high enough sees over a blocking piece of known height; unknown heights always block', () => {
+    const low = wall(10, 0, 10, 10, { h: 2 });
+    assert.equal(cls([low], [0, 5], [20, 5]), EXPOSURE.blocked); // from the floor
+    // from 6": line height at the wall (half way) = 6 × 0.5 + 0.5 × 0.5 = 3.25 > 2
+    assert.equal(cls([low], [0, 5], [20, 5], -1, 6), Math.min(1, EXPOSURE.open * ACCURATE[2]));
+    assert.equal(cls([wall(10, 0, 10, 10, { h: 4 })], [0, 5], [20, 5], -1, 6), EXPOSURE.blocked); // 3.25 < 4
+    assert.equal(cls([wall(10, 0, 10, 10)], [0, 5], [20, 5], -1, 6), EXPOSURE.blocked); // height unknown
+  });
+
+  test('Accurate bands raise the exposure of covered targets: 2" = Accurate 1, 4" = Accurate 2', () => {
+    const heavy = rect(17, 4, 18, 6, { traits: ['heavy'] });
+    const e0 = cls([heavy], [0, 5], [19, 5]);
+    assert.equal(e0, EXPOSURE.cover);
+    assert.equal(cls([heavy], [0, 5], [19, 5], -1, 2), EXPOSURE.cover * ACCURATE[1]);
+    assert.equal(cls([heavy], [0, 5], [19, 5], -1, 4), EXPOSURE.cover * ACCURATE[2]);
+    assert.equal(cls([heavy], [0, 5], [19, 5], -1, 1.5), EXPOSURE.cover); // below 2": no Vantage effect
+    assert.equal(cls([heavy], [0, 5], [19, 5], -1, true), EXPOSURE.cover * ACCURATE[1]); // unknown height counts as 2"
+  });
+
+  test('vantage height: highest level, 2" when the piece gives none', () => {
+    const v = vantages([rect(0, 0, 4, 4, { traits: ['vantage'], levels: [2.5, 5] }), rect(10, 0, 14, 4, { traits: ['vantage'] })]);
+    assert.deepEqual(v.map((x) => [x.h, x.assumed]), [[5, false], [2, true]]);
+  });
+
+  test('climb cost of walls: Insignificant 0, known height up to 3" = up (min 2") + drop beyond 2", else impassable', () => {
+    assert.equal(climbCost({ traits: ['insignificant'], walls: [] }), 0);
+    assert.equal(climbCost({ traits: ['light'], h: 1 }), 2);
+    assert.equal(climbCost({ traits: ['heavy'], h: 3 }), 4); // 3 up + 1 of the drop
+    assert.equal(climbCost({ traits: ['heavy'], h: 5 }), Infinity);
+    assert.equal(climbCost({ traits: ['light'], blocksLos: false }), 2); // low Light wall, height not given
+    assert.equal(climbCost({ traits: ['heavy'], blocksLos: true }), Infinity);
+    assert.equal(climbCost({ blocksLos: true }), Infinity); // no traits: a plain wall
+  });
+
+  test('a low wall across the board is crossed at its climb cost; a tall one cuts the board', () => {
+    const cfg = normalizeConfig({});
+    const Z = { A: [0, 0, 30, 4], B: [0, 18, 30, 22] };
+    const across = (extra) => ({ type: 'w', walls: [[0, 11, 30, 11]], footprint: null, solid: false, ...extra });
+    const open = evaluate(cfg, Z, [[15, 15]], [across({ blocksLos: false, traits: ['exposed', 'insignificant'] })]);
+    const low = evaluate(cfg, Z, [[15, 15]], [across({ blocksLos: false, traits: ['light'] })]);
+    const tall = evaluate(cfg, Z, [[15, 15]], [across({ blocksLos: true, traits: ['heavy'] })]);
+    assert.ok(open.oA[0] < 1e8 && low.oA[0] < 1e8);
+    assert.ok(Math.abs(low.oA[0] - open.oA[0] - 2) < 0.6, `climbing adds about 2": ${open.oA[0]} → ${low.oA[0]}`);
+    assert.ok(tall.oA[0] > 1e8, 'no way past a tall wall');
+    assert.equal(low.oB[0], open.oB[0]); // B does not have to cross
+  });
+
+  test('reaching a Vantage level costs its height on top of the walk', () => {
+    const cfg = normalizeConfig({});
+    const Z = { A: [0, 0, 30, 4], B: [0, 18, 30, 22] };
+    // tower in the middle: equally far for both, so both can take it and each zone is overlooked
+    const tower = (levels) => rect(13, 9.5, 17, 12.5, { solid: false, blocksLos: false, traits: ['heavy', 'vantage'], ...(levels ? { levels } : {}) });
+    const a = evaluate(cfg, Z, [[5, 11]], [tower()]);
+    const b = evaluate(cfg, Z, [[5, 11]], [tower([5])]);
+    assert.equal(a.vantage.assumed, true);
+    assert.equal(b.vantage.assumed, false);
+    assert.ok(a.vantage.a > 0 && Math.abs(a.vantage.a - a.vantage.b) < 0.05);
+    assert.ok(b.vantage.a >= a.vantage.a, 'a higher level is at least as dangerous (Accurate 2)');
   });
 });
