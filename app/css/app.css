@@ -426,6 +426,30 @@ button {
   justify-content: flex-end;
 }
 
+/* Consistent line breaks: a label that needs two lines stays centred with even lines, its icon keeps its size,
+   and buttons that share a row fill it and get the same height. A single button keeps its own width. */
+.btn {
+  max-width: 100%;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.btn > svg,
+.btn > .icon {
+  flex: none;
+}
+.btn-row {
+  align-items: stretch;
+}
+/* :where keeps these weaker than any rule of a screen that sizes its own buttons */
+:where(.btn-row) > :where(.btn) {
+  flex: 1 1 auto;
+}
+:where(.btn-row) > :where(.btn:only-child),
+:where(.btn-row--end) > :where(.btn) {
+  flex: 0 1 auto;
+}
+
 /* ---------- layout bits ---------- */
 .stack {
   display: grid;
