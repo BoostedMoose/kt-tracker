@@ -1,0 +1,66 @@
+# Decisions
+
+Short ADR-style entries. Newest at the bottom.
+
+## D1: No build step, no dependencies (2026-12-19)
+Context: must run from a local folder and be reachable from phones on the LAN, and must be maintainable by future sessions.
+Decision: static site in `app/`, native ES modules, JSON data, zero npm dependencies. Node is only used for tooling and tests.
+Why: nothing to install or break; any static server works (`kt.ps1 serve`, `python -m http.server`).
+
+## D2: Mechanics and text separated; packs merge by id (2026-12-19)
+Context: rules change (dataslates, new Approved Ops seasons). Multiple languages are needed.
+Decision: `packs/<id>.json` holds structured mechanics with `src` + `confidence`. `i18n/<lang>/<id>.json` holds prose.
+User-imported packs override by `pack/collection:id`.
+Why: rule updates are data edits; translations don't touch mechanics; the engine reads numbers, not prose.
+
+## D3: Paraphrase, not verbatim rules text (2026-12-19)
+Context: users want exact rules, but GW rules text is copyrighted.
+Decision: ship precise paraphrases with exact values and source pointers. Users may import their own full-text packs locally.
+Why: exactness of mechanics is preserved without redistributing the rulebook.
+
+## D5: No faction data shipped; user-initiated import only (2026-12-19)
+Context: Games Workshop's DMCA notice of 2026-11-12 (github/dmca `2026/11/2026-11-12-warhammer.md`, verified) took down 41
+BSData repos, including `BSData/wh40k-killteam`, on the ground that rules text was "copied in their entirety" for third-party apps.
+KTDash (`vjosset/ktdash-v4-public`) was not named. It is the only complete, current, CORS-fetchable Kill Team 2024 dataset
+(56 teams, updated 2026-12-13). See `docs/research/data-sources.md`.
+Decision: the repo ships **no faction/datacard content**. Core and mission mechanics ship only as precise paraphrase (D3).
+Kill teams enter through (a) the manual roster editor or (b) a user-triggered import: a local file, or "fetch from KTDash"
+that the user starts, converted client-side to our `ktpack` format and cached only on the device. KTDash is credited in the UI.
+No mirror, proxy or bundled copy of third-party data.
+Why: keeps the project clear of the pattern that was taken down while still giving players full team data.
+
+## D6: Official text from owned material, as a local overlay (2026-12-19, idea; build when needed)
+Context: the user wants exact official wording and owns GW products (cards, books). Distributing that text is what got taken
+down (D5). Keeping a personal copy of text you bought, on your own device, is a different thing.
+Decision: an **official-text overlay** layer. A pack of `kind: "overlay"`, flagged `local: true`, replaces only the
+*displayed text* of entities (per locale) and never their mechanics. It lives only in the device's IndexedDB or the
+git-ignored `local/` folder, is never committed, published or included in shared exports, and is shown with the badge
+"Offizieller Text · aus deinem Besitz".
+Capture paths, cheapest first:
+  (a) **Paste**: phones already have OCR (iOS Live Text, Google Lens). Copy the text from a photo of the card and paste it
+      into the matching entity. Zero dependencies. A review screen is mandatory.
+  (b) **Dev-session transcription**: the user drops photos into `local/inbox/`, Claude transcribes them into
+      `local/packs/*.json`, and the app imports from file.
+  (c) **In-app camera OCR** (e.g. Tesseract.js with German model, ~10–15 MB, offline after first load). Needs a
+      dependency, so ask the user first.
+Use it where paraphrase falls short: official German card wording for ops/ploys/equipment, and datacards for teams
+not in KTDash. Parsed stats from OCR always go through the review form before reaching the engine.
+Why: gives exact wording to the player who owns it without putting GW text in the repo or any shared artifact.
+
+## D4: Portable Node for tooling (2026-12-19)
+Context: no Node/JS runtime was installed on the dev machine.
+Decision: checksum-verified portable Node LTS in git-ignored `.tools/node`. `kt.ps1` prefers it and falls back to PATH.
+Why: no system-wide install needed. Engine tests run headless.
+
+## D7: Official free GW PDFs kept locally as reference (2026-12-19)
+Context: research pulled 41 free official GW PDFs and their text extractions: Lite rules, update logs, universal equipment,
+mission packs, AO 2026 tournament companion, in German and English.
+Decision: keep them in git-ignored `local/sources/gw/` as the reference for exact values and official German terms
+while writing paraphrases. Never copy passages from them into the repo.
+Why: the best available primary source for German wording, kept out of version control.
+
+## D8: Rules baseline (2026-12-19)
+Baseline: **Kill Team (2024, 3rd edition) core rules + Approved Ops 2026 (released 2026-12-19) + the Dec 2026 Update Logs**
+(core rules, Approved Ops, universal equipment). No new edition has been announced. This edition has no Balance Dataslate or Rules
+Commentary: changes arrive as Update Logs and through Kill Team: The App. Each pack records its baseline in `pack.baseline`.
+When a new Update Log appears: add it as a source, apply its changes with `changed: "<YYYY-MM>"`, bump `pack.version`.

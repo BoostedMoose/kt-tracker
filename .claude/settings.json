@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Edit(/app/**)",
+      "Edit(/tests/**)",
+      "Edit(/tools/**)",
+      "Edit(/docs/**)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/README.md)",
+      "Edit(/.claude/rules/**)",
+      "Bash(.tools/node/node.exe *)",
+      "Bash(./.tools/node/node.exe *)",
+      "PowerShell(.\\kt.ps1 *)",
+      "PowerShell(.\\kt.ps1)",
+      "PowerShell(& .\\kt.ps1 *)",
+      "PowerShell(.\\.tools\\node\\node.exe *)",
+      "PowerShell(& .\\.tools\\node\\node.exe *)",
+      "Bash(python -m http.server*)",
+      "PowerShell(python -m http.server*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git init*)",
+      "PowerShell(git status*)",
+      "PowerShell(git diff*)",
+      "PowerShell(git log*)",
+      "PowerShell(git add *)",
+      "PowerShell(git init*)",
+      "WebSearch",
+      "WebFetch"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "\"$CLAUDE_PROJECT_DIR/.tools/node/node.exe\" \"$CLAUDE_PROJECT_DIR/tools/validate.mjs\" --hook",
+            "timeout": 60,
+            "statusMessage": "Validating KT data & i18n…"
+          }
+        ]
+      }
+    ]
+  }
+}

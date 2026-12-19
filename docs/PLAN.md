@@ -1,0 +1,65 @@
+# Plan
+
+Milestones run in order. Within a milestone, items can be parallelized. Tick `[x]` when done and `.\kt.ps1 check` is green.
+Each item should be finishable in one focused work session. Split it if it isn't.
+
+## M0 Harness
+- [x] Portable Node in `.tools/node`, `kt.ps1` runner, `package.json` (ESM, no deps)
+- [x] `tools/validate.mjs` (JSON, ids, sources, confidence, i18n coverage, refs, UI keys, JS syntax) + PostToolUse hook
+- [x] `tools/serve.mjs` LAN dev server
+- [x] CLAUDE.md, `.claude/rules/*`, `.claude/settings.json` permissions
+- [x] docs: PLAN, PROGRESS, OPEN_QUESTIONS, DECISIONS, DATA_FORMAT
+- [x] git init + `.gitignore` (commits only with user permission)
+
+## M1 Research consolidation
+- [x] Move research outputs into `docs/research/` (core-rules, approved-ops, german-terms, data-sources)
+- [x] Reconcile conflicts between sources and record each unresolved point in OPEN_QUESTIONS
+- [x] Confirm the current edition/season baseline in DECISIONS (D8): KT 2024 core + AO 2026 + Dec 2026 update logs
+      (this edition has no Balance Dataslate / Rules Commentary; changes come as Update Logs)
+
+## M2 Data packs (structure + German text, sources on everything)
+- [ ] `core` pack: game sequence, TP structure, phases, orders, operative stats, injured, control range, distances
+- [ ] `core`: universal actions (AP, conditions, restrictions) + movement/terrain/visibility/cover/obscured
+- [ ] `core`: shooting + fight procedures as step lists (engine-readable)
+- [ ] `core`: all weapon rules with parameters
+- [ ] `core`: universal ploys, universal equipment, markers/tokens
+- [ ] `approved-ops-2026` pack: setup sequence, killzones, crit ops, tac ops (by archetype), kill op table, primary op, VP caps
+- [ ] `glossary` collection (de canonical terms ↔ en)
+- [ ] `en` texts for everything (may trail German)
+
+## M3 Engine (pure, tested)
+- [ ] Game state model + serialization + undo stack
+- [ ] Setup sequence state machine driven by the mission pack's step list
+- [ ] Turning point machine: initiative, ready, CP gain, strategic gambit alternation/passing, firefight alternation, counteract, end of TP
+- [ ] Activation: order, AP budget with APL modifiers (cap rules), available actions filtered by conditions, action log
+- [ ] Shooting resolver: valid-target checklist, dice in (manual or rolled), weapon rules, cover/obscured, save allocation (suggested optimum), damage
+- [ ] Fight resolver: dice in, weapon rules, alternate strike/block with suggestions
+- [ ] Wounds/injured/incapacitated, kill grade, VP per op per TP, primary op, end-of-game totals and tiebreak
+
+## M4 UI
+- [ ] Shell: theme, layout, bottom nav, sheets/modals, store wiring, i18n loading, error boundary
+- [ ] Home: new game / continue / rules / teams / settings
+- [ ] Roster editor: kill team + operatives + weapons (manual entry with weapon-rule pickers) + JSON import
+- [ ] New-game wizard (click-through Approved Ops setup incl. secret selections)
+- [ ] Game screen: TP/phase header, both teams' operative cards, activation flow, action picker with rule hints
+- [ ] Combat assistant (shoot/fight) with step-by-step guidance
+- [ ] Scoreboard + end-of-game summary
+- [ ] Rules browser: search, categories, glossary, "unbestätigt" badges, source links
+- [ ] Settings: language, dice mode (physical/virtual), import/export packs and saves, reset
+
+## M5 Offline / quality
+- [ ] Service worker precache + update flow; installable manifest + icons
+- [ ] Performance pass on low-end phone viewport; a11y pass (contrast, focus, labels)
+- [ ] Scripted playtest scenarios as engine tests (full game smoke)
+
+## M6 Kill team data
+- [ ] Importer for the best community data format (see `docs/research/data-sources.md`)
+- [ ] Faction rules / ploys / equipment per kill team surfaced in-game
+
+- [ ] Official-text overlay (D6): `kind: "overlay"` local-only packs, display swap + badge, excluded from exports
+- [ ] Overlay capture (a): paste-from-phone-OCR flow per entity with review screen
+- [ ] (only if needed, ask user first) in-app camera OCR (D6c)
+
+## M7 Polish
+- [ ] Strategy tips layer (non-rules, clearly labelled)
+- [ ] English localization complete

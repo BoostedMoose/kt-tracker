@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "defaultLocale": "de",
+  "locales": ["de", "en"],
+  "packs": []
+}
