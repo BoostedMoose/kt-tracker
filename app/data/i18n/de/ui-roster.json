@@ -264,7 +264,7 @@
       "entryHint": "Die Texte aus dem Import sind englisch. Hier kannst du Fraktionsregeln, Listen und Fraktionsausrüstung durch den Text deiner eigenen Teamregeln ersetzen, etwa aus dem deutschen Teamregeln-PDF von Games Workshop.",
       "open": "Text einfügen",
       "hint": "Öffne deine Teamregeln, markiere den ganzen Text (Strg+A), kopiere ihn und füge ihn hier ein. Die App erkennt die Karten an ihren Zeilen „Fraktionsregel“, „Strategielist“, „Gefechtslist“ und „Fraktionsausrüstung“.",
-      "privacy": "Der Text bleibt auf diesem Gerät und wird nicht exportiert oder hochgeladen.",
+      "privacy": "Der Text bleibt auf diesem Gerät und wird nirgends hochgeladen. Exportierst du das Team, steht er in der Exportdatei.",
       "placeholder": "Text der Teamregeln hier einfügen",
       "loadFile": "Textdatei laden",
       "read": "Karten erkennen",

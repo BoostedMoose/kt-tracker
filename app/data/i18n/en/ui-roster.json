@@ -264,7 +264,7 @@
       "entryHint": "Imported texts are English. Here you can replace faction rules, ploys and faction equipment with the text of your own team rules, for example the team rules PDF from Games Workshop in your language.",
       "open": "Paste text",
       "hint": "Open your team rules, select all text (Ctrl+A), copy it and paste it here. The app recognises the cards by their type lines (faction rule, strategy ploy, firefight ploy, faction equipment).",
-      "privacy": "The text stays on this device and is never exported or uploaded.",
+      "privacy": "The text stays on this device and is not uploaded anywhere. If you export the team, the export file contains it.",
       "placeholder": "Paste the team rules text here",
       "loadFile": "Load text file",
       "read": "Find cards",
