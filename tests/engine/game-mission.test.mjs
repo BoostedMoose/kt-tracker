@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createGame, reduce, setupStep, initiativeStanding, killGradeOf, scoreOf, requiredGambitsMissing, nextPrompt, deploymentPlan, availableActions } from '../../app/src/engine/game.js';
-import { missionRulesFromPack, coreRules, killGradeRow, killzoneTags } from '../../app/src/engine/game-rules.js';
+import { missionRulesFromPack, coreRules, killGradeRow, killzoneTags, applyGameOptions } from '../../app/src/engine/game-rules.js';
 
 const load = (p) => JSON.parse(readFileSync(new URL(`../../app/data/packs/${p}.json`, import.meta.url), 'utf8')).collections;
 const core = load('core');
@@ -339,5 +339,45 @@ describe('Kill Op (approved-ops opTypes:kill-op, killGrade:kill-grade-table)', (
     s = run(s, { type: 'vp/score', player: 'A', op: 'kill', vp: 5 });
     s = run(s, { type: 'operative/damage', opId: 'b1', amount: 8 }, { type: 'operative/damage', opId: 'b2', amount: 8 });
     assert.equal(s.players.A.vp.kill[0], 6);
+  });
+});
+
+describe('applyGameOptions (simpler games: leave out whole components)', () => {
+  it('defaults keep the full pack and record the options', () => {
+    const r = applyGameOptions(rules);
+    assert.deepEqual(r.options, { initiativeCards: true, equipment: true, tacOps: true, primaryOp: true });
+    assert.deepEqual({ ...r, options: undefined }, { ...JSON.parse(JSON.stringify(rules)), options: undefined });
+  });
+  it('does not mutate the input', () => {
+    const snap = JSON.stringify(rules);
+    applyGameOptions(rules, { initiativeCards: false, equipment: false, tacOps: false, primaryOp: false });
+    assert.equal(JSON.stringify(rules), snap);
+  });
+  it('everything off: setup has no equipment/tac op steps and a whole game plays through', () => {
+    const r = applyGameOptions(rules, { initiativeCards: false, equipment: false, tacOps: false, primaryOp: false });
+    const ids = r.sequence.map((s) => s.id);
+    assert.ok(!ids.includes('select-equipment') && !ids.includes('set-up-equipment') && !ids.includes('select-tac-op'));
+    assert.ok(ids.includes('select-operatives') && ids.includes('gain-starting-cp'));
+    let s = createGame({ players: { A: { name: 'Alpha' }, B: { name: 'Beta' } }, operatives: [...team('A', 1), ...team('B', 1)], rules: r });
+    s = completeSetup(s, 'A');
+    assert.deepEqual(s.players.A.initiativeCards, []);
+    assert.deepEqual(s.players.B.initiativeCards, []);
+    assert.equal(s.players.A.cp, 2);
+    s = run(s, { type: 'game/begin' });
+    for (let tp = 1; tp <= 4; tp++) {
+      assert.equal(nextPrompt(s).kind, 'initiative-roll-off');
+      s = run(s, { type: 'initiative/set', player: 'A' }, { type: 'strategy/ready' });
+      assert.deepEqual(requiredGambitsMissing(s, 'A'), []);
+      s = run(s, { type: 'gambit/pass', player: 'A' }, { type: 'gambit/pass', player: 'B' });
+      s = run(s, { type: 'activation/start', opId: 'a1', order: 'engage' }, { type: 'activation/end' }, { type: 'activation/start', opId: 'b1', order: 'engage' }, { type: 'activation/end' });
+      s = run(s, { type: 'tp/end' });
+    }
+    assert.equal(s.phase, 'ended');
+    assert.equal(s.players.A.vp.bonus, 0);
+  });
+  it('tac ops off: the tac op is no primary op choice; primary op stays required in TP1', () => {
+    const r = applyGameOptions(rules, { tacOps: false });
+    assert.ok(!r.primaryOp.options.includes('tac-op'));
+    assert.deepEqual(r.requiredGambits, rules.requiredGambits);
   });
 });

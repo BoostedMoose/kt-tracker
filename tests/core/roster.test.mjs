@@ -263,6 +263,16 @@ describe('storage', () => {
     assert.equal(await getTeam('zweite'), null);
   });
 
+  test('partial import (keepOthers) keeps the other teams of the same pack', async () => {
+    const p = fixturePack();
+    p.teams.push({ id: 'zweite', name: 'Zweite (fiktiv)' });
+    await importKtpack(p);
+    const one = fixturePack(); // only "rostgarde" picked from the same source
+    const r = await importKtpack(one, { keepOthers: true });
+    assert.deepEqual([r.added, r.replaced, r.removed], [0, 1, 0]);
+    assert.notEqual(await getTeam('zweite'), null);
+  });
+
   test('import with fatal errors stores nothing; non-fatal errors still import', async () => {
     const bad = await importKtpack({ format: 'nope', teams: [{ name: 'A' }] });
     assert.equal(bad.ok, false);

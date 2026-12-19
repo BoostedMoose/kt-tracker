@@ -7,6 +7,8 @@ import { act, playerName, gameState } from './store.js';
 import { button, playerTag, secretGate } from './parts.js';
 
 const opLabel = (k) => t(`game.score.op.${k}`);
+/** Ops scored in this game (the tac op can be left out via the game options). */
+const opsInPlay = (engine) => OP_KEYS.filter((k) => k !== 'tac' || engine.rules?.options?.tacOps !== false);
 
 /** End-of-TP scoring: crit/tac VP steppers for this TP (kill op is automatic where the table applies). */
 export function scoringPanel(engine) {
@@ -43,7 +45,7 @@ export function scoringPanel(engine) {
         'div',
         { class: ['score-player', p === 'A' ? 'player-a' : 'player-b'] },
         h('h3', { class: 'section-title' }, playerTag(engine, p), ' ', h('span', { class: 'muted small' }, t('game.score.tpVp', { tp }))),
-        OP_KEYS.map((k) => row(p, k)),
+        opsInPlay(engine).map((k) => row(p, k)),
         engine.players[p].tacOp && pack !== 'core' ? tacOpPeek(engine, p, pack) : null,
       ),
     ),
@@ -89,7 +91,7 @@ export function scoreboard(engine) {
       h(
         'tbody',
         {},
-        OP_KEYS.map((k) =>
+        opsInPlay(engine).map((k) =>
           h('tr', { class: { 'is-primary': ended && pl.primaryOp === k } }, h('th', { scope: 'row' }, opLabel(k), ended && pl.primaryOp === k ? ' ★' : ''), tps.map((n) => h('td', {}, String(pl.vp[k][n - 1]))), h('td', {}, String(opTotal(pl, k, cap)))),
         ),
         ended ? h('tr', {}, h('th', { scope: 'row' }, t('game.score.bonus')), tps.map(() => h('td', {}, '')), h('td', {}, String(primaryBonus(pl, cap)))) : null,

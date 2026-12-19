@@ -89,3 +89,10 @@ Decision: the game screen keeps the answers only until the next action of the ac
 conditions are asked as the plain question ("In Kontrollreichweite eines Feindes?") and the action is allowed only for the
 required answer. Only complete teams (no roster errors) can be picked in the new-game wizard.
 Why: accuracy beats convenience (golden rule 1); a stale answer could allow an illegal action.
+
+## D12: Simpler games by leaving out whole components (2026-12-19)
+Context: the user wants lighter game modes. The Lite rules' own differences are not researched, so no "Lite mode" is claimed.
+Decision: `applyGameOptions(rules, options)` removes whole mission-pack components from the rules snapshot (initiative
+cards, equipment, tac ops, primary op); kept rules are never altered. "Nur Grundregeln" stays the simplest mode. The UI
+labels this as a simplification, not an official mode.
+Why: accuracy (rule 1): removing a component is honest; inventing a reduced rule set is not.

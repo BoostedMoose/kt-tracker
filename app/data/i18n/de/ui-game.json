@@ -5,7 +5,7 @@
       "approved-ops-2026": "Genehmigte Einsätze 2026",
       "approved-ops-2026Hint": "Matched Play: Initiativekarten, kritischer Einsatz, Geheimeinsatz, Tötungseinsatz, Primäreinsatz.",
       "core": "Nur Grundregeln",
-      "coreHint": "Allgemeine Spielabfolge ohne Missionspaket. Siegespunkte trägst du selbst ein."
+      "coreHint": "Einfachster Modus: nur die allgemeine Spielabfolge, ohne Missionspaket. Siegespunkte trägst du selbst ein."
     },
     "stats": {
       "line": "APG {apl} · B {move}\" · RW {save}+ · LP {wounds}"
@@ -92,7 +92,9 @@
       "endActivation": "{name}: Aktivierung beendet",
       "tpEnd": "Wendepunkt beendet",
       "ploy": "List eingesetzt",
-      "cp": "BP geändert"
+      "cp": "BP geändert",
+      "guard": "{name} unterbricht",
+      "guardEnd": "Wachsamkeit beendet"
     },
     "err": {
       "generic": "Das geht gerade nicht ({detail}).",
@@ -164,10 +166,11 @@
       "aplPlus": "APG +1",
       "aplClear": "APG-Änderungen entfernen",
       "dropMarker": "Marker ablegen",
-      "carryMarker": "Trägt einen Marker",
+      "carryMarker": "Marker tragen",
       "weapons": "Waffen",
       "abilities": "Fähigkeiten",
-      "uniqueActions": "Einzigartige Aktionen"
+      "uniqueActions": "Einzigartige Aktionen",
+      "endGuard": "Wachsamkeit beenden"
     },
     "prompt": {
       "initiativeRoll": "Initiativewurf",
@@ -331,6 +334,29 @@
       "equipment": "{who} wählt geheim Ausrüstung",
       "tac-op": "{who} wählt geheim einen Geheimeinsatz",
       "operative-set": "{name} geändert"
+    },
+    "guard": {
+      "offer": "Ein wachsamer Kämpfer darf jetzt unterbrechen und kostenlos schießen oder kämpfen.",
+      "wait": "Wachsame Feinde dürfen unterbrechen, sobald dieser Kämpfer eine Aktion ausgeführt hat.",
+      "interrupt": "{name}: unterbrechen",
+      "end": "{name}: Wachsamkeit beenden",
+      "title": "{name} unterbricht",
+      "hint": "Der Kämpfer führt kostenlos Schießen oder Kämpfen aus. Danach ist er nicht mehr wachsam und kann in diesem Wendepunkt keine Gegenmaßnahme ausführen.",
+      "pointBlank": "In Kontrollreichweite eines Feindes schießt er aus nächster Nähe: Das Ziel muss in seiner Kontrollreichweite sein und der Trefferwert ist um 1 verschlechtert. Stelle das im Assistenten ein."
+    },
+    "options": {
+      "title": "Umfang",
+      "hint": "Alles aktiv ist das vollständige Missionspaket. Abgewählte Teile werden weggelassen. Das ist eine Vereinfachung, kein offizieller Spielmodus.",
+      "initiativeCards": "Initiativekarten",
+      "initiativeCardsHint": "Aus: einfacher Initiativewurf in jedem Wendepunkt.",
+      "equipment": "Ausrüstung",
+      "equipmentHint": "Aus: keine Ausrüstungswahl und kein Aufstellen von Ausrüstung.",
+      "tacOps": "Geheimeinsätze",
+      "tacOpsHint": "Aus: es zählen nur kritischer Einsatz und Tötungseinsatz.",
+      "primaryOp": "Primäreinsatz",
+      "primaryOpHint": "Aus: keine geheime Wahl und kein Bonus am Spielende.",
+      "all": "Vollständig",
+      "minimal": "Einfach"
     }
   }
 }

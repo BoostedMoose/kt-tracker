@@ -5,7 +5,7 @@
       "approved-ops-2026": "Approved Ops 2026",
       "approved-ops-2026Hint": "Matched play: initiative cards, crit op, tac op, kill op, primary op.",
       "core": "Core rules only",
-      "coreHint": "General game sequence without a mission pack. You enter victory points yourself."
+      "coreHint": "Simplest mode: only the general game sequence, no mission pack. You enter victory points yourself."
     },
     "stats": {
       "line": "APL {apl} · M {move}\" · SV {save}+ · W {wounds}"
@@ -92,7 +92,9 @@
       "endActivation": "{name}: activation ended",
       "tpEnd": "Turning point ended",
       "ploy": "Ploy used",
-      "cp": "CP changed"
+      "cp": "CP changed",
+      "guard": "{name} interrupts",
+      "guardEnd": "Guard ended"
     },
     "err": {
       "generic": "That is not possible right now ({detail}).",
@@ -164,10 +166,11 @@
       "aplPlus": "APL +1",
       "aplClear": "Remove APL changes",
       "dropMarker": "Drop marker",
-      "carryMarker": "Carries a marker",
+      "carryMarker": "Carry a marker",
       "weapons": "Weapons",
       "abilities": "Abilities",
-      "uniqueActions": "Unique actions"
+      "uniqueActions": "Unique actions",
+      "endGuard": "End guard"
     },
     "prompt": {
       "initiativeRoll": "Initiative roll",
@@ -331,6 +334,29 @@
       "equipment": "{who} secretly chooses equipment",
       "tac-op": "{who} secretly chooses a tac op",
       "operative-set": "{name} changed"
+    },
+    "guard": {
+      "offer": "An operative on guard may interrupt now and Shoot or Fight for free.",
+      "wait": "Enemies on guard may interrupt once this operative has performed an action.",
+      "interrupt": "{name}: interrupt",
+      "end": "{name}: end guard",
+      "title": "{name} interrupts",
+      "hint": "The operative performs a free Shoot or Fight action. It is then no longer on guard and cannot counteract this turning point.",
+      "pointBlank": "Within control range of an enemy it shoots point-blank: the target must be within its control range and the Hit stat is worsened by 1. Set this in the assistant."
+    },
+    "options": {
+      "title": "Scope",
+      "hint": "Everything on is the full mission pack. Unticked parts are left out. This is a simplification, not an official game mode.",
+      "initiativeCards": "Initiative cards",
+      "initiativeCardsHint": "Off: plain initiative roll-off every turning point.",
+      "equipment": "Equipment",
+      "equipmentHint": "Off: no equipment selection or set-up.",
+      "tacOps": "Tac ops",
+      "tacOpsHint": "Off: only the crit op and kill op score.",
+      "primaryOp": "Primary op",
+      "primaryOpHint": "Off: no secret choice and no end-of-battle bonus.",
+      "all": "Full",
+      "minimal": "Simple"
     }
   }
 }

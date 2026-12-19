@@ -27,7 +27,10 @@
       "emptyHint": "Tap “New team” and enter your operatives from their datacards, or import a ktpack file.",
       "noMatch": "No team matches “{q}”.",
       "searchPlaceholder": "Filter teams",
-      "operatives": { "one": "{count} operative", "other": "{count} operatives" },
+      "operatives": {
+        "one": "{count} operative",
+        "other": "{count} operatives"
+      },
       "incomplete": "incomplete",
       "imported": "Import: {source}",
       "credit": "Source: {credit}"
@@ -43,10 +46,19 @@
         "one": "The pack “{name}” is already imported. Its {count} team will be replaced and your changes to it are lost.",
         "other": "The pack “{name}” is already imported. Its {count} teams will be replaced and your changes to them are lost."
       },
-      "replaceYes": "Replace"
+      "replaceYes": "Replace",
+      "pickTitle": "Choose teams",
+      "pickHint": "“{name}” contains {n} teams. Choose the teams you want to import.",
+      "pickSearch": "Search teams",
+      "pickAll": "All",
+      "pickNone": "None",
+      "pickGo": "Import {n} teams"
     },
     "export": {
-      "done": { "one": "{count} team exported", "other": "{count} teams exported" },
+      "done": {
+        "one": "{count} team exported",
+        "other": "{count} teams exported"
+      },
       "none": "No teams to export."
     },
     "ktdash": {
@@ -59,8 +71,14 @@
       "convertFailed": "Could not convert the KTDash file ({reason})."
     },
     "issues": {
-      "errors": { "one": "{count} error", "other": "{count} errors" },
-      "warnings": { "one": "{count} note", "other": "{count} notes" },
+      "errors": {
+        "one": "{count} error",
+        "other": "{count} errors"
+      },
+      "warnings": {
+        "one": "{count} note",
+        "other": "{count} notes"
+      },
       "more": "… and {n} more",
       "teamIncomplete": "Team incomplete: it can't be played yet",
       "opIncomplete": "Operative incomplete"
@@ -111,7 +129,10 @@
       "killOpIgnoreHint": "Only turn on if your team's rules say this operative is not counted for the Kill Op.",
       "weapons": "Weapons",
       "noWeapons": "No weapons yet.",
-      "weaponCount": { "one": "{count} weapon", "other": "{count} weapons" },
+      "weaponCount": {
+        "one": "{count} weapon",
+        "other": "{count} weapons"
+      },
       "abilities": "Abilities",
       "addAbility": "Add ability",
       "actions": "Unique actions",

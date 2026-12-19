@@ -581,3 +581,17 @@
     transition: none;
   }
 }
+
+/* clear press feedback on touch screens */
+.btn:active:not(:disabled),
+.op-card:active,
+.die--btn:active {
+  filter: brightness(1.25);
+}
+.guard-offer {
+  display: grid;
+  gap: 8px;
+}
+.game-options[hidden] {
+  display: none;
+}

@@ -15,7 +15,7 @@ import { opsOverview, opCard, orderLabel, openOperativeSheet } from './ops.js';
 import { scoringPanel, scoreboard, resultView } from './score.js';
 
 const actionText = (pack, id, field = 'name') => i18n.text(pack, 'actions', id, field);
-const SHOOT_LIKE = new Set(['shoot', 'guard']);
+const SHOOT_LIKE = new Set(['shoot']); // Guard only puts the operative on guard; the free Shoot/Fight comes with the interrupt
 const FIGHT_LIKE = new Set(['fight', 'hatchway-fight', 'door-fight', 'bunker-fight']);
 
 /** Label for an engine availability reason / condition code; falls back to the raw code. */
@@ -240,7 +240,7 @@ export function renderPlay({ el, ctx }) {
           player: p.player,
           content: (done) => {
             let choice = null;
-            return h('div', { class: 'stack' }, radioList({ name: 'primary', value: null, onChange: (v) => (choice = v), items: ['crit', 'tac', 'kill'].map((k) => ({ value: k, label: t(`game.score.op.${k}`) })) }), button(t('game.secret.done'), () => (choice ? (done(), act({ type: 'gambit/use', player: p.player, gambitId: 'primary-op', op: choice, cp: 0 }, t('game.undo.primary'))) : toast(t('game.err.pickPrimary'), { tone: 'warn' })), { primary: true, iconName: 'lock' }));
+            return h('div', { class: 'stack' }, radioList({ name: 'primary', value: null, onChange: (v) => (choice = v), items: ['crit', 'tac', 'kill'].filter((k) => !e.rules.primaryOp?.options || e.rules.primaryOp.options.includes(`${k}-op`)).map((k) => ({ value: k, label: t(`game.score.op.${k}`) })) }), button(t('game.secret.done'), () => (choice ? (done(), act({ type: 'gambit/use', player: p.player, gambitId: 'primary-op', op: choice, cp: 0 }, t('game.undo.primary'))) : toast(t('game.err.pickPrimary'), { tone: 'warn' })), { primary: true, iconName: 'lock' }));
           },
         }),
       );
@@ -321,6 +321,7 @@ export function renderPlay({ el, ctx }) {
         h('span', {}, t('game.cond.in-enemy-control-range'), ' ', ruleButton('core/concepts:control-range')),
         h('span', { class: 'btn-row' }, button(t('common.yes'), () => { sit['in-enemy-control-range'] = true; draw(); }, { small: true, primary: crQ === true }), button(t('common.no'), () => { sit['in-enemy-control-range'] = false; draw(); }, { small: true, primary: crQ === false })),
       ),
+      guardOffer(g, op, run),
       counteract && run.actions.length ? null : h('div', { class: 'action-list' }, allowed.map((o) => actionButton(g, op, o, packOf(o.id), counteract))),
       blocked.length ? h('details', { class: 'blocked-actions' }, h('summary', {}, t('game.prompt.blocked', { n: blocked.length })), h('ul', {}, blocked.map((o) => h('li', {}, h('strong', {}, actionText(packOf(o.id), o.id) || o.id), ': ', o.reasons.map(reasonLabel).join('; '))))) : null,
     ];
@@ -330,6 +331,39 @@ export function renderPlay({ el, ctx }) {
       body,
       actions: [button(counteract ? t('game.prompt.endCounteract') : t('game.prompt.endActivation'), () => act({ type: counteract ? 'counteract/end' : 'activation/end' }, t('game.undo.endActivation', { name: op.name })), { primary: true })],
     });
+  }
+
+  /** core/actions:guard — enemy operatives on guard may interrupt once after an action of the active operative. */
+  function guardOffer(g, activeOp, run) {
+    const e = g.engine;
+    const guards = opsOf(e, other(activeOp.player)).filter((o) => o.onGuard);
+    if (!guards.length) return null;
+    const ready = run.actions.length > 0;
+    return h(
+      'div',
+      { class: 'callout callout--info guard-offer' },
+      h('p', {}, t(ready ? 'game.guard.offer' : 'game.guard.wait'), ' ', ruleButton('core/actions:guard')),
+      guards.map((o) => h('div', { class: 'btn-row' }, button(t('game.guard.interrupt', { name: o.name }), () => guardInterrupt(g, o), { small: true, disabled: !ready, iconName: 'target' }), button(t('game.guard.end', { name: o.name }), () => act({ type: 'operative/set', opId: o.id, onGuard: false }, t('game.undo.guardEnd')), { small: true }))),
+    );
+  }
+
+  async function guardInterrupt(g, guardOp) {
+    const kind = await new Promise((resolve) => {
+      let settled = false;
+      const pick = (v) => { settled = true; s.close?.(); resolve(v); };
+      const s = openSheet({
+        title: t('game.guard.title', { name: guardOp.name }),
+        onClose: () => !settled && resolve(null),
+        content: (body) => add(body, h('p', {}, t('game.guard.hint')), h('p', { class: 'muted small' }, t('game.guard.pointBlank')), h('div', { class: 'btn-row' }, button(actionText('core', 'shoot'), () => pick('shoot'), { primary: true, iconName: 'target' }), button(actionText('core', 'fight'), () => pick('fight'), { iconName: 'sword' }))),
+      });
+    });
+    if (!kind) return;
+    const outcome = await runCombat(g, guardOp, kind);
+    if (outcome === undefined) return;
+    const e = gameState().engine;
+    const follow = outcomeActions(e, outcome);
+    const splash = await askSplash(e, outcome, follow);
+    act([{ type: 'guard/interrupt', opId: guardOp.id }, ...follow, ...splash], t('game.undo.guard', { name: guardOp.name }));
   }
 
   function actionButton(g, op, o, pack, counteract) {
@@ -470,6 +504,7 @@ export function renderPlay({ el, ctx }) {
   function outcomeActions(e, outcome) {
     if (!outcome) return [];
     const out = [];
+    for (const [player, n] of Object.entries(outcome.commandRerolls || {})) for (let i = 0; i < n; i++) out.push({ type: 'ploy/firefight', player, ployId: 'command-re-roll', cp: 1 });
     const down = new Set();
     for (const [opId, n] of Object.entries(outcome.damage || {})) {
       if (!(n > 0) || !e.operatives[opId] || e.operatives[opId].incapacitated) continue;
@@ -478,7 +513,6 @@ export function renderPlay({ el, ctx }) {
     }
     // core/weaponRules:stun — an incapacitated operative gets no APL change
     for (const opId of outcome.stunned || []) if (!down.has(opId)) out.push({ type: 'operative/apl-mod', opId, value: -1, expires: 'end-of-next-activation', source: 'stun' });
-    for (const [player, n] of Object.entries(outcome.commandRerolls || {})) for (let i = 0; i < n; i++) out.push({ type: 'ploy/firefight', player, ployId: 'command-re-roll', cp: 1 });
     return out;
   }
 
@@ -529,10 +563,24 @@ export function renderPlay({ el, ctx }) {
       'div',
       { class: 'btn-row game-tools' },
       e.phase === 'firefight' ? button(t('game.tools.ploys'), () => ploySheet(g), { small: true, iconName: 'book' }) : null,
-      button(t('game.tools.score'), () => openSheet({ title: t('game.tools.score'), content: (b) => add(b, scoreboard(gameState().engine), h('h3', { class: 'section-title' }, t('game.tools.adjustVp')), scoringPanel(gameState().engine)) }), { small: true, iconName: 'skull' }),
+      button(t('game.tools.score'), () => liveSheet(t('game.tools.score'), (e2) => [scoreboard(e2), h('h3', { class: 'section-title' }, t('game.tools.adjustVp')), scoringPanel(e2)]), { small: true, iconName: 'skull' }),
       button(t('game.tools.cp'), () => cpSheet(g), { small: true }),
-      button(t('game.tools.log'), () => openSheet({ title: t('game.tools.log'), content: (b) => add(b, logView(gameState().engine)) }), { small: true, iconName: 'data' }),
+      button(t('game.tools.log'), () => liveSheet(t('game.tools.log'), (e2) => logView(e2)), { small: true, iconName: 'data' }),
     );
+  }
+
+  /** Sheet whose content follows the store (VP steppers, log), so every tap shows its effect at once. */
+  function liveSheet(title, render) {
+    let unsub = null;
+    return openSheet({
+      title,
+      onClose: () => unsub?.(),
+      content: (body) => {
+        const draw2 = () => { const gg = gameState(); if (gg) fill(body, render(gg.engine)); };
+        draw2();
+        unsub = ctx.store.subscribe(draw2);
+      },
+    });
   }
 
   function ploySheet(g) {

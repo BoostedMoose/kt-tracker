@@ -160,6 +160,7 @@ export function openOperativeSheet(engine, opId) {
                 button(t('game.op.aplPlus'), () => act({ type: 'operative/apl-mod', opId, value: 1, expires: 'end-of-next-activation', source: 'manual' }, t('game.undo.apl'))),
                 op.aplMods.length ? button(t('game.op.aplClear'), () => act({ type: 'operative/clear-apl-mods', opId }, t('game.undo.apl'))) : null,
                 button(op.carrying ? t('game.op.dropMarker') : t('game.op.carryMarker'), () => act({ type: 'operative/set', opId, carrying: op.carrying ? null : 'marker' }, t('game.undo.marker'))),
+                op.onGuard ? button(t('game.op.endGuard'), () => act({ type: 'operative/set', opId, onGuard: false }, t('game.undo.guardEnd'))) : null,
               ),
           h('h3', { class: 'section-title' }, t('game.op.weapons')),
           weaponTable(op),

@@ -6,6 +6,7 @@ import { isKtdashData, ktdashToKtpack, fetchKtdashSeed } from '../../core/ktdash
 import { navigate, href } from '../router.js';
 import { toast } from '../components/toast.js';
 import { confirmDialog } from '../components/dialog.js';
+import { openSheet } from '../components/sheet.js';
 import { badge } from '../components/badges.js';
 import { issuesPanel } from './issues.js';
 import { forgetHistory } from './session.js';
@@ -144,10 +145,63 @@ export const teamListScreen = {
       reportBox.replaceChildren(...(panel ? [panel] : []));
     };
 
+    /** Sheet to pick which teams of a pack to import. Resolves to the picked indexes, or null when cancelled. */
+    const pickTeams = (pack) =>
+      new Promise((resolve) => {
+        const sel = new Set();
+        let q = '';
+        let settled = false;
+        const list = h('div', { class: 'choices choices--check team-pick-list' });
+        const go = h('button', { class: 'btn btn--primary', type: 'button', onClick: () => { settled = true; sheet.close(); resolve([...sel].sort((a, b) => a - b)); } });
+        const drawPick = () => {
+          const needle = q.trim().toLowerCase();
+          list.replaceChildren(
+            ...pack.teams
+              .map((tm, i) => ({ tm, i }))
+              .filter(({ tm }) => !needle || `${tm.name} ${tm.faction || ''}`.toLowerCase().includes(needle))
+              .map(({ tm, i }) =>
+                h(
+                  'label',
+                  { class: ['choice', { 'is-selected': sel.has(i) }] },
+                  h('input', { type: 'checkbox', checked: sel.has(i), onChange: () => { sel.has(i) ? sel.delete(i) : sel.add(i); drawPick(); } }),
+                  h('span', { class: 'choice__text' }, h('span', { class: 'choice__label' }, tm.name), h('span', { class: 'choice__hint' }, [tm.faction, tn('roster.list.operatives', (tm.operatives || []).length)].filter(Boolean).join(' · '))),
+                ),
+              ),
+          );
+          go.textContent = t('roster.import.pickGo', { n: sel.size });
+          go.disabled = sel.size === 0;
+        };
+        const search = h('input', { class: 'search__input', type: 'search', placeholder: t('roster.import.pickSearch'), 'aria-label': t('roster.import.pickSearch'), onInput: (ev) => { q = ev.target.value; drawPick(); } });
+        const sheet = openSheet({
+          title: t('roster.import.pickTitle'),
+          onClose: () => !settled && resolve(null),
+          content: (body) =>
+            body.append(
+              h('p', { class: 'muted small' }, t('roster.import.pickHint', { n: pack.teams.length, name: pack.name || pack.id })),
+              h('label', { class: 'search' }, icon('search', 'search__icon'), search),
+              h('div', { class: 'btn-row' }, h('button', { class: 'btn btn--small', type: 'button', onClick: () => { pack.teams.forEach((_, i) => sel.add(i)); drawPick(); } }, t('roster.import.pickAll')), h('button', { class: 'btn btn--small', type: 'button', onClick: () => { sel.clear(); drawPick(); } }, t('roster.import.pickNone'))),
+              list,
+            ),
+          footer: h('div', { class: 'btn-row btn-row--end' }, go),
+        });
+        drawPick();
+      });
+
     const runImport = async (json) => {
       const opts = validateOpts(ctx.data);
-      const pack = normalizeKtpack(json);
-      const existing = pack.id !== LOCAL_PACK_ID ? teams.filter((s) => s.packId === pack.id) : [];
+      let pack = normalizeKtpack(json);
+      // More than one team in the file/source: let the user pick (single teams import directly).
+      if (pack.teams.length > 1 && Array.isArray(json.teams) && json.teams.length === pack.teams.length) {
+        const picked = await pickTeams(pack);
+        if (!picked) return;
+        if (picked.length < pack.teams.length) {
+          json = { ...json, teams: picked.map((i) => json.teams[i]) };
+          pack = normalizeKtpack(json);
+          opts.keepOthers = true;
+        }
+      }
+      const incoming = new Set(pack.teams.map((tm) => tm.id));
+      const existing = opts.keepOthers ? teams.filter((s) => incoming.has(s.id)) : pack.id !== LOCAL_PACK_ID ? teams.filter((s) => s.packId === pack.id) : [];
       if (existing.length && !(await confirmDialog({ title: t('roster.import.replaceTitle'), message: tn('roster.import.replaceConfirm', existing.length, { name: pack.name || pack.id }), confirmLabel: t('roster.import.replaceYes'), danger: true }))) return;
       const res = await importKtpack(json, opts);
       showReport(res, pack.name);

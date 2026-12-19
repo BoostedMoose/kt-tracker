@@ -198,9 +198,15 @@ export function availableActions(s, ctx, opId, situation = {}, { counteract = fa
   const op = s.operatives[opId];
   if (!op) throw new Error(`unknown operative ${opId}`);
   const run = counteract ? s.firefight?.counteract : s.firefight?.active;
-  const done = new Set((run?.actions || []).map((a) => a.id));
-  const apLeft = counteract ? Infinity : effectiveApl(op) - (run?.apSpent || 0);
   const list = [...(ctx.core.actions || []), ...extraActions];
+  // An action that is 'treatedAs' another (Guard = Shoot, Hatchway Fight = Fight, …) counts as that action too.
+  const done = new Set();
+  for (const r of run?.actions || []) {
+    done.add(r.id);
+    const as = byId(list, r.id)?.treatedAs;
+    if (as) done.add(as);
+  }
+  const apLeft = counteract ? Infinity : effectiveApl(op) - (run?.apSpent || 0);
   const out = [];
   for (const a of list) {
     if (a.retired) continue;
@@ -212,7 +218,7 @@ export function availableActions(s, ctx, opId, situation = {}, { counteract = fa
     // approved-ops actions: tpMin (e.g. 2 = not in the first turning point)
     if (a.tpMin && s.tp < a.tpMin) reasons.push(`not-before-tp:${a.tpMin}`);
     // core/concepts:action-restriction — same action once per activation (counteract is not an activation)
-    if (!counteract && done.has(a.id)) reasons.push('already-performed');
+    if (!counteract && (done.has(a.id) || (a.treatedAs && done.has(a.treatedAs)))) reasons.push('already-performed');
     for (const ex of a.exclusiveWith || []) if (done.has(ex)) reasons.push(`exclusive-with:${ex}`);
     // exclusiveWithIfReduced (core/actions:breach): a cost-reduced action excludes the listed ones, both ways
     const fullCostOnly = (a.exclusiveWithIfReduced || []).some((x) => done.has(x));
@@ -646,6 +652,7 @@ export function reduce(state, action, ctx) {
         // approved-ops opTypes:primary-op — secret choice of crit/kill/tac op
         const opt = { 'crit-op': 'crit', 'kill-op': 'kill', 'tac-op': 'tac', crit: 'crit', kill: 'kill', tac: 'tac' }[a.op];
         if (!opt) fail('primary op must be crit|kill|tac');
+        if (s.rules.primaryOp?.options && !s.rules.primaryOp.options.includes(`${opt}-op`)) fail('this op is not a primary op choice in this game');
         pl.primaryOp = opt;
       }
       pl.cp -= cost;
@@ -806,6 +813,18 @@ export function reduce(state, action, ctx) {
       }
       log(s, 'damage', { opId: op.id, amount, source: a.source || null, incapacitated: op.incapacitated });
       if (op.incapacitated && !op.killOpIgnore) updateKillGrade(s, other(op.player));
+      // core/concepts:incapacitated — an operative removed during its own activation or counteract (fight
+      // retaliation, Hot, …) cannot go on: that activation/counteract ends and play passes on.
+      const ff = s.phase === 'firefight' ? s.firefight : null;
+      if (op.incapacitated && ff?.active?.opId === op.id) {
+        log(s, 'activation-end', { opId: op.id, apSpent: ff.active.apSpent, incapacitated: true });
+        ff.active = null;
+        advanceFirefight(s);
+      } else if (op.incapacitated && ff?.counteract?.opId === op.id) {
+        log(s, 'counteract-end', { opId: op.id, incapacitated: true });
+        ff.counteract = null;
+        advanceFirefight(s);
+      }
       return s;
     }
     case 'operative/heal': {

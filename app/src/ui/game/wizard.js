@@ -9,7 +9,7 @@ import { ruleButton } from '../rule-view.js';
 import { confirmDialog } from '../components/dialog.js';
 import { toast } from '../components/toast.js';
 import { setupStep, deploymentPlan, other } from '../../engine/game.js';
-import { killzoneTags } from '../../engine/game-rules.js';
+import { killzoneTags, GAME_OPTIONS } from '../../engine/game-rules.js';
 import { ensureGameSlice, gameState, newGame, act, playerName, MISSIONS } from './store.js';
 import { stepPanel, button, diceInput, secretGate, checkList, radioList, playerTag } from './parts.js';
 
@@ -70,6 +70,19 @@ export function renderWizard({ el, ctx }) {
   function startForm() {
     let mission = MISSIONS[0];
     const names = { A: '', B: '' };
+    // Components of the mission pack that can be left out for a simpler game (all on = the full pack).
+    const on = new Set(GAME_OPTIONS);
+    const optBox = h('div', { class: 'stack game-options' });
+    const drawOpts = () => {
+      optBox.hidden = mission === 'core';
+      fill(optBox,
+        h('h3', { class: 'section-title' }, t('game.options.title')),
+        h('p', { class: 'muted small' }, t('game.options.hint')),
+        checkList({ items: GAME_OPTIONS.map((k) => ({ value: k, label: t(`game.options.${k}`), hint: t(`game.options.${k}Hint`) })), selected: on, onToggle: (k) => { on.has(k) ? on.delete(k) : on.add(k); drawOpts(); } }),
+        h('div', { class: 'btn-row' }, button(t('game.options.all'), () => { GAME_OPTIONS.forEach((k) => on.add(k)); drawOpts(); }, { small: true, primary: on.size === GAME_OPTIONS.length }), button(t('game.options.minimal'), () => { on.clear(); drawOpts(); }, { small: true, primary: on.size === 0 })),
+      );
+    };
+    drawOpts();
     return h(
       'div',
       { class: 'stack' },
@@ -79,9 +92,10 @@ export function renderWizard({ el, ctx }) {
           radioList({
             name: 'mission',
             value: mission,
-            onChange: (v) => (mission = v),
+            onChange: (v) => { mission = v; drawOpts(); },
             items: MISSIONS.map((m) => ({ value: m, label: t(`game.mission.${m}`), hint: t(`game.mission.${m}Hint`) })),
           }),
+          optBox,
         ],
       }),
       stepPanel({
@@ -89,7 +103,7 @@ export function renderWizard({ el, ctx }) {
         body: PLAYERS.map((p) =>
           h('label', { class: ['field', p === 'A' ? 'player-a' : 'player-b'] }, h('span', { class: 'field__label' }, t('game.player', { p })), h('input', { class: 'input', type: 'text', maxlength: 40, placeholder: t('game.player', { p }), onInput: (ev) => (names[p] = ev.target.value.trim()) })),
         ),
-        actions: [button(t('game.wizard.start'), () => ctx.store.dispatch(newGame({ mission, players: { A: { name: names.A }, B: { name: names.B } } })), { primary: true, iconName: 'play' })],
+        actions: [button(t('game.wizard.start'), () => ctx.store.dispatch(newGame({ mission, players: { A: { name: names.A }, B: { name: names.B } }, options: Object.fromEntries(GAME_OPTIONS.map((k) => [k, on.has(k)])) })), { primary: true, iconName: 'play' })],
       }),
     );
   }

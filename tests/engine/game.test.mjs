@@ -395,3 +395,48 @@ describe('victory points', () => {
     assert.equal(killGrade(t, 9), 5);
   });
 });
+
+describe('incapacitated during its own activation (core/concepts:incapacitated)', () => {
+  it('ends the activation and passes play on (e.g. fight retaliation, Hot)', () => {
+    let s = toFirefight(newGame(), 'A');
+    s = run(s, { type: 'activation/start', opId: 'a1', order: 'engage' });
+    s = run(s, { type: 'operative/damage', opId: 'a1', amount: 10 });
+    assert.equal(s.operatives.a1.incapacitated, true);
+    assert.equal(s.firefight.active, null);
+    assert.equal(s.firefight.turn, 'B');
+    assert.throws(() => run(s, { type: 'activation/end' }));
+  });
+  it('damage to another operative does not end the activation', () => {
+    let s = toFirefight(newGame(), 'A');
+    s = run(s, { type: 'activation/start', opId: 'a1', order: 'engage' }, { type: 'operative/damage', opId: 'b1', amount: 10 });
+    assert.equal(s.firefight.active.opId, 'a1');
+  });
+  it('ends a counteract when the counteracting operative is incapacitated', () => {
+    let s = toFirefight(newGame({ operatives: [fixtureOp('a1', 'A'), fixtureOp('b1', 'B'), fixtureOp('b2', 'B')] }), 'A');
+    s = activate(s, 'a1'); s = activate(s, 'b1');
+    assert.equal(s.firefight.turn, 'A');
+    s = run(s, { type: 'counteract/start', opId: 'a1' }, { type: 'operative/damage', opId: 'a1', amount: 10 });
+    assert.equal(s.firefight.counteract, null);
+    assert.equal(s.firefight.turn, 'B');
+  });
+});
+
+describe('treatedAs actions count as their base action (core/concepts:action-restriction)', () => {
+  const cq = () => {
+    let s = toFirefight(newGame({ killzoneTags: ['close-quarters'], operatives: [fixtureOp('a1', 'A', { stats: { apl: 3, move: 6, save: 4, wounds: 10 } }), fixtureOp('b1', 'B')] }), 'A');
+    return run(s, { type: 'activation/start', opId: 'a1', order: 'engage' });
+  };
+  const find = (s, id, sit = {}) => availableActions(s, ctx, 'a1', sit).find((x) => x.id === id);
+  it('after Hatchway Fight, Fight is already performed (and vice versa)', () => {
+    let s = run(cq(), { type: 'activation/action', actionId: 'hatchway-fight', situation: { 'in-enemy-control-range': false } });
+    assert.ok(find(s, 'fight', { 'in-enemy-control-range': true }).reasons.includes('already-performed'));
+    s = run(cq(), { type: 'activation/action', actionId: 'fight', situation: { 'in-enemy-control-range': true } });
+    assert.ok(find(s, 'hatchway-fight', { 'in-enemy-control-range': false }).reasons.includes('already-performed'));
+  });
+  it('Guard counts as Shoot: no Shoot after Guard, no Guard after Shoot', () => {
+    let s = run(cq(), { type: 'activation/action', actionId: 'guard', situation: { 'in-enemy-control-range': false } });
+    assert.equal(find(s, 'shoot', { 'in-enemy-control-range': false }).allowed, false);
+    s = run(cq(), { type: 'activation/action', actionId: 'shoot', situation: { 'in-enemy-control-range': false } });
+    assert.equal(find(s, 'guard', { 'in-enemy-control-range': false }).allowed, false);
+  });
+});

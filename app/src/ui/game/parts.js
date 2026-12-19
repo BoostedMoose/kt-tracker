@@ -117,14 +117,19 @@ export function checkList({ items, selected, onToggle, max }) {
 
 /** Radio list. items: [{value, label, hint?, extra?}] */
 export function radioList({ name, items, value, onChange }) {
-  return h(
+  // The list keeps its own highlight in sync, so callers need not re-render on every pick.
+  const pick = (ev, v) => {
+    for (const el of wrap.children) el.classList.toggle('is-selected', el === ev.target.closest('.choice'));
+    onChange(v);
+  };
+  const wrap = h(
     'div',
-    { class: 'choices' },
+    { class: 'choices', role: 'radiogroup' },
     items.map((it) =>
       h(
         'label',
         { class: ['choice', { 'is-selected': it.value === value }] },
-        h('input', { type: 'radio', name, value: it.value, checked: it.value === value, onChange: () => onChange(it.value) }),
+        h('input', { type: 'radio', name, value: it.value, checked: it.value === value, onChange: (ev) => pick(ev, it.value) }),
         h('span', { class: 'choice__text' }, h('span', { class: 'choice__label' }, it.label), it.hint && h('span', { class: 'choice__hint' }, it.hint)),
         it.extra || null,
       ),

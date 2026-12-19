@@ -91,3 +91,38 @@ export function killzoneTags(mission, killzoneId) {
 export function killGradeRow(killGrade, enemyStart) {
   return killGrade?.rows.find((r) => r.enemyStart === enemyStart)?.thresholds || null;
 }
+
+/** Parts of a mission pack a game can leave out to play a simpler game. All default to on (= the full pack). */
+export const GAME_OPTIONS = ['initiativeCards', 'equipment', 'tacOps', 'primaryOp'];
+
+/**
+ * Simplify a rules snapshot. This removes whole components only; it never changes how a kept rule works.
+ * - initiativeCards off: plain core roll-off every TP (no cards gained or played)
+ * - equipment off: no equipment selection/set-up steps
+ * - tacOps off: no tac op selection; the tac op is no primary op choice
+ * - primaryOp off: no secret primary op, no end-of-battle bonus
+ * The chosen options are kept in `rules.options` so the UI can hide what is not in play.
+ * @returns a new rules object (input untouched)
+ */
+export function applyGameOptions(rules, options = {}) {
+  const on = Object.fromEntries(GAME_OPTIONS.map((k) => [k, options[k] !== false]));
+  const r = JSON.parse(JSON.stringify(rules));
+  r.options = on;
+  if (!on.initiativeCards) {
+    r.initiative = { everyTp: true, cards: null };
+    r.sequence = r.sequence.map(({ gainCard, ...s }) => s);
+  }
+  if (!on.equipment) r.sequence = r.sequence.filter((s) => !s.maxOptions && s.scope !== 'equipment-set-up-before-battle');
+  if (!on.tacOps) {
+    r.sequence = r.sequence.filter((s) => s.id !== 'select-tac-op');
+    if (r.primaryOp) r.primaryOp.options = r.primaryOp.options.filter((o) => o !== 'tac-op');
+  }
+  if (!on.primaryOp) {
+    r.primaryOp = null;
+    for (const tp of Object.keys(r.requiredGambits || {})) {
+      r.requiredGambits[tp] = r.requiredGambits[tp].filter((g) => g !== 'primary-op');
+      if (!r.requiredGambits[tp].length) delete r.requiredGambits[tp];
+    }
+  }
+  return r;
+}

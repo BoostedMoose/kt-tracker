@@ -467,7 +467,8 @@ export async function importKtpack(json, opts = {}) {
   let added = 0;
   let replaced = 0;
   let removed = 0;
-  if (pack.id !== LOCAL_PACK_ID) {
+  // keepOthers: a partial import (some teams picked from a source) must not remove that source's other teams
+  if (pack.id !== LOCAL_PACK_ID && !opts.keepOthers) {
     for (const r of all) {
       if (r.packId === pack.id && !incoming.has(r.id)) {
         await store.del(r.id);

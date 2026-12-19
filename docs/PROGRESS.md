@@ -57,3 +57,13 @@ Append one dated entry per work session: what changed, what's next, any blockers
 - OPEN_QUESTIONS: G8, R1–R4, K2–K4, C15–C17. Check: 370 tests green, validator 0 errors.
 - Next: Blast/Torrent secondary targets in the assistant; mission action limits (perTp/perBattle); tac op gambits;
   commit the headless smoke driver as a harness tool; a11y/contrast pass; glossary collection.
+
+## 2026-12-19 (sanity pass, game options, selective import)
+- Fixes: radio choices now highlight on pick; Guard no longer opens the shoot assistant and has an interrupt flow
+  (free Shoot/Fight, ends guard, blocks counteract); an operative incapacitated in its own activation/counteract ends it;
+  `treatedAs` actions block their base action (Guard/Shoot, Hatchway Fight/Fight); Command Re-roll CP applied before damage;
+  score and log sheets update live; press feedback on buttons.
+- New: game options at start (initiative cards, equipment, tac ops, primary op; D12); team picker for file/KTDash imports
+  (`keepOthers` keeps a source's other teams). 380 tests green.
+- Not yet re-verified in the browser (user stopped the click-through): Guard interrupt UI, options UI, team picker.
+- Open: a real Lite-rules mode needs research of the Lite rules' differences first.

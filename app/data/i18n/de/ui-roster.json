@@ -27,7 +27,10 @@
       "emptyHint": "Tippe auf „Neues Team“ und trage deine Kämpfer von den Datenkarten ein, oder importiere eine ktpack-Datei.",
       "noMatch": "Kein Team passt zu „{q}“.",
       "searchPlaceholder": "Teams filtern",
-      "operatives": { "one": "{count} Kämpfer", "other": "{count} Kämpfer" },
+      "operatives": {
+        "one": "{count} Kämpfer",
+        "other": "{count} Kämpfer"
+      },
       "incomplete": "unvollständig",
       "imported": "Import: {source}",
       "credit": "Quelle: {credit}"
@@ -43,10 +46,19 @@
         "one": "Das Paket „{name}“ ist schon importiert. Sein {count} Team wird ersetzt, deine Änderungen daran gehen verloren.",
         "other": "Das Paket „{name}“ ist schon importiert. Seine {count} Teams werden ersetzt, deine Änderungen daran gehen verloren."
       },
-      "replaceYes": "Ersetzen"
+      "replaceYes": "Ersetzen",
+      "pickTitle": "Teams auswählen",
+      "pickHint": "„{name}“ enthält {n} Teams. Wähle die Teams, die du importieren willst.",
+      "pickSearch": "Teams suchen",
+      "pickAll": "Alle",
+      "pickNone": "Keine",
+      "pickGo": "{n} Teams importieren"
     },
     "export": {
-      "done": { "one": "{count} Team exportiert", "other": "{count} Teams exportiert" },
+      "done": {
+        "one": "{count} Team exportiert",
+        "other": "{count} Teams exportiert"
+      },
       "none": "Keine Teams zum Exportieren."
     },
     "ktdash": {
@@ -59,8 +71,14 @@
       "convertFailed": "KTDash-Datei konnte nicht umgewandelt werden ({reason})."
     },
     "issues": {
-      "errors": { "one": "{count} Fehler", "other": "{count} Fehler" },
-      "warnings": { "one": "{count} Hinweis", "other": "{count} Hinweise" },
+      "errors": {
+        "one": "{count} Fehler",
+        "other": "{count} Fehler"
+      },
+      "warnings": {
+        "one": "{count} Hinweis",
+        "other": "{count} Hinweise"
+      },
       "more": "… und {n} weitere",
       "teamIncomplete": "Team unvollständig: so kann es noch nicht spielen",
       "opIncomplete": "Kämpfer unvollständig"
@@ -111,7 +129,10 @@
       "killOpIgnoreHint": "Nur einschalten, wenn die Regeln deines Teams sagen, dass dieser Kämpfer beim Tötungseinsatz nicht mitgezählt wird.",
       "weapons": "Waffen",
       "noWeapons": "Noch keine Waffen.",
-      "weaponCount": { "one": "{count} Waffe", "other": "{count} Waffen" },
+      "weaponCount": {
+        "one": "{count} Waffe",
+        "other": "{count} Waffen"
+      },
       "abilities": "Fähigkeiten",
       "addAbility": "Fähigkeit hinzufügen",
       "actions": "Einzigartige Aktionen",
