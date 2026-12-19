@@ -128,37 +128,52 @@ export function battlefield(g, prompt, { pickable = [], picked = null, onPick, o
   );
 }
 
-/** The kill teams' own items as a hand of cards: what applies now is in the hand, playable ploys glow. */
-export function hand(g, prompt) {
+/**
+ * The kill teams' own items as a hand of cards. One hand is laid out at a time (the player on turn by default, the
+ * tabs switch); all its cards are visible at once: playable ploys first and glowing, used ones last and greyed.
+ */
+export function hand(g, prompt, { show = null, onShow } = {}) {
   const e = g.engine;
   if (e.phase === 'setup' || e.phase === 'ended') return null;
   const actor = prompt.player ?? e.firefight?.turn ?? e.initiative ?? 'A';
-  const rows = [actor, other(actor)].map((p) => {
-    const items = teamItems(g, p).filter((it) => itemApplies(it.timing, e, prompt, p));
-    if (!items.length) return null;
+  const cardsOf = (p) => {
     const cp = e.players[p].cp;
-    return h(
+    return teamItems(g, p)
+      .filter((it) => itemApplies(it.timing, e, prompt, p))
+      .map((it) => {
+        const used = itemUsed(e, p, it);
+        const playable = !used && it.cp != null && cp >= it.cp && ((it.kind === 'sp' && prompt.kind === 'gambit' && prompt.player === p) || (it.kind === 'fp' && e.phase === 'firefight'));
+        return { it, used, playable };
+      })
+      .sort((a, b) => Number(b.playable) - Number(a.playable) || Number(a.used) - Number(b.used));
+  };
+  const hands = { A: cardsOf('A'), B: cardsOf('B') };
+  if (!hands.A.length && !hands.B.length) return null;
+  const shown = show && hands[show].length ? show : hands[actor].length ? actor : other(actor);
+  return h(
+    'section',
+    { class: ['hand', side(shown)] },
+    h(
       'div',
-      { class: ['hand', side(p)] },
-      h('h3', { class: 'hand__title' }, t('game.table.hand', { name: playerName(e, p) })),
-      h(
-        'div',
-        { class: 'hand__cards' },
-        items.map((it) => {
-          const used = itemUsed(e, p, it);
-          const playable = !used && it.cp != null && cp >= it.cp && ((it.kind === 'sp' && prompt.kind === 'gambit' && prompt.player === p) || (it.kind === 'fp' && e.phase === 'firefight'));
-          return h(
-            'button',
-            { type: 'button', class: ['card', `card--${it.kind}`, { 'is-used': used, 'is-playable': playable }], onClick: () => openItem(g, p, it.key) },
-            h('span', { class: 'card__kind' }, t(`game.remind.kind.${it.kind}`)),
-            h('span', { class: 'card__name' }, it.name),
-            it.cp != null ? h('span', { class: 'card__cost' }, used ? t('game.prompt.used') : t('badge.cp', { n: it.cp })) : null,
-          );
-        }),
+      { class: 'hand__tabs', role: 'tablist', 'aria-label': t('game.table.hands') },
+      [actor, other(actor)].filter((p) => hands[p].length).map((p) =>
+        h('button', { type: 'button', role: 'tab', 'aria-selected': String(p === shown), class: ['hand__tab', side(p), { 'is-on': p === shown }], onClick: () => onShow?.(p) }, t('game.table.hand', { name: playerName(e, p) }), h('span', { class: 'hand__n' }, String(hands[p].filter((c) => !c.used).length))),
       ),
-    );
-  });
-  return rows.some(Boolean) ? h('section', { class: 'hands' }, rows) : null;
+    ),
+    h(
+      'div',
+      { class: 'hand__cards', role: 'tabpanel' },
+      hands[shown].map(({ it, used, playable }) =>
+        h(
+          'button',
+          { type: 'button', class: ['card', `card--${it.kind}`, { 'is-used': used, 'is-playable': playable }], onClick: () => openItem(g, shown, it.key) },
+          h('span', { class: 'card__kind' }, t(`game.remind.kind.${it.kind}`)),
+          it.cp != null ? h('span', { class: 'card__cost' }, used ? t('game.prompt.used') : t('badge.cp', { n: it.cp })) : null,
+          h('span', { class: 'card__name' }, it.name),
+        ),
+      ),
+    ),
+  );
 }
 
 /** What the effects compare against on the next draw. */

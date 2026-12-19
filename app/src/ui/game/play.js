@@ -85,6 +85,8 @@ export function renderPlay({ el, ctx }) {
     const p = nextPrompt(e);
     const key = `${e.tp}:${e.firefight?.active?.opId || e.firefight?.counteract?.opId || ''}:${e.firefight?.active?.actions.length ?? ''}`;
     if (key !== ui.key) ui.situation = {};
+    if (p.player !== ui.handActor) ui.handOf = null; // the hand follows the player on turn until a tab is tapped
+    ui.handActor = p.player;
     ui.key = key;
     ctx.shell.setHeader({ title: headerTitle(e), subtitle: [e.phase !== 'ended' ? t(`game.phase.${e.phase}`) : null, p.player ? t('game.play.turnOf', { name: playerName(e, p.player) }) : null].filter(Boolean).join(' · ') || null, back: '/', context: scoreline(e, ui.prev) });
     fill(el, 
@@ -94,7 +96,7 @@ export function renderPlay({ el, ctx }) {
         phaseTrack(e, p),
         battlefield(g, p, { ...pickSpec(e, p), prev: ui.prev, onOpen: (op) => openOperativeSheet(e, op.id) }),
         promptView(g, p),
-        hand(g, p),
+        hand(g, p, { show: ui.handOf, onShow: (x) => { ui.handOf = x; draw(); } }),
         remindersPanel(g, { open: g.view === 'compact' }),
         toolsRow(g),
       ),

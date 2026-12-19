@@ -502,7 +502,8 @@
       "pickHint": "Tap a glowing operative on the battle table.",
       "orderHint": "Choose the order: the activation starts at once.",
       "details": "Stats and weapons",
-      "counteractPick": "Tap the operative on the battle table that counteracts."
+      "counteractPick": "Tap the operative on the battle table that counteracts.",
+      "hands": "Players' hands"
     }
   }
 }

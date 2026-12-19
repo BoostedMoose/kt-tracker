@@ -502,7 +502,8 @@
       "pickHint": "Tippe auf dem Gefechtstisch auf einen leuchtenden Kämpfer.",
       "orderHint": "Wähle den Befehl: die Aktivierung beginnt sofort.",
       "details": "Werte und Waffen",
-      "counteractPick": "Tippe auf dem Gefechtstisch auf den Kämpfer, der die Gegenmaßnahme ausführt."
+      "counteractPick": "Tippe auf dem Gefechtstisch auf den Kämpfer, der die Gegenmaßnahme ausführt.",
+      "hands": "Hände der Spieler"
     }
   }
 }
