@@ -210,7 +210,7 @@ describe('mapgen: MDF results stay the same', () => {
 
 describe('mapgen: official killzone sets', () => {
   test('every official set is uncertain, measured and named in German and English', () => {
-    assert.deepEqual(OFFICIAL_SETS.map((s) => s.id), ['volkus', 'hivesprawl', 'tomb-world', 'octarius']);
+    assert.deepEqual(OFFICIAL_SETS.map((s) => s.id), ['volkus', 'hivesprawl', 'tomb-world', 'armageddon', 'octarius']);
     assert.deepEqual(TERRAIN_SETS.slice(1), OFFICIAL_SETS);
     for (const s of OFFICIAL_SETS) {
       assert.equal(s.confidence, 'uncertain', s.id);
@@ -323,30 +323,36 @@ describe('mapgen: grid boards (Tomb World)', () => {
 describe('mapgen: official layouts', () => {
   test('the shipped layouts: Hivesprawl 1–6, Volkus Adversary 01–06, Octarius 1–6', () => {
     assert.deepEqual(layoutsFor('hivesprawl').map((l) => l.n), [1, 2, 3, 4, 5, 6]);
-    assert.deepEqual(layoutsFor('volkus').map((l) => l.n), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(layoutsFor('volkus').filter((l) => l.pack === 'typhon').map((l) => l.n), [1, 2, 3, 4, 5, 6]);
+    for (const set of ['volkus', 'tomb-world', 'armageddon']) assert.deepEqual(layoutsFor(set).filter((l) => l.pack === 'ao26cards').map((l) => l.n), [1, 2, 3, 4, 5, 6]);
     assert.deepEqual(layoutsFor('octarius').map((l) => l.n), [1, 2, 3, 4, 5, 6]);
     assert.equal(new Set(LAYOUTS.map((l) => l.id)).size, LAYOUTS.length);
   });
 
+  // Volkus AO 2026 map 6: the picture shows a marker in the courtyard of stronghold B, walled on all four sides with
+  // the only door on the board edge. It is reached by climbing, which the walking metric does not count.
+  const CLIMB_ONLY = { 'volkus-ao26-6': 1 };
   for (const l of LAYOUTS) {
     test(`${l.id}: converts deterministically, pieces inside the board, zones and markers as in the layout`, () => {
       const set = TERRAIN_SETS.find((s) => s.id === l.set);
-      assert.ok(set && PACKS[l.pack] && l.confidence === 'uncertain' && /#p\d+$/.test(l.src));
+      assert.ok(set && PACKS[l.pack] && l.confidence === 'uncertain' && /#p\d+$|^WP-AO26#[a-z-]+-map-\d$/.test(l.src));
       const m = layoutToMap(l, set);
       assert.deepEqual(layoutToMap(l, set), m);
       assert.equal(m.layout, l.id);
-      assert.equal(m.pieces.length, l.pieces.length);
+      assert.equal(m.pieces.length, l.pieces.length + (l.gridWalls?.length || 0));
       assert.ok(inside(m, 0.15), 'inside the board within the ±0.1" measurement');
       assert.deepEqual(m.objectives, l.objectives);
       assert.equal(m.objectives.length, 3);
       assert.deepEqual(Object.keys(m.zones), ['A', 'B']);
       assert.deepEqual(m.zones, l.zones);
-      for (const z of Object.values(m.zones)) assert.ok(z[0] >= 0 && z[1] >= 0 && z[2] <= 30 && z[3] <= 22 && z[0] < z[2] && z[1] < z[3]);
+      for (const z of Object.values(m.zones)) assert.ok(z[0] >= 0 && z[1] >= 0 && z[2] <= m.board.w && z[3] <= m.board.h && z[0] < z[2] && z[1] < z[3]);
       assert.ok(assessMetrics(m.metrics).length >= 7, 'six base checks plus the trait checks');
       assert.ok(visibleFrom(m, 'A').length > 0);
-      assert.ok(m.metrics.reach > 0.97, 'the whole floor is reachable');
-      assert.ok(m.metrics.oA.every((v) => v < 1e8) && m.metrics.oB.every((v) => v < 1e8), 'every marker reachable');
-      for (const p of l.pieces) assert.ok(set.pieces.some((d) => d.id === p.piece), p.piece);
+      const lost = CLIMB_ONLY[l.id] || 0;
+      assert.ok(m.metrics.reach > (lost ? 0.9 : 0.97), 'the whole floor is reachable');
+      for (const o of [m.metrics.oA, m.metrics.oB]) assert.equal(o.filter((v) => v >= 1e8).length, lost, 'every marker reachable');
+      assert.equal(assessMetrics(m.metrics).find((r) => r.id === 'paths').unreachable, lost || undefined);
+      for (const p of [...l.pieces, ...(l.gridWalls || [])]) assert.ok(set.pieces.some((d) => d.id === p.piece), p.piece);
     });
   }
 

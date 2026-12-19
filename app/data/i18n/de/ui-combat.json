@@ -71,8 +71,8 @@
       "hint": "Klärt jetzt gemeinsam am Tisch, was für dieses Ziel gilt.",
       "inCover": "Ziel ist in Deckung",
       "inCoverHint": "Erlaubt dem Verteidiger einen Deckungsschutz.",
-      "concealInCover": "Das Ziel hat einen Defensivbefehl: In Deckung ist es normalerweise kein gültiges Ziel. Prüft die Regel (Ausnahme z. B. Aussichtspunkt).",
-      "saturate": "Hagel: Der Verteidiger erhält keinen Deckungsschutz.",
+      "concealInCover": "Das Ziel hat einen Defensivbefehl: In Deckung ist es normalerweise kein gültiges Ziel. Prüft die Regel (Ausnahmen z. B. Aussichtspunkt, Zielsucher, Zielsucher leicht).",
+      "saturate": "Hagel: Der Verteidiger kann keinen Deckungsschutz behalten.",
       "obscured": "Ziel ist verdeckt",
       "obscuredHint": "Lege einen Erfolg ab, alle krit. Erfolge zählen als normale.",
       "coverAndObscured": "Gehen Deckung und Verdeckung auf dasselbe Geländestück zurück, wählt der Verteidiger, was gilt.",
@@ -119,7 +119,7 @@
     },
     "blast": {
       "title": "Explosiv / Schwall: Sekundärziele",
-      "text": "Dieser Assistent handelt nur das Primärziel ab. Für jedes Sekundärziel führt ihr eine weitere Abfolge aus (in dieser Version noch nicht im Assistenten). Heiß wird pro Aktion nur einmal gewürfelt."
+      "text": "Der Assistent kennt hier keine weiteren Kämpfer, die Sekundärziele sein könnten, und handelt nur das Primärziel ab. Gibt es am Tisch Sekundärziele, führt ihr für jedes eine weitere Abfolge aus. Heiß wird pro Aktion nur einmal gewürfelt, Beschränkt zählt die Aktion als einen Einsatz."
     },
     "multi": {
       "sub": "Sekundärziele",
@@ -272,7 +272,7 @@
       "confirm": "Blocks bestätigen ({n} Schaden)"
     },
     "hot": {
-      "lead": "Heiß: Wirf 1 W6. Ist das Ergebnis niedriger als {hit}, erleidet der Kämpfer Schaden in Höhe des doppelten Ergebnisses."
+      "lead": "Heiß: Wirf 1 W6. Ist das Ergebnis niedriger als der Trefferwert ({hit}+), erleidet der Kämpfer, der die Waffe eingesetzt hat, Schaden in Höhe des doppelten Ergebnisses."
     },
     "fight": {
       "retaliates": "Schlägt zurück",
@@ -320,7 +320,7 @@
       "apply": "Ergebnis übernehmen",
       "removeAfter": "Kampfunfähige Kämpfer werden erst nach der gesamten Aktion entfernt.",
       "splashTitle": "Verheerend mit Entfernung",
-      "splashText": "Andere Kämpfer in dieser Entfernung zum Ziel erleiden ebenfalls Schaden. Das prüft ihr am Tisch und tragt es selbst ein."
+      "splashText": "Jeder andere Kämpfer, der für das Ziel sichtbar und in dieser Entfernung um es ist, erleidet ebenfalls Schaden (auch befreundete). Das prüft ihr am Tisch und tragt es selbst ein."
     },
     "sum": {
       "shootHeader": "{attacker} schießt mit {weapon} auf {target}.",
@@ -333,7 +333,7 @@
       "incapacitated": "{name} ist kampfunfähig (wird nach der Aktion entfernt).",
       "becameInjured": "{name} ist jetzt verletzt (gilt nach der Aktion).",
       "stunned": "Betäuben: {name} erhält −1 APG bis zum Ende seiner nächsten Aktivierung.",
-      "splash": "Verheerend ({distance}): Jeder andere Kämpfer in dieser Entfernung zu {name} erleidet {n} Schaden. Bitte selbst anwenden.",
+      "splash": "Verheerend ({distance}): Jeder andere für {name} sichtbare Kämpfer innerhalb dieser Entfernung um {name} erleidet {n} Schaden. Bitte selbst anwenden.",
       "hot": "Heiß: Wurf {roll} gegen {hit}+ → {name} erleidet {n} Schaden.",
       "hotNone": "Heiß: Wurf {roll} gegen {hit}+ → kein Schaden für {name}.",
       "cp": "Befehlswiederholungswürfe: Spieler {player} zahlt {n} BP.",

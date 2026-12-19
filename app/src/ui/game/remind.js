@@ -10,7 +10,8 @@ import { openSheet } from '../components/sheet.js';
 import { nextPrompt, other } from '../../engine/game.js';
 import { reminders } from '../../engine/reminders.js';
 import { act, setMeta, playerName, engineCtx, gameState } from './store.js';
-import { button, playerTag } from './parts.js';
+import { button, playerTag, whyLine } from './parts.js';
+import { factRef } from './help.js';
 
 /** When a team item is shown. 'firefight' = the whole firefight phase, 'own'/'enemy' = that player's / the enemy's turn. */
 export const TIMINGS = ['always', 'strategy', 'firefight', 'own', 'enemy', 'end', 'off'];
@@ -75,10 +76,7 @@ function factText(g, r) {
     default: return r.code;
   }
 }
-const FACT_RULE = {
-  'command-re-roll': 'core/ploys:command-re-roll', counteract: 'core/procedures:counteract', 'counteract-soon': 'core/procedures:counteract',
-  'on-guard': 'core/actions:guard', injured: 'core/concepts:injured', 'gambit-once': 'core/procedures:strategy-phase',
-};
+// the rule behind each reminder comes from ./help.js (factRef)
 const FACT_TONE = { 'required-gambit': 'warn', counteract: 'brass', 'on-guard': 'warn', 'no-cp': 'muted', 'last-ready': 'warn' };
 
 /** Reminders that come from the mission pack rather than the state machine. */
@@ -87,9 +85,10 @@ function missionFacts(g, prompt) {
   if (g.mission === 'core') return [];
   const out = [];
   const tacInPlay = e.rules.options?.tacOps !== false;
-  if (prompt.kind === 'gambit' && e.tp >= 2 && tacInPlay) for (const p of ['A', 'B']) if (e.players[p].tacOp && !e.players[p].gambitsUsed.includes('tac-op')) out.push({ player: p, text: t('game.remind.tacGambit'), tone: 'brass' });
+  const tacRef = `${g.mission}/opTypes:tac-op`;
+  if (prompt.kind === 'gambit' && e.tp >= 2 && tacInPlay) for (const p of ['A', 'B']) if (e.players[p].tacOp && !e.players[p].gambitsUsed.includes('tac-op')) out.push({ player: p, text: t('game.remind.tacGambit'), tone: 'brass', ref: tacRef, pack: g.mission });
   if (e.critOp && (e.phase === 'firefight' || prompt.kind === 'end-turning-point')) out.push({ player: null, text: t('game.remind.critOp', { name: i18n.text(g.mission, 'critOps', e.critOp, 'name') }), ref: `${g.mission}/critOps:${e.critOp}`, pack: g.mission });
-  if (prompt.kind === 'end-turning-point' && tacInPlay) for (const p of ['A', 'B']) if (e.players[p].tacOp) out.push({ player: p, text: t(e.players[p].tacOpRevealed ? 'game.remind.tacScore' : 'game.remind.tacScoreSecret') });
+  if (prompt.kind === 'end-turning-point' && tacInPlay) for (const p of ['A', 'B']) if (e.players[p].tacOp) out.push({ player: p, text: t(e.players[p].tacOpRevealed ? 'game.remind.tacScore' : 'game.remind.tacScoreSecret'), ref: tacRef, pack: g.mission });
   return out;
 }
 
@@ -112,6 +111,8 @@ export function openItem(g0, p, key) {
           use = button(isUsed ? t('game.prompt.used') : t('game.remind.usePloy', { n: it.cp }), () => { if (act({ type: 'gambit/use', player: p, gambitId: it.id, cp: it.cp }, t('game.undo.gambit', { name: it.name }))) draw(); }, { primary: true, disabled: isUsed || !myTurn || cp < it.cp });
           if (!myTurn && !isUsed) use = [use, h('p', { class: 'muted small' }, t('game.remind.notYourGambit'))];
         }
+        if (use && !isUsed && cp < it.cp) use = [use, h('p', { class: 'blocked-why' }, t('game.help.notEnoughCp', { n: cp }))];
+        if (use && isUsed) use = [use, h('p', { class: 'blocked-why' }, t('game.help.usedThisTp'))];
         if (it.kind === 'fp' && e.phase === 'firefight') {
           use = button(isUsed ? t('game.prompt.used') : t('game.remind.usePloy', { n: it.cp }), () => { if (act({ type: 'ploy/firefight', player: p, ployId: it.id, cp: it.cp }, t('game.undo.ploy'))) draw(); }, { primary: true, disabled: isUsed || cp < it.cp });
         }
@@ -120,6 +121,7 @@ export function openItem(g0, p, key) {
           h('p', { class: 'muted small' }, playerTag(e, p), ' · ', t(`game.remind.kind.${it.kind}`), it.cp != null ? ` · ${t('badge.cp', { n: it.cp })}` : ''),
           h('div', { class: 'prose', html: renderMarkdown(it.text || t('game.remind.noText')) }),
           use ? h('div', { class: 'btn-row' }, use) : null,
+          whyLine(it.kind === 'sp' || it.kind === 'fp' ? 'core/ploys:ploy-rules' : it.kind === 'eq' ? 'core/equipment:equipment-rules' : null, { text: t('game.help.rulesFor') }),
           h('h3', { class: 'section-title' }, t('game.remind.when')),
           h(
             'div',
@@ -162,7 +164,7 @@ export function remindersPanel(g, { open = false } = {}) {
 
   const general = [...facts.filter((r) => !r.player), ...mission.filter((m) => !m.player).map((m) => ({ ...m, mission: true }))];
   const line = (text, { tone, ref, pack } = {}) => h('li', { class: ['remind__fact', tone ? `remind__fact--${tone}` : null] }, h('span', {}, text), ref ? ruleButton(ref, pack ? { contextPack: pack } : {}) : null);
-  const factLine = (r) => (r.mission ? line(r.text, r) : line(factText(g, r), { tone: FACT_TONE[r.code], ref: FACT_RULE[r.code] }));
+  const factLine = (r) => (r.mission ? line(r.text, r) : line(factText(g, r), { tone: FACT_TONE[r.code], ref: factRef(r.code, { mission: g.mission }), pack: g.mission }));
 
   const playerBlock = (p) => {
     const mine = [...facts.filter((r) => r.player === p), ...mission.filter((m) => m.player === p).map((m) => ({ ...m, mission: true }))];

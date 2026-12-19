@@ -24,6 +24,8 @@ import {
 } from './widgets.js';
 import { openAssistant, procedureSteps, renderHead, renderTools } from './frame.js';
 import { entryBlock, rerollStep, retainBlock, accurateBlock } from './steps.js';
+import { infoButton, whyLine } from '../game/parts.js';
+import { combatStepHelp } from '../game/help.js';
 
 const SHOOT_STEPS = ['select-weapon', 'select-valid-target', 'roll-attack-dice', 'roll-defence-dice', 'resolve-defence-dice', 'resolve-attack-dice'];
 const EXTRA_REROLLS = ['balanced', 'ceaseless', 'relentless'];
@@ -136,6 +138,7 @@ export function shootAssistant(args) {
       current: view.stepId,
       sub: view.sub || null,
       who: view.who,
+      help: combatStepHelp(view.stepId, { sub: view.subKind }),
       tools: renderTools({ canUndo: history.length > 0, onUndo: () => undo(api), diceMode, onDiceMode: (m) => { diceMode = m; U = {}; api.rerender(); } }),
     });
     return { head: hd.head, body: [...hd.top, opsLine(), ...view.body], pad: view.pad, foot: view.foot, key: `${S.phase}|${e?.step}|${e?.sub}${S.done.length ? `|${S.targetId}` : ''}` };
@@ -197,6 +200,7 @@ export function shootAssistant(args) {
         ),
       ),
     );
+    body.push(whyLine(['core/stats:atk', 'core/stats:hit', 'core/stats:dmg'], { text: t('game.help.rulesFor') }));
     if (injuredA) body.push(callout('info', t('combat.injuredHit'), h('div', { class: 'badges badges--compact' }, ruleButton('core/concepts:injured'))));
     return {
       stepId: 'select-weapon',
@@ -288,12 +292,13 @@ export function shootAssistant(args) {
           h(
             'ul',
             { class: 'cbt-facts' },
-            h('li', {}, t('combat.fact.hit', { n: preview.hit })),
-            h('li', {}, t('combat.fact.save', { n: preview.save })),
-            h('li', {}, dd === ddCrit ? t('combat.fact.defenceDice', { n: dd }) : t('combat.fact.defenceDiceCrit', { n: dd, c: ddCrit })),
-            h('li', {}, preview.context.coverSaveAllowed ? t(preview.context.improvedCoverSave ? 'combat.fact.coverImproved' : 'combat.fact.cover') : t('combat.fact.noCover')),
-            prof.accurate ? h('li', {}, t('combat.fact.accurate', { n: Math.min(prof.accurate, preview.weapon.atk) })) : null,
-            preview.context.obscured ? h('li', {}, t('combat.fact.obscured')) : null,
+            // each fact with the rule it comes from (the app applies these automatically)
+            h('li', {}, t('combat.fact.hit', { n: preview.hit }), infoButton(injuredA ? 'core/concepts:injured' : 'core/stats:hit')),
+            h('li', {}, t('combat.fact.save', { n: preview.save }), infoButton('core/stats:save')),
+            h('li', {}, dd === ddCrit ? t('combat.fact.defenceDice', { n: dd }) : t('combat.fact.defenceDiceCrit', { n: dd, c: ddCrit }), infoButton(prof.piercing ? 'core/weaponRules:piercing' : prof.piercingCrits ? 'core/weaponRules:piercing-crits' : 'core/glossary:defence-dice')),
+            h('li', {}, preview.context.coverSaveAllowed ? t(preview.context.improvedCoverSave ? 'combat.fact.coverImproved' : 'combat.fact.cover') : t('combat.fact.noCover'), infoButton(c.inCover && prof.saturate ? 'core/weaponRules:saturate' : preview.context.improvedCoverSave ? 'core/terrain:vantage' : 'core/concepts:cover')),
+            prof.accurate ? h('li', {}, t('combat.fact.accurate', { n: Math.min(prof.accurate, preview.weapon.atk) }), infoButton('core/weaponRules:accurate')) : null,
+            preview.context.obscured ? h('li', {}, t('combat.fact.obscured'), infoButton('core/concepts:obscured')) : null,
           ),
         ),
       );
@@ -392,6 +397,7 @@ export function shootAssistant(args) {
           { class: ['cbt-check', { 'is-on': list.includes(s) }] },
           h('input', { type: 'checkbox', checked: list.includes(s), onChange: (e) => onChange(e.target.checked ? [...list, s] : list.filter((x) => x !== s)) }),
           i18n.text('core', 'weaponRules', s, 'name'),
+          infoButton(`core/weaponRules:${s}`),
         ),
       ),
     );
@@ -429,7 +435,7 @@ export function shootAssistant(args) {
       const classify = (v) => classifyDie(v, e.hit, e.profile.lethal);
       const autoDice = Array.from({ length: U.accurate }, () => dieFace({ kind: 'normal', value: null, via: 'accurate', small: false }));
       const body = [
-        h('p', { class: 'cbt-lead' }, t('combat.attack.lead', { n: e.weapon.atk, hit: e.hit }), e.profile.lethal ? ` ${t('combat.attack.lethal', { n: e.profile.lethal })}` : ''),
+        h('p', { class: 'cbt-lead' }, t('combat.attack.lead', { n: e.weapon.atk, hit: e.hit }), e.profile.lethal ? [` ${t('combat.attack.lethal', { n: e.profile.lethal })}`, infoButton('core/weaponRules:lethal')] : ''),
         accurateBlock({ max, value: U.accurate, onChange: (v) => { U.accurate = v; api.rerender(); }, stepperFn: stepper }),
       ];
       let pad = null;
@@ -464,6 +470,7 @@ export function shootAssistant(args) {
       return {
         stepId: e.step,
         sub: t('combat.sub.reroll'),
+        subKind: 'reroll',
         who: who(side, t('combat.who.reroll')),
         body: [side === 'defender' ? attackPool(e, { retained: true }) : null, ...r.body, h('div', { class: 'badges badges--compact' }, ruleButton('core/concepts:re-roll'))],
         pad: r.pad,
@@ -478,6 +485,7 @@ export function shootAssistant(args) {
       return {
         stepId: 'roll-attack-dice',
         sub: t('combat.sub.retain'),
+        subKind: 'retain',
         who: who('attacker', t('combat.who.retain')),
         body: [...r.body, ...extra, h('div', { class: 'badges badges--compact' }, ruleButton('core/concepts:retain'))],
         foot: [h('div', { class: 'cbt-foot__row' }, h('button', { class: 'btn btn--primary', type: 'button', disabled: !r.valid, onClick: () => act(api, { type: 'retain', ...r.choices() }) }, cIcon('normal'), t('combat.retain.confirm')))],
@@ -490,7 +498,7 @@ export function shootAssistant(args) {
       const classify = (v) => classifyDie(v, e.save, null);
       const autoDice = Array.from({ length: coverAutoCount(U.cover) }, (_, i) => dieFace({ kind: U.cover === 'crit' && i === 0 ? 'crit' : 'normal', value: null, via: 'cover' }));
       const body = [attackPool(e, { retained: true })];
-      if (e.devastating?.damage) body.push(callout('danger', t('combat.devastatingDone', { n: e.devastating.damage }), null));
+      if (e.devastating?.damage) body.push(callout('danger', t('combat.devastatingDone', { n: e.devastating.damage }), h('div', { class: 'badges badges--compact' }, ruleButton('core/weaponRules:devastating'))));
       body.push(h('p', { class: 'cbt-lead' }, t('combat.defence.lead', { n: o.count, save: e.save })));
       if (o.cover.length > 1) {
         const exp = o.expectedDamage || {};
@@ -687,6 +695,8 @@ export function shootAssistant(args) {
       sequences.some((q) => q.state.result.stun) ? h('div', { class: 'badges badges--compact' }, ruleButton('core/weaponRules:stun')) : null,
       outcome.devastatingSplashes.length ? callout('warn', t('combat.result.splashTitle'), h('p', {}, t('combat.result.splashText')), h('div', { class: 'badges badges--compact' }, ruleButton('core/weaponRules:devastating'))) : null,
       sequences.some((q) => q.state.result.target.incapacitated) ? h('p', { class: 'cbt-hint' }, t('combat.result.removeAfter')) : null,
+      // automatic consequences of the damage
+      whyLine([sequences.some((q) => q.state.result.target.becameInjured) ? 'core/concepts:injured' : null, sequences.some((q) => q.state.result.target.incapacitated) || e.result.attacker?.incapacitated ? 'core/concepts:incapacitated' : null]),
     ];
     return {
       stepId: 'done',

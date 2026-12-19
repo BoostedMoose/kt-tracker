@@ -65,6 +65,16 @@ function ruleRow(res, { showCollection = false } = {}) {
   );
 }
 
+/** Entry to the diagram gallery (#/help/diagrams): rules at a glance for new players. */
+const helpLink = () =>
+  h(
+    'a',
+    { class: 'link-row rules-help-link', href: href('/help/diagrams') },
+    h('span', { class: 'link-row__kicker' }, t('help.linkLabel')),
+    h('span', { class: 'link-row__name' }, t('help.linkHint')),
+    icon('chevron'),
+  );
+
 export const rulesIndexScreen = {
   id: 'rules',
   path: '/rules',
@@ -118,7 +128,7 @@ export const rulesIndexScreen = {
       const q = input.value.trim();
       clearBtn.hidden = !q;
       if (!q) {
-        results.replaceChildren(...categories());
+        results.replaceChildren(helpLink(), ...categories());
         return;
       }
       const hits = search(getIndex(data), q);

@@ -184,6 +184,22 @@ export const settingsScreen = {
             }),
           ),
           section(
+            t('settings.help'),
+            'info',
+            h('p', { class: 'muted' }, t('settings.newcomerHint')),
+            choiceGroup({
+              name: 'newcomer',
+              legend: t('settings.newcomer'),
+              options: [
+                { value: 'on', label: t('settings.newcomerOn'), hint: t('settings.newcomerOnHint') },
+                { value: 'off', label: t('settings.newcomerOff'), hint: t('settings.newcomerOffHint') },
+              ],
+              // a fresh install has no value yet: the help is on until switched off
+              value: s.newcomerHelp === false ? 'off' : 'on',
+              onChange: (v) => store.dispatch(setSetting('newcomerHelp', v === 'on')),
+            }),
+          ),
+          section(
             t('settings.data'),
             'data',
             h('p', { class: 'muted' }, t('settings.importPackHint')),

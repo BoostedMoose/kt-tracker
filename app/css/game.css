@@ -1591,3 +1591,232 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* ================= help family: rule access and newcomer tips ================= */
+/* "i" button: icon-only, 44 px tap target, drawn small and quiet so a line with several stays calm */
+.info-btn {
+  width: var(--tap);
+  height: var(--tap);
+  margin: -10px -4px;
+  color: var(--muted);
+  vertical-align: middle;
+}
+.info-btn .icon {
+  width: 16px;
+  height: 16px;
+}
+.info-btn:focus-visible,
+.info-btn:active {
+  color: var(--brass-strong);
+}
+
+/* "Warum?" line: the rules behind an automatic effect, each name opens its sheet */
+.why-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.why-line__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 2px;
+}
+.why-line__label .icon {
+  width: 14px;
+  height: 14px;
+}
+.why-link {
+  min-height: var(--tap);
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--bone-dim);
+  font: inherit;
+  text-decoration: underline dotted var(--line-strong);
+  text-underline-offset: 3px;
+}
+.why-link:active,
+.why-link:focus-visible {
+  color: var(--brass-strong);
+}
+
+/* newcomer tips: one line per question, quiet, the whole line opens the rule */
+.tips {
+  display: grid;
+  gap: 4px;
+}
+.tip {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 2px 8px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 6px 10px;
+  border: 0;
+  border-left: 2px solid var(--brass);
+  background: var(--brass-tint);
+  color: var(--bone-dim);
+  text-align: left;
+  font: 400 0.86rem/1.35 var(--font-body);
+}
+.tip--watch,
+.tip--term {
+  border-left-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.tip__label {
+  font: 700 0.72rem/1.35 var(--font-display);
+  font-stretch: condensed;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brass-strong);
+  white-space: nowrap;
+}
+.tip--watch .tip__label,
+.tip--term .tip__label {
+  color: var(--muted);
+}
+@media (max-width: 360px) {
+  .tip {
+    grid-template-columns: 1fr;
+  }
+}
+.help-toggle.is-on {
+  color: var(--brass-strong);
+}
+
+/* why an option is greyed out */
+.blocked-why {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.blocked-actions .blocked-item {
+  display: grid;
+  gap: 0;
+}
+.blocked-item__name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.blocked-actions .blocked-item__reasons {
+  padding-left: 0.6em;
+  list-style: none;
+  color: var(--bone-dim);
+}
+.blocked-item__reasons li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+}
+
+/* initiative cards: name, controls, rule */
+.card-use {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.card-use__name {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+/* phase track with its rule button at the end */
+.phase-track-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0; /* grid item: let the track scroll instead of widening the page */
+}
+.phase-track-wrap .phase-track {
+  flex: 1;
+  min-width: 0;
+}
+.phase-track-wrap .info-btn {
+  margin: -6px 0;
+}
+
+/* turning point pips in the header open the legend of the score bar */
+.tp-pips--btn {
+  align-items: center;
+  min-height: var(--tap);
+  border: 0;
+  background: none;
+  color: inherit;
+  position: relative;
+}
+.tp-pips__info {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  transform: translateX(-50%);
+  color: var(--muted);
+}
+
+/* operative sheet: stat names and weapon table heads open the stat's rule */
+.stat-link {
+  min-height: 28px;
+  min-width: var(--tap);
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline dotted var(--line-strong);
+  text-underline-offset: 3px;
+}
+.stat .stat-link {
+  margin: -6px 0 -2px;
+}
+
+/* in-game glossary and score bar legend */
+.gloss-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.gloss-list__items {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gloss-row {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 10px;
+  border: 0;
+  background: var(--surface-2);
+  color: var(--bone);
+  text-align: left;
+  font: inherit;
+}
+.gloss-row__kicker {
+  font: 700 0.68rem/1.2 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.gloss-row__name {
+  font-weight: 600;
+}
+.gloss-row__short {
+  font-size: 0.85rem;
+  color: var(--bone-dim);
+}

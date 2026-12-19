@@ -38,7 +38,10 @@
       "angle": "Winkel",
       "angle45": "45°-Schritte",
       "angle90": "Nur 90°",
-      "legacySet": "{name} (ältere Killzone)"
+      "legacySet": "{name} (ältere Killzone)",
+      "climbWalls": "Hohe Wände (bis 3 Zoll) überklettern",
+      "climbNo": "Nein: Wände sind unpassierbar",
+      "climbYes": "Ja: nach Kletterregel (hoch mind. 2 Zoll, runter 2 Zoll frei)"
     },
     "legend": {
       "title": "Legende",
@@ -71,6 +74,7 @@
       "warn": "Ziel verfehlt",
       "pct": "{n} %",
       "pair": "{a} / {b}",
+      "unreachable": { "one": "1 Marker zu Fuß nicht erreichbar (nur über Klettern).", "other": "{n} Marker zu Fuß nicht erreichbar (nur über Klettern)." },
       "radius": "Radius {r}",
       "of": "{n} von {total}",
       "dzVis": "Direkte Sicht Landezone A ↔ B",
@@ -87,13 +91,15 @@
       "reachHint": "Freie Fläche, die eine Base mit dem eingestellten Radius erreicht. Teile stehen mindestens {gap} auseinander.",
       "dropped": "Ungerade Anzahl",
       "droppedHint": "Punktsymmetrie braucht Paare: je ein Teil bleibt weg bei {names}.",
-      "reachHintLayout": "Freie Fläche, die eine Base erreicht (Türen sind passierbar).",
+      "reachHintLayout": "Freie Fläche, die eine Base zu Fuß erreicht. Türen sind passierbar, Schotts und Durchbruchspunkte mit Aufschlag; Klettern über hohe Mauern zählt nicht mit.",
       "vantage": "Aussichtspunkte: Blick in die Landezone (A / B)",
-      "vantageHint": "Wie stark die Landezone von Aussichtspunkten eingesehen wird, die der Gegner zuerst oder gleich schnell (bis 2 Zoll Unterschied) erreicht. Von oben gibt leichtes Gelände keine Deckung. Ziel: höchstens 60 %, höchstens 15 Punkte Unterschied. Höhen sind nicht bekannt: Jeder Aussichtspunkt gilt als mindestens 2 Zoll hoch.",
+      "vantageHint": "Wie stark die Landezone von Aussichtspunkten eingesehen wird, die der Gegner zuerst oder gleich schnell (bis 2 Zoll Unterschied, Aufstieg mitgerechnet) erreicht. Ab 2 Zoll Höhe gibt leichtes Gelände keine Deckung und der Schuss zählt wie Akkurat 1, ab 4 Zoll wie Akkurat 2. Ziel: höchstens 60 %, höchstens 15 Punkte Unterschied.",
       "objExp": "Beschuss der Marker aus der Landezone (A / B)",
       "objExpHint": "Wie offen ein Kämpfer auf den Markern für die gegnerische Landezone steht (A: Kämpfer von Spieler A). Offen zählt voll, verdeckt halb, in Deckung zu 30 %. Ziel: höchstens 8 Punkte Unterschied.",
       "dzVisHintRich": "Sichtlinien zwischen den Landezonen (2-Zoll-Raster), gewichtet: offen zählt voll, verdeckt (schweres Gelände dazwischen) halb, Ziel in Deckung zu 30 %. Ziel: höchstens 8 %.",
-      "hiddenHintRich": "Wie geschützt die eigene Landezone vor der gegnerischen ist: nicht sichtbar zählt voll, in Deckung oder verdeckt anteilig. Ziel: mindestens 35 %, beide Seiten ähnlich."
+      "hiddenHintRich": "Wie geschützt die eigene Landezone vor der gegnerischen ist: nicht sichtbar zählt voll, in Deckung oder verdeckt anteilig. Ziel: mindestens 35 %, beide Seiten ähnlich.",
+      "vantageAssumed": "Für mindestens einen Aussichtspunkt ist keine Höhe hinterlegt: Er zählt als 2 Zoll hoch.",
+      "vantageKnown": "Höhen der Ebenen: siehe Legende."
     },
     "setup": {
       "title": "Aufbau am Tisch",
@@ -197,6 +203,13 @@
       "v": "Spalte {a}|{b} · Reihe {rows}",
       "dirH": "waagerecht",
       "dirV": "senkrecht"
+    },
+    "height": {
+      "levels": "Ebenen auf {list}",
+      "top": "höchster Punkt {h}",
+      "community": "Community-Messung",
+      "official": "offiziell",
+      "user": "eigene Angabe"
     }
   }
 }

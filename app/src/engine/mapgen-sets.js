@@ -1,13 +1,20 @@
 // Official killzone terrain sets for the map generator (pure data, no DOM). Format: see the header of mapgen.js.
 // Every number here is our own measurement from the vector geometry of GW's map PDFs
-// (docs/research/killzone-terrain.md §2 and §7): piece outlines ±0.1", heights unknown, and GW states that its map
+// (docs/research/killzone-terrain.md §2 and §7): piece outlines ±0.1", and GW states that its map
 // diagrams may not match real measurements exactly. Hence confidence 'uncertain' on every set. No GW text or images.
+// Heights (`h`, `levels`, `heightSrc`): docs/research/killzone-terrain-heights.md. GW prints none; the few values here are
+// community measurements of the upper floors (Volkus strongholds and large ruins, Hivesprawl manufactorum ruins). Every
+// other Vantage counts as 2" high (lowest band), and pieces without `h` cannot be seen over.
 //
 // Custom pieces keep the coordinates exactly as written in the research doc ("research frame": origin = lower-left of
 // the piece as drawn on the measured map). `frame` moves the anchor to a physical point of the piece (a wall corner or
 // a wall end) and turns the local +x axis onto the main wall, so the set-up table can say "corner here, wall that way":
 //   local = rotate(research - origin, -rot)        research = rotate(local, rot) + origin
 // Official map layouts (mapgen-layouts.js) are stored in the research frame and converted with the same `frame`.
+
+import { ARMAGEDDON_SET } from './mapgen-layouts-ao2026.js'; // measured from the AO 2026 map pictures
+
+export { ARMAGEDDON_SET };
 
 const r2 = (v) => Math.round(v * 1000) / 1000 || 0; // || 0: no -0
 
@@ -54,7 +61,7 @@ export const VOLKUS_SET = Object.freeze({
       footprint: [[6.01, 7.91], [0, 7.91], [0, 5.43], [1.17, 5.43], [1.98, 4.54], [3.18, 4.54], [4.23, 3.52], [4.23, 2.94], [4.7, 2.43], [6.01, 2.43]],
       doors: [[3.89, 7.81, 5.78, 7.81]],
       frame: { origin: [0.11, 0], rot: 0 }, anchor: 'corner', secondDir: 90,
-      blocksLos: true, solid: true, walkable: true, look: 'building', color: '#a8997a', traits: ['heavy', 'vantage', 'ceiling'],
+      blocksLos: true, solid: true, walkable: true, look: 'building', color: '#a8997a', traits: ['heavy', 'vantage', 'ceiling'], h: 5.91, levels: [3], heightSrc: 'community',
     }),
     custom({
       id: 'stronghold-b', code: 'B', name: { de: 'Stützpunkt B', en: 'Stronghold B' }, count: 1,
@@ -62,7 +69,7 @@ export const VOLKUS_SET = Object.freeze({
       footprint: [[2.73, 3.19], [2.73, 4.01], [3.79, 6.1], [3.79, 8], [0, 8], [0, 0], [3.79, 0], [3.79, 2]],
       doors: [[0.11, 2.38, 0.11, 4.27]], upper: [[0, 0], [2.35, 0], [2.35, 2.13], [0, 2.13]],
       frame: { origin: [7.91, 7.89], rot: 180 }, anchor: 'corner', secondDir: 90,
-      blocksLos: true, solid: true, walkable: true, look: 'building', color: '#a8997a', traits: ['heavy', 'vantage', 'ceiling'],
+      blocksLos: true, solid: true, walkable: true, look: 'building', color: '#a8997a', traits: ['heavy', 'vantage', 'ceiling'], h: 7.48, levels: [3, 6], heightSrc: 'community',
     }),
     custom({
       id: 'large-ruin-c', code: 'C', name: { de: 'Große Ruine C', en: 'Large ruin C' }, count: 1, pair: 'large-ruin-d',
@@ -70,7 +77,7 @@ export const VOLKUS_SET = Object.freeze({
       footprint: [[0, 4.35], [0, 0.75], [1.23, 0.75], [1.46, 1.03], [3.24, 0.42], [3.48, 0.8], [4.27, 0.21], [4.72, 0.21], [4.89, 0.77], [5.99, 0.39], [5.99, 1.58], [5.59, 2.11], [5.99, 2.86], [5.99, 4.35]],
       doors: [[0.11, 2.1, 0.11, 4.0]],
       frame: { origin: [0.11, 4.24], rot: 270 }, anchor: 'corner', secondDir: 90,
-      blocksLos: true, solid: false, look: 'floor', color: '#8f9488', traits: ['heavy', 'vantage', 'ceiling'],
+      blocksLos: true, solid: false, look: 'floor', color: '#8f9488', traits: ['heavy', 'vantage', 'ceiling'], levels: [3], heightSrc: 'community',
     }),
     custom({
       id: 'large-ruin-d', code: 'D', name: { de: 'Große Ruine D', en: 'Large ruin D' }, count: 1,
@@ -78,7 +85,7 @@ export const VOLKUS_SET = Object.freeze({
       footprint: [[3.11, 0.37], [3.47, 0.79], [4.32, 0.37], [5.74, 0.37], [5.74, 3.85], [0, 3.85], [0, 3.41], [0.68, 2.77], [0.92, 3.07], [1.34, 3.07], [1.84, 2.25], [1.84, 1.84], [2.39, 1.65], [2.04, 0.55], [2.2, 0.37]],
       doors: [[3.09, 3.75, 4.99, 3.75]],
       frame: { origin: [5.63, 3.75], rot: 180 }, anchor: 'corner', secondDir: 90,
-      blocksLos: true, solid: false, look: 'floor', color: '#8f9488', traits: ['heavy', 'vantage', 'ceiling'],
+      blocksLos: true, solid: false, look: 'floor', color: '#8f9488', traits: ['heavy', 'vantage', 'ceiling'], levels: [3], heightSrc: 'community',
     }),
     // E: legs a = 2.79 along +x, b = 5.42 at +90° (the §7.2 table lists them swapped; only this order matches the maps
     // without mirroring, checked on Typhon Adversary 01–06).
@@ -105,10 +112,10 @@ export const HIVESPRAWL_SET = Object.freeze({
   },
   defaults: { symmetric: false, gap: 1, edge: 0.75 }, // the full box does not fit reliably with 1.5 / 1
   pieces: [
-    { id: 'manufactorum-ruin-a', code: 'A', name: { de: 'Manufactorum-Ruine A', en: 'Manufactorum ruin A' }, shape: 'rect', params: { w: 6.18, d: 4.77 }, count: 1, pair: 'manufactorum-ruin-b', solid: true, walkable: true, look: 'building', color: '#9a8c7a', traits: ['heavy', 'vantage', 'ceiling'] },
-    { id: 'manufactorum-ruin-b', code: 'B', name: { de: 'Manufactorum-Ruine B', en: 'Manufactorum ruin B' }, shape: 'rect', params: { w: 4.84, d: 4.38 }, count: 1, solid: true, walkable: true, look: 'building', color: '#9a8c7a', traits: ['heavy', 'vantage', 'ceiling'] },
-    { id: 'manufactorum-ruin-c', code: 'C', name: { de: 'Manufactorum-Ruine C', en: 'Manufactorum ruin C' }, shape: 'rect', params: { w: 6.18, d: 3.06 }, count: 1, pair: 'manufactorum-ruin-d', solid: true, walkable: true, look: 'building', color: '#9a8c7a', traits: ['heavy', 'vantage', 'ceiling'] },
-    { id: 'manufactorum-ruin-d', code: 'D', name: { de: 'Manufactorum-Ruine D', en: 'Manufactorum ruin D' }, shape: 'rect', params: { w: 6.35, d: 3.17 }, count: 1, solid: true, walkable: true, look: 'building', color: '#9a8c7a', traits: ['heavy', 'vantage', 'ceiling'] },
+    { id: 'manufactorum-ruin-a', code: 'A', name: { de: 'Manufactorum-Ruine A', en: 'Manufactorum ruin A' }, shape: 'rect', params: { w: 6.18, d: 4.77 }, count: 1, pair: 'manufactorum-ruin-b', solid: true, walkable: true, look: 'building', color: '#9a8c7a', traits: ['heavy', 'vantage', 'ceiling'], levels: [3], heightSrc: 'community' },
+    { id: 'manufactorum-ruin-b', code: 'B', name: { de: 'Manufactorum-Ruine B', en: 'Manufactorum ruin B' }, shape: 'rect', params: { w: 4.84, d: 4.38 }, count: 1, solid: true, walkable: true, look: 'building', color: '#9a8c7a', traits: ['heavy', 'vantage', 'ceiling'], levels: [3], heightSrc: 'community' },
+    { id: 'manufactorum-ruin-c', code: 'C', name: { de: 'Manufactorum-Ruine C', en: 'Manufactorum ruin C' }, shape: 'rect', params: { w: 6.18, d: 3.06 }, count: 1, pair: 'manufactorum-ruin-d', solid: true, walkable: true, look: 'building', color: '#9a8c7a', traits: ['heavy', 'vantage', 'ceiling'], levels: [3], heightSrc: 'community' },
+    { id: 'manufactorum-ruin-d', code: 'D', name: { de: 'Manufactorum-Ruine D', en: 'Manufactorum ruin D' }, shape: 'rect', params: { w: 6.35, d: 3.17 }, count: 1, solid: true, walkable: true, look: 'building', color: '#9a8c7a', traits: ['heavy', 'vantage', 'ceiling'], levels: [3], heightSrc: 'community' },
     { id: 'ruin-corner-e', code: 'E', name: { de: 'Ruineneck E', en: 'Ruin corner E' }, shape: 'rect', params: { w: 2.88, d: 1.79 }, count: 1, pair: 'ruin-corner-f', solid: false, look: 'floor', color: '#b49a74', traits: ['light'] },
     { id: 'ruin-corner-f', code: 'F', name: { de: 'Ruineneck F', en: 'Ruin corner F' }, shape: 'rect', params: { w: 2.82, d: 1.8 }, count: 1, solid: false, look: 'floor', color: '#b49a74', traits: ['light'] },
     { id: 'ruin-corner-g', code: 'G', name: { de: 'Ruineneck G', en: 'Ruin corner G' }, shape: 'rect', params: { w: 3.01, d: 1.67 }, count: 1, pair: 'ruin-corner-h', solid: false, look: 'floor', color: '#b49a74', traits: ['light'] },
@@ -189,8 +196,8 @@ export const TOMB_WORLD_SET = Object.freeze({
   board: { w: 27.68, h: 23.86 },
   grid: { cols: 7, rows: 6, cell: 3.81, x0: 0.52, y0: 0.49 },
   note: {
-    de: 'Rasterplatte: Wände stehen nur auf Feldkanten (lang = 2 Felder, kurz = 1 Feld). Schotts und Durchbruchspunkte gelten hier als geschlossen: Sie blockieren Sicht und Bewegung, die Karte bleibt auch ohne sie begehbar. Landezonen und Missionszielmarker sind frei einstellbar, nicht aus den Regeln.',
-    en: 'Grid board: walls stand on cell edges only (long = 2 cells, short = 1 cell). Hatchways and breach points count as closed here: they block sight and movement, and the map stays walkable without them. Drop zones and objective markers are free settings, not taken from the rules.',
+    de: 'Rasterplatte: Wände stehen nur auf Feldkanten (lang = 2 Felder, kurz = 1 Feld). Schotts und Durchbruchspunkte blockieren hier die Sicht (geschlossen). Für Laufwege zählen sie als Durchgang mit Aufschlag: Schott +6 Zoll, Durchbruchspunkt +12 Zoll (Schätzwert für die nötige Aktion). Landezonen und Missionszielmarker sind frei einstellbar, nicht aus den Regeln.',
+    en: 'Grid board: walls stand on cell edges only (long = 2 cells, short = 1 cell). Hatchways and breach points block sight here (closed). For paths they count as a way through at extra cost: hatchway +6", breach point +12" (an estimate for the action needed). Drop zones and objective markers are free settings, not taken from the rules.',
   },
   zonesUnverified: true,
   // depth 4.3 = board edge to the first grid line (the one drop zone drawn on the co-op mission maps has this depth)
@@ -214,4 +221,4 @@ export const TOMB_WORLD_SET = Object.freeze({
 });
 
 /** Official killzone sets in menu order (the MDF set comes first, see mapgen.js). */
-export const OFFICIAL_SETS = [VOLKUS_SET, HIVESPRAWL_SET, TOMB_WORLD_SET, OCTARIUS_SET];
+export const OFFICIAL_SETS = [VOLKUS_SET, HIVESPRAWL_SET, TOMB_WORLD_SET, ARMAGEDDON_SET, OCTARIUS_SET];

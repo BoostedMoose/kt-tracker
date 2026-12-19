@@ -16,6 +16,8 @@ import {
 } from './widgets.js';
 import { openAssistant, procedureSteps, renderHead, renderTools } from './frame.js';
 import { rerollStep, retainBlock } from './steps.js';
+import { infoButton, whyLine } from '../game/parts.js';
+import { combatStepHelp } from '../game/help.js';
 
 const FIGHT_STEPS = ['select-enemy-operative', 'select-weapons', 'roll-attack-dice', 'resolve-attack-dice'];
 const EXTRA_REROLLS = ['balanced', 'ceaseless', 'relentless'];
@@ -113,6 +115,7 @@ export function fightAssistant(args) {
       current: view.stepId,
       sub: view.sub || null,
       who: view.who,
+      help: combatStepHelp(view.stepId, { sub: view.subKind, fight: true }),
       tools: renderTools({ canUndo: history.length > 0, onUndo: () => undo(api), diceMode, onDiceMode: (m) => { diceMode = m; U = {}; api.rerender(); } }),
     });
     return { head: hd.head, body: [...hd.top, view.noOps ? null : opsLine(), ...view.body], pad: view.pad, foot: view.foot, key: `${S.phase}|${e?.step}|${e?.sub}` };
@@ -186,7 +189,7 @@ export function fightAssistant(args) {
           ? toggleRow({ label: t('combat.fight.retaliates'), hint: t('combat.fight.retaliatesHint'), checked: S.ctx.canRetaliate, onChange: (v) => set(null, 'canRetaliate', v), ref: 'core/procedures:fight' })
           : null,
         s === 'attacker' || retaliates() ? weaponPicker(api, s) : null,
-        injured[s] ? h('p', { class: 'cbt-hint' }, t('combat.injuredHit')) : null,
+        injured[s] ? h('p', { class: 'cbt-hint' }, t('combat.injuredHit'), ' ', infoButton('core/concepts:injured')) : null,
         stepper({ label: t('combat.fight.assists'), value: S.ctx[s].assists, max: 6, onChange: (v) => set(s, 'assists', v), ref: 'core/procedures:fight' }),
         preview && preview.sides[s].weapon ? h('p', { class: 'cbt-lead' }, t('combat.fact.hit', { n: preview.sides[s].hit })) : null,
         h(
@@ -201,7 +204,7 @@ export function fightAssistant(args) {
             h('legend', {}, t('combat.mod.attackRerolls')),
             EXTRA_REROLLS.map((r) => {
               const list = S.ctx[s].rerolls;
-              return h('label', { class: ['cbt-check', { 'is-on': list.includes(r) }] }, h('input', { type: 'checkbox', checked: list.includes(r), onChange: (ev) => set(s, 'rerolls', ev.target.checked ? [...list, r] : list.filter((x) => x !== r)) }), i18n.text('core', 'weaponRules', r, 'name'));
+              return h('label', { class: ['cbt-check', { 'is-on': list.includes(r) }] }, h('input', { type: 'checkbox', checked: list.includes(r), onChange: (ev) => set(s, 'rerolls', ev.target.checked ? [...list, r] : list.filter((x) => x !== r)) }), i18n.text('core', 'weaponRules', r, 'name'), infoButton(`core/weaponRules:${r}`));
             }),
           ),
         ),
@@ -343,6 +346,7 @@ export function fightAssistant(args) {
     return {
       stepId: 'roll-attack-dice',
       sub: t('combat.sub.reroll'),
+      subKind: 'reroll',
       who: who(s, t('combat.who.reroll')),
       body: [
         h('p', { class: 'cbt-hint' }, t('combat.fight.rerollOrder'), ' ', interpretationBadge('C12'), ' ', ruleButton('core/concepts:re-roll')),
@@ -366,6 +370,7 @@ export function fightAssistant(args) {
     return {
       stepId: 'roll-attack-dice',
       sub: t('combat.sub.retain'),
+      subKind: 'retain',
       who: both(t('combat.who.retain')),
       body: [
         ...blocks.flatMap((b) => [h('h3', { class: ['cbt-side__title', playerClass(ops[b.s].player)] }, playerLabel(ops[b.s].player, players), h('span', { class: 'cbt-side__op' }, ops[b.s].name)), ...b.r.body]),
@@ -484,6 +489,7 @@ export function fightAssistant(args) {
       SIDES.some((s) => r[s].stunned) ? h('div', { class: 'badges badges--compact' }, ruleButton('core/weaponRules:stun')) : null,
       outcome.devastatingSplash.length ? callout('warn', t('combat.result.splashTitle'), h('p', {}, t('combat.result.splashText')), h('div', { class: 'badges badges--compact' }, ruleButton('core/weaponRules:devastating'))) : null,
       SIDES.some((s) => r[s].incapacitated) ? h('p', { class: 'cbt-hint' }, t('combat.result.removeAfter')) : null,
+      whyLine([SIDES.some((s) => r[s].becameInjured) ? 'core/concepts:injured' : null, SIDES.some((s) => r[s].incapacitated) ? 'core/concepts:incapacitated' : null]),
       r.endedBy === 'incapacitated' ? h('div', { class: 'badges badges--compact' }, interpretationBadge('C11')) : null,
     ];
     return {

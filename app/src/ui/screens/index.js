@@ -10,8 +10,9 @@ import { teamsScreens } from './teams.js';
 import { gameScreens } from './game.js';
 import { combatScreens } from './combat.js';
 import { mapgenScreens } from './mapgen.js';
+import { helpDiagramsScreen } from './help.js';
 
 export function registerAllScreens() {
   const base = [homeScreen, rulesIndexScreen, rulesListScreen, rulesDetailScreen, settingsScreen];
-  for (const s of [...base, ...teamsScreens, ...gameScreens, ...combatScreens, ...mapgenScreens, notFoundScreen]) registerScreen(s);
+  for (const s of [...base, ...teamsScreens, ...gameScreens, ...combatScreens, ...mapgenScreens, helpDiagramsScreen, notFoundScreen]) registerScreen(s);
 }

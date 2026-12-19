@@ -177,3 +177,16 @@ describe('heights: seeing over terrain, Accurate bands, climbing (core/terrain:v
     assert.ok(b.vantage.a >= a.vantage.a, 'a higher level is at least as dangerous (Accurate 2)');
   });
 });
+
+describe('climbing tall walls is the players\' choice', () => {
+  test('MDF: L and large T are 3" high and not climbed by default; the option makes them climbable at 4"', () => {
+    const cfg = normalizeConfig({});
+    assert.equal(cfg.climbWalls, false);
+    assert.equal(normalizeConfig({ climbWalls: true }).climbWalls, true);
+    assert.equal(normalizeConfig({ terrain: TERRAIN_SETS[1] }).climbWalls, true); // rules as written elsewhere
+    const L = { traits: ['heavy'], blocksLos: true, h: 3 };
+    assert.equal(climbCost(L, false), Infinity);
+    assert.equal(climbCost(L, true), 4);
+    assert.equal(climbCost({ traits: ['light'], blocksLos: false, h: 1.5 }, false), 2); // the low small T stays climbable
+  });
+});

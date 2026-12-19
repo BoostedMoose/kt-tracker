@@ -233,3 +233,29 @@ Both feed the candidate score, so generated maps balance them; official layouts 
 (cover, no sight block), L and large T are Heavy.
 Limits: positions are points, heights are unknown (every Vantage counts as 2"+ high, no Accurate 2 band), cover from
 the end of a wall is approximated by the base radius, climbing costs are not modelled.
+
+## D25: Heights, climbing and openings in the map rating (2026-12-19)
+Context: the user asked to push the model's limits: heights exist for some pieces, walls can be climbed, Tomb World
+walls have hatchways and breach points.
+Decision: pieces carry `h`, `levels` and `heightSrc` (official / user / community). Lines from a Vantage see over
+lower pieces, Accurate 1 / 2 bands apply at 2" / 4" (`ACCURATE` weights are our heuristic). Walls up to 3" are climbed
+at a cost (`climbCost`); option `climbWalls` lets the players decide whether sight-blocking walls may be climbed
+(MDF default: no, as the user plays it; MDF heights from the user: small T 1.5", L and large T 3"). Walls with a
+hatchway or breach point stay closed for sight but are a way through at `ACCESS_COST` (+6" / +12", an estimate for
+the action needed), so official Tomb World maps are walkable.
+Limits: sight starts at the base centre at level height (no head height); shots from below onto Vantage (rampart
+cover) are not modelled; heights of Octarius, Armageddon and all scatter are unknown.
+
+## D26: Approved Ops 2026 card-pack maps and the Armageddon set from pictures (2026-12-19)
+Context: the AO 2026 card-pack maps exist only as raster pictures (Wahapedia reproduction); the user asked for them.
+Decision: 18 layouts (Volkus, Tomb World, Armageddon, maps 1-6) in `engine/mapgen-layouts-ao2026.js` as our own
+measurements from the pictures (grid-calibrated, about ±0.1"), all `uncertain`; no pictures in the repo. Armageddon
+gets a terrain set traced from the same pictures (heights unknown). Strongholds carry four walls on these maps as
+drawn. A marker that can only be reached by climbing is reported as such instead of failing the map (Volkus map 6).
+
+## D27: Newcomer help layer and rule diagrams (2026-12-19)
+Context: the user wants new players to find the underlying rule everywhere, subtly, with visual aids in our own style.
+Decision: `ui/game/help.js` (info buttons, "what happens now / what to watch" lines, tips, glossary sheet; setting
+`settings.newcomerHelp`), tappable rule terms in texts (`linkTerms`), and a diagram generator (`ui/diagrams/`: scenes
+as data → SVG, 22 scenes, gallery at `#/help/diagrams`, "Schaubild" button on rule sheets and combat steps). Diagrams
+are our own drawings of the rule content, no GW artwork; a diagram shows the least confident badge of its rules.

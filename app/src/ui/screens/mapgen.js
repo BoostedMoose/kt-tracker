@@ -37,7 +37,7 @@ export function mapIcon(cls = '') {
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 function loadPrefs() {
-  const base = { mode: 'random', layoutId: null, setId: MDF_SET.id, custom: null, overlay: '', seed: null, ...DEFAULTS };
+  const base = { mode: 'random', layoutId: null, setId: MDF_SET.id, custom: null, overlay: '', seed: null, ...setDefaults(MDF_SET) };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
     return { ...base, ...(saved && typeof saved === 'object' ? saved : {}) };
@@ -95,6 +95,15 @@ function sightText(p) {
   if (tr.includes('exposed')) return t('map.sight.exposed');
   if (tr.includes('heavy') || tr.includes('obscuring')) return t('map.sight.obscures');
   return tr.length ? t('map.sight.cover') : t('map.sight.open');
+}
+
+/** Known heights of a piece: Vantage levels and top, with where the numbers come from. */
+function heightText(p) {
+  const parts = [];
+  if (p.levels?.length) parts.push(t('map.height.levels', { list: p.levels.map((v) => inch(v)).join(' / ') }));
+  if (Number.isFinite(p.h)) parts.push(t('map.height.top', { h: inch(p.h) }));
+  if (!parts.length) return '';
+  return `${parts.join(', ')} (${t(`map.height.${['official', 'user'].includes(p.heightSrc) ? p.heightSrc : 'community'}`)})`;
 }
 
 const deployLabel = (d) => ({ long: t('map.opt.deployLong'), short: t('map.opt.deployShort'), corner: t('map.opt.deployCorner') })[d];
@@ -329,6 +338,7 @@ export const mapgenScreen = {
     function drawLayoutPicker(l, set) {
       const zones = [...new Set(LAYOUTS.map((x) => x.set))];
       const maps = LAYOUTS.filter((x) => x.set === l.set);
+      const mixed = new Set(maps.map((x) => x.pack)).size > 1; // several map packs for one killzone: name the pack
       fill(
         layoutBox,
         h(
@@ -338,7 +348,7 @@ export const mapgenScreen = {
             prefs.layoutId = LAYOUTS.find((x) => x.set === v)?.id;
             showLayout();
           }),
-          select(t('map.layout.map'), l.id, maps.map((x) => [x.id, loc(x.name)]), (v) => {
+          select(t('map.layout.map'), l.id, maps.map((x) => [x.id, mixed ? `${loc(x.name)} · ${loc(PACKS[x.pack])}` : loc(x.name)]), (v) => {
             prefs.layoutId = v;
             showLayout();
           }),
@@ -396,7 +406,7 @@ export const mapgenScreen = {
       const pieces = cfg.terrain.pieces.filter((p) => (shown ? shown.has(p.id) : p.count > 0));
       const items = pieces.map((p) => {
         const dims = grid && p.cells > 0 ? t('map.legend.cellsN', { n: p.cells }) : paramsOf(p, grid).map(([k]) => fmt(p.params[k], 2)).join(' × ');
-        const sub = [sightText(p), traitText(p)].filter(Boolean).join(' · ');
+        const sub = [sightText(p), traitText(p), heightText(p)].filter(Boolean).join(' · ');
         return legendItem(pieceSwatch(p), `${p.code} · ${loc(p.name)}${dims ? ` (${dims})` : ''}`, sub);
       });
       const has = (k) => pieces.some((p) => p[k]?.length || (k === 'access' && p.access));
@@ -434,7 +444,7 @@ export const mapgenScreen = {
             prefs.setId = v;
             // the set's own defaults (gaps, layout) replace the previous set's
             const D = setDefaults(currentSet());
-            for (const k of [...SPACING, 'symmetric']) prefs[k] = D[k];
+            for (const k of [...SPACING, 'symmetric', 'climbWalls']) prefs[k] = D[k];
             changed();
           }, 'mg-field--wide'),
           select(t('map.opt.deploy'), prefs.deploy, DEPLOYS.map((d) => [d, deployLabel(d)]), (v) => {
@@ -449,6 +459,13 @@ export const mapgenScreen = {
             prefs.symmetric = v === '1';
             changed();
           }),
+          // only where it matters: the set has sight-blocking walls of a known height up to 3"
+          set.pieces.some((q) => q.blocksLos !== false && q.h > 0 && q.h <= 3 && q.count > 0)
+            ? select(t('map.opt.climbWalls'), prefs.climbWalls ? '1' : '0', [['0', t('map.opt.climbNo')], ['1', t('map.opt.climbYes')]], (v) => {
+              prefs.climbWalls = v === '1';
+              changed();
+            }, 'mg-field--wide')
+            : null,
           set.grid
             ? null
             : select(t('map.opt.angle'), prefs.angleStep, [[45, t('map.opt.angle45')], [90, t('map.opt.angle90')]], (v) => {
@@ -483,10 +500,10 @@ export const mapgenScreen = {
       };
       const label = { dzVis: t('map.metrics.dzVis'), hidden: t('map.metrics.hidden'), empty: t('map.metrics.empty'), cover: t('map.metrics.cover'), paths: t('map.metrics.paths'), reach: t('map.metrics.reach'), vantage: t('map.metrics.vantage'), objExp: t('map.metrics.objExp') };
       const rich = hasTraits(map.pieces);
-      const hint = { vantage: t('map.metrics.vantageHint'), objExp: t('map.metrics.objExpHint'), dzVis: t(rich ? 'map.metrics.dzVisHintRich' : 'map.metrics.dzVisHint'), hidden: t(rich ? 'map.metrics.hiddenHintRich' : 'map.metrics.hiddenHint'), empty: t('map.metrics.emptyHint'), cover: t('map.metrics.coverHint'), paths: t('map.metrics.pathsHint'), reach: isLayout() ? t('map.metrics.reachHintLayout') : t('map.metrics.reachHint', { gap: inch(mapCfg.gap) }) };
+      const hint = { vantage: t('map.metrics.vantageHint') + ' ' + t(m.vantage?.assumed ? 'map.metrics.vantageAssumed' : 'map.metrics.vantageKnown'), objExp: t('map.metrics.objExpHint'), dzVis: t(rich ? 'map.metrics.dzVisHintRich' : 'map.metrics.dzVisHint'), hidden: t(rich ? 'map.metrics.hiddenHintRich' : 'map.metrics.hiddenHint'), empty: t('map.metrics.emptyHint'), cover: t('map.metrics.coverHint'), paths: t('map.metrics.pathsHint'), reach: isLayout() ? t('map.metrics.reachHintLayout') : t('map.metrics.reachHint', { gap: inch(mapCfg.gap) }) };
       const row = (ok, name, value, text) =>
         h('div', { class: ['mg-metric', ok ? 'is-ok' : 'is-warn'] }, h('span', { class: 'mg-metric__dot', 'aria-hidden': 'true' }), h('span', { class: 'visually-hidden' }, ok ? t('map.metrics.ok') : t('map.metrics.warn')), h('strong', { class: 'mg-metric__name' }, name), h('span', { class: 'mg-metric__val' }, value), h('span', { class: 'mg-metric__hint' }, text));
-      const rows = assessMetrics(m).map((r) => row(r.ok, label[r.id], val[r.id](r), hint[r.id]));
+      const rows = assessMetrics(m).map((r) => row(r.ok, label[r.id], val[r.id](r), r.unreachable ? t('map.metrics.unreachable', { n: r.unreachable }) + ' ' + hint[r.id] : hint[r.id]));
       const dropped = isLayout() ? [] : droppedBySymmetry(mapCfg);
       if (dropped.length) {
         const names = dropped.map((id) => loc(mapCfg.terrain.pieces.find((p) => p.id === id)?.name) || id).join(', ');

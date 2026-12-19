@@ -181,6 +181,13 @@
       "virtual": "Virtuell",
       "virtualHint": "Die App würfelt für dich"
     },
+    "help": "Hilfen",
+    "newcomer": "Hilfen für Einsteiger",
+    "newcomerHint": "Im Spiel steht bei jedem Schritt eine kurze Erklärung aus den Regeln: was gerade passiert und worauf du achten solltest. Die Regel-Buttons sind immer da, auch wenn die Hilfen aus sind.",
+    "newcomerOn": "An",
+    "newcomerOnHint": "Kurze Erklärung bei jedem Schritt",
+    "newcomerOff": "Aus",
+    "newcomerOffHint": "Nur die Regel-Buttons",
     "data": "Daten",
     "importPack": "Regelpaket importieren",
     "importPackHint": "JSON-Datei im Paketformat. Sie wird nur auf diesem Gerät gespeichert und überschreibt gleichnamige Einträge.",

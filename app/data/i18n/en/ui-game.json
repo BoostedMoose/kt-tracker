@@ -509,6 +509,27 @@
       "details": "Stats and weapons",
       "counteractPick": "Tap the operative on the battle table that counteracts.",
       "hands": "Players' hands"
+    },
+    "help": {
+      "now": "What happens now?",
+      "watch": "Watch out for",
+      "why": "Why?",
+      "ruleOf": "Rule: {name}",
+      "toggleOn": "Tips on",
+      "toggleOff": "Tips off",
+      "nowOn": "Beginner tips on",
+      "nowOff": "Beginner tips off. The rule buttons stay.",
+      "glossary": "Terms",
+      "glossaryTitle": "Terms and rules",
+      "glossarySearch": "Search a term or rule …",
+      "glossaryHint": "All terms from A to Z. Tap an entry for its rule; the game stays open.",
+      "notEnoughCp": "Not enough CP ({n} left)",
+      "usedThisTp": "Already used this turning point",
+      "legendTitle": "What the bar shows",
+      "legendOpen": "Explain the bar",
+      "trackRule": "Turning point sequence: open rule",
+      "rulesFor": "Related rules",
+      "blockedBy": "Blocked by"
     }
   }
 }

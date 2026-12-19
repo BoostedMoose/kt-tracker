@@ -13,8 +13,11 @@ import { teamItems, itemApplies, itemUsed, openItem } from './remind.js';
 const side = (p) => (p === 'A' ? 'player-a' : 'player-b');
 const MAX_COINS = 6;
 
-/** Sticky header strip: name, initiative, CP coins and VP per player, turning point pips, VP tug bar. */
-export function scoreline(e, prev) {
+/**
+ * Sticky header strip: name, initiative, CP coins and VP per player, turning point pips, VP tug bar.
+ * onExplain: tapping the strip opens its legend (what initiative, CP, VP and turning points are).
+ */
+export function scoreline(e, prev, { onExplain } = {}) {
   const vp = { A: scoreOf(e, 'A', { includeBonus: e.phase === 'ended' }), B: scoreOf(e, 'B', { includeBonus: e.phase === 'ended' }) };
   const total = vp.A + vp.B;
   const share = total ? Math.round((vp.A / total) * 100) : 50;
@@ -36,15 +39,20 @@ export function scoreline(e, prev) {
       h('span', { class: ['score-side__vp', { 'is-bump': prev && vp[p] > prev.vp[p] }], 'aria-label': t('game.play.vp', { n: vp[p] }) }, String(vp[p]), h('small', {}, t('game.table.vpUnit'))),
       coins(p),
     );
+  const pipCls = (i) => ['tp-pip', { 'is-done': i + 1 < e.tp || e.phase === 'ended', 'is-now': i + 1 === e.tp && e.phase !== 'ended' }];
+  const tpLabel = t('game.play.header', { tp: e.tp, total: e.tpCount });
   return h(
     'div',
     { class: 'scoreline' },
     block('A'),
-    h(
-      'ol',
-      { class: 'tp-pips', 'aria-label': t('game.play.header', { tp: e.tp, total: e.tpCount }) },
-      Array.from({ length: e.tpCount }, (_, i) => h('li', { class: ['tp-pip', { 'is-done': i + 1 < e.tp || e.phase === 'ended', 'is-now': i + 1 === e.tp && e.phase !== 'ended' }] }, String(i + 1))),
-    ),
+    onExplain
+      ? h(
+          'button',
+          { type: 'button', class: 'tp-pips tp-pips--btn', 'aria-label': `${tpLabel} · ${t('game.help.legendOpen')}`, onClick: () => onExplain() },
+          Array.from({ length: e.tpCount }, (_, i) => h('span', { class: pipCls(i), 'aria-hidden': 'true' }, String(i + 1))),
+          icon('info', 'tp-pips__info'),
+        )
+      : h('ol', { class: 'tp-pips', 'aria-label': tpLabel }, Array.from({ length: e.tpCount }, (_, i) => h('li', { class: pipCls(i) }, String(i + 1)))),
     block('B'),
     h('div', { class: 'tug', role: 'img', 'aria-label': `${vp.A} : ${vp.B}` }, h('span', { class: 'tug__a', style: `width:${share}%` })),
   );

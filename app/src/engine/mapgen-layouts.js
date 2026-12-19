@@ -16,8 +16,11 @@
 // Covered: Hivesprawl Mission Maps 1–6 (AO 2026 Tournament Companion), Volkus Typhon Adversary Ops Maps 01–06,
 // Octarius Mission Maps 1–6 (AO 2025 Tournament Companion).
 
+import { AO26_LAYOUTS, AO26_PACKS } from './mapgen-layouts-ao2026.js'; // AO 2026 card-pack maps (Volkus, Tomb World, Armageddon)
+
 /** Source documents of the layouts (GW product titles). */
 export const PACKS = Object.freeze({
+  ...AO26_PACKS,
   aotc26: { de: 'Approved Ops 2026 Tournament Companion', en: 'Approved Ops 2026 Tournament Companion' },
   typhon: { de: 'Missionspaket Typhon', en: 'Typhon Mission Pack' },
   aotc25: { de: 'Approved Ops 2025 Tournament Companion', en: 'Approved Ops 2025 Tournament Companion' },
@@ -434,7 +437,7 @@ const expand = (l) => ({
 });
 
 /** All shipped layouts, in menu order. */
-export const LAYOUTS = Object.freeze(RAW.map(expand));
+export const LAYOUTS = Object.freeze([...RAW.map(expand), ...AO26_LAYOUTS]);
 
 /** Layouts of one terrain set. */
 export const layoutsFor = (setId) => LAYOUTS.filter((l) => l.set === setId);

@@ -163,7 +163,7 @@ export function validateWeaponRules(tokens, opts) {
  * Duplicates: "a weapon gains nothing from the same rule twice, unless it has an x; then you pick which x"
  * (core-rules.md §6 General). We pick the best x automatically (highest number / distance, lowest Lethal threshold,
  * for Devastating the highest x, ties prefer the one with a distance; Heavy: first instance). Several Accurate instances = Accurate 2
- * (core/weaponRules:accurate stackCap).
+ * (core/weaponRules:accurate multipleInstances: an option, so a single higher x such as Accurate 3 is kept).
  * @param {ParsedRule[]|string[]} rulesOrTokens
  */
 export function weaponProfile(rulesOrTokens = []) {

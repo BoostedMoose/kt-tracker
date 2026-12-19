@@ -5,16 +5,22 @@ import { t, i18n } from '../../core/i18n.js';
 import { renderMarkdown } from '../../core/markdown.js';
 import { getData } from '../../core/data-service.js';
 import { navigate, href } from '../router.js';
-import { ruleButton } from '../rule-view.js';
+import { ruleButton, openRuleSheet } from '../rule-view.js';
 import { openSheet } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
 import { nextPrompt, availableActions, effectiveApl, effectiveMove, isInjured, initiativeDecider, other, requiredGambitsMissing, scoreOf, opsOf, readyCpGains } from '../../engine/game.js';
 import { ensureGameSlice, gameState, act, playerName, engineCtx, setMeta } from './store.js';
 import { remindersPanel } from './remind.js';
-import { stepPanel, button, diceInput, secretGate, playerTag, radioList, checkList } from './parts.js';
+import { stepPanel, button, diceInput, secretGate, playerTag, radioList, checkList, helpTips, whyLine, infoButton, newcomerToggle, openGlossarySheet } from './parts.js';
+import { promptHelp, reasonRef, conditionRef, statusRefs, turningPointRef, combatStepHelp, SCORELINE_REFS } from './help.js';
 import { opCard, orderLabel, openOperativeSheet } from './ops.js';
 import { scoreline, battlefield, hand, snapshot, fxFor } from './table.js';
 import { scoringPanel, scoreboard, resultView } from './score.js';
+
+/** Rule of an action for this game: core, mission pack, or none for a datacard (unique) action. */
+const actionRef = (pack, id) => (pack === 'unique' ? null : `${pack}/actions:${id}`);
+/** Rules behind an operative's changed values (injured, Move minimum, APL limit, Stun). */
+const opStatusRefs = (op) => statusRefs({ injured: isInjured(op), aplMods: op.aplMods, baseMove: op.stats.move, move: effectiveMove(op) });
 
 const actionText = (pack, id, field = 'name') => i18n.text(pack, 'actions', id, field);
 const SHOOT_LIKE = new Set(['shoot']); // Guard only puts the operative on guard; the free Shoot/Fight comes with the interrupt
@@ -88,12 +94,12 @@ export function renderPlay({ el, ctx }) {
     if (p.player !== ui.handActor) ui.handOf = null; // the hand follows the player on turn until a tab is tapped
     ui.handActor = p.player;
     ui.key = key;
-    ctx.shell.setHeader({ title: headerTitle(e), subtitle: [e.phase !== 'ended' ? t(`game.phase.${e.phase}`) : null, p.player ? t('game.play.turnOf', { name: playerName(e, p.player) }) : null].filter(Boolean).join(' · ') || null, back: '/', context: scoreline(e, ui.prev) });
-    fill(el, 
+    ctx.shell.setHeader({ title: headerTitle(e), subtitle: [e.phase !== 'ended' ? t(`game.phase.${e.phase}`) : null, p.player ? t('game.play.turnOf', { name: playerName(e, p.player) }) : null].filter(Boolean).join(' · ') || null, back: '/', context: scoreline(e, ui.prev, { onExplain: scorelineLegend }) });
+    fill(el,
       h(
         'div',
         { class: 'stack game-screen' },
-        phaseTrack(e, p),
+        phaseTrack(g, p),
         battlefield(g, p, { ...pickSpec(e, p), prev: ui.prev, onOpen: (op) => openOperativeSheet(e, op.id) }),
         promptView(g, p),
         hand(g, p, { show: ui.handOf, onShow: (x) => { ui.handOf = x; draw(); } }),
@@ -118,14 +124,36 @@ export function renderPlay({ el, ctx }) {
     return id ? e.operatives[id] : null;
   };
 
-  /** Where the turning point stands: Initiative › Bereit › Manöver › Gefecht › Wertung. */
-  const phaseTrack = (e, p) => {
+  /** Where the turning point stands: Initiative › Bereit › Manöver › Gefecht › Wertung. A tap opens the turning point rule. */
+  const phaseTrack = (g, p) => {
+    const e = g.engine;
     if (e.phase === 'ended') return null;
     const at = e.phase === 'strategy' ? e.step : p.kind === 'end-turning-point' ? 'score' : 'firefight';
     const steps = ['initiative', 'ready', 'gambit', 'firefight', 'score'];
     const idx = steps.indexOf(at);
-    return h('ol', { class: 'phase-track', 'aria-label': t('game.track.label') }, steps.map((s, i) => h('li', { class: ['phase-track__step', { 'is-done': i < idx, 'is-now': i === idx }], 'aria-current': i === idx ? 'step' : null }, t(`game.track.${s}`))));
+    const ref = turningPointRef(g.mission);
+    const pack = ref.split('/')[0];
+    return h(
+      'div',
+      { class: 'phase-track-wrap' },
+      h('ol', { class: 'phase-track', 'aria-label': t('game.track.label') }, steps.map((s, i) => h('li', { class: ['phase-track__step', { 'is-done': i < idx, 'is-now': i === idx }], 'aria-current': i === idx ? 'step' : null }, t(`game.track.${s}`)))),
+      infoButton(ref, { contextPack: pack, label: t('game.help.trackRule') }),
+    );
   };
+
+  /** Legend for the score bar in the header: each term with its pack short text; a tap opens the rule. */
+  function scorelineLegend() {
+    const data = getData();
+    openSheet({
+      title: t('game.help.legendTitle'),
+      content: (body) =>
+        add(body, h('ul', { class: 'gloss-list__items' }, SCORELINE_REFS.map((ref) => {
+          const r = data?.catalog.resolve(ref, 'core');
+          if (!r) return null;
+          return h('li', {}, h('button', { type: 'button', class: 'gloss-row', onClick: () => openRuleSheet(ref) }, h('span', { class: 'gloss-row__name' }, i18n.text(r.packId, r.collection, r.id, 'name')), h('span', { class: 'gloss-row__short' }, i18n.textInfo(r.packId, r.collection, r.id, 'short')?.value || '')));
+        }))),
+    });
+  }
 
   const headerTitle = (e) => {
     if (e.phase === 'ended') return t('game.play.ended');
@@ -133,14 +161,20 @@ export function renderPlay({ el, ctx }) {
   };
 
   // ---------------------------------------------------------------------------------------------
+  // Every prompt panel carries the newcomer tips of its step (hidden when the newcomer mode is off).
+  let curHelp = null;
+  const panel = (o) => stepPanel({ help: curHelp, ...o });
+  const panelOf = panel; // for views that keep a local `panel` node
+
   function promptView(g, p) {
     const e = g.engine;
+    curHelp = promptHelp(p.kind, { mission: g.mission });
     switch (p.kind) {
       case 'initiative-roll-off':
         return g.view === 'compact' ? compactInitiative(g) : coreInitiative(e);
       case 'initiative-roll':
         if (g.view === 'compact') return compactInitiative(g);
-        return stepPanel({
+        return panel({
           title: t('game.prompt.initiativeRoll'),
           ruleRef: `${g.mission}/procedures:ao-initiative`,
           rulePack: g.mission,
@@ -149,8 +183,10 @@ export function renderPlay({ el, ctx }) {
       case 'initiative-cards':
         return initiativeCards(g, p);
       case 'initiative-decide':
-        return stepPanel({
+        return panel({
           title: t('game.prompt.initiativeDecide', { name: playerName(e, p.player) }),
+          ruleRef: `${g.mission}/procedures:ao-initiative`,
+          rulePack: g.mission,
           body: [h('p', {}, t('game.prompt.initiativeResult', { a: e.initRoll?.results.A, b: e.initRoll?.results.B }))],
           actions: [
             button(t('game.wizard.takeInitiative', { name: playerName(e, p.player) }), () => act({ type: 'initiative/set', player: p.player }, t('game.undo.initiative')), { primary: true }),
@@ -170,14 +206,15 @@ export function renderPlay({ el, ctx }) {
       case 'counteract-action':
         return g.view === 'compact' ? compactActivation(g, p, true) : activationPrompt(g, p, true);
       case 'end-turning-point':
-        return stepPanel({
+        return panel({
           title: t('game.prompt.endTp', { tp: e.tp }),
-          ruleRef: 'core/procedures:turning-point',
+          ruleRef: turningPointRef(g.mission),
+          rulePack: g.mission,
           body: [scoringPanel(e)],
           actions: [button(p.last ? t('game.prompt.endGame') : t('game.prompt.endTpButton'), () => act({ type: 'tp/end' }, t('game.undo.tpEnd')), { primary: true })],
         });
       case 'game-over':
-        return resultView(e);
+        return h('div', { class: 'stack' }, helpTips(curHelp, { contextPack: g.mission }), resultView(e));
       default:
         return h('p', { class: 'muted' }, t('game.prompt.none'));
     }
@@ -193,13 +230,13 @@ export function renderPlay({ el, ctx }) {
     const win = ui.rollWinner;
     const set = (to) => { ui.rollWinner = null; act({ type: 'initiative/set', player: to, ...(cards ? { rollWinner: win } : { decidedBy: win }) }, t('game.undo.initiative')); };
     const held = cards ? ['A', 'B'].filter((x) => e.players[x].initiativeCards.length) : [];
-    return stepPanel({
+    return panel({
       title: t('game.prompt.initiativeRoll'),
       ruleRef: cards ? `${g.mission}/procedures:ao-initiative` : 'core/procedures:strategy-phase',
       rulePack: cards ? g.mission : 'core',
       body: [
         h('p', {}, t(cards ? 'game.compact.rollOffCards' : 'game.compact.rollOff')),
-        held.map((x) => h('div', { class: 'held-cards' }, playerTag(e, x), e.players[x].initiativeCards.map((c) => button(t('game.compact.cardSpent', { name: i18n.text(g.mission, 'initiativeCards', c, 'name') }), () => act({ type: 'initiative/card-spent', player: x, cardId: c }, t('game.undo.card')), { small: true })))),
+        held.map((x) => h('div', { class: 'held-cards' }, playerTag(e, x), e.players[x].initiativeCards.map((c) => h('span', { class: 'rule-pair' }, button(t('game.compact.cardSpent', { name: i18n.text(g.mission, 'initiativeCards', c, 'name') }), () => act({ type: 'initiative/card-spent', player: x, cardId: c }, t('game.undo.card')), { small: true }), infoButton(`${g.mission}/initiativeCards:${c}`, { contextPack: g.mission }))))),
         h('h3', { class: 'section-title' }, t('game.compact.whoWon')),
         h('div', { class: 'btn-row pick-row' }, ['A', 'B'].map((x) => h('button', { type: 'button', class: ['btn', 'pick-btn', x === 'A' ? 'player-a' : 'player-b', { 'is-on': win === x }], 'aria-pressed': String(win === x), onClick: () => { ui.rollWinner = x; draw(); } }, playerName(e, x)))),
         win ? h('p', {}, playerTag(e, win), ' ', t('game.wizard.winnerDecides')) : null,
@@ -210,11 +247,12 @@ export function renderPlay({ el, ctx }) {
 
   function coreInitiative(e) {
     const panel = h('div');
+    const help = curHelp;
     const draw2 = (vals) => {
       const body = [diceInput({ labels: ['A', 'B'].map((x) => playerName(e, x)), values: vals || [], onChange: (v) => draw2(v) })];
       if (vals) {
         const decider = initiativeDecider(vals[0], vals[1], e.initiative);
-        if (!decider) body.push(h('p', {}, t('game.wizard.tieReroll')));
+        if (!decider) body.push(h('p', {}, t('game.wizard.tieReroll'), ' ', infoButton('core/concepts:roll-off')));
         else {
           body.push(
             h('p', {}, playerTag(e, decider), ' ', t('game.wizard.winnerDecides')),
@@ -222,7 +260,7 @@ export function renderPlay({ el, ctx }) {
           );
         }
       }
-      fill(panel, stepPanel({ title: t('game.prompt.initiativeRoll'), ruleRef: 'core/procedures:strategy-phase', body }));
+      fill(panel, panelOf({ title: t('game.prompt.initiativeRoll'), ruleRef: 'core/procedures:strategy-phase', help, body }));
     };
     draw2(null);
     return panel;
@@ -233,18 +271,20 @@ export function renderPlay({ el, ctx }) {
     const pl = e.players[p.player];
     const cards = pl.initiativeCards;
     const res = p.results;
+    // each card: its name, the way to play it and its rule
+    const cardRow = (c, ...controls) => h('div', { class: 'card-use' }, h('span', { class: 'card-use__name' }, i18n.text(g.mission, 'initiativeCards', c, 'name')), ...controls, infoButton(`${g.mission}/initiativeCards:${c}`, { contextPack: g.mission }));
     const cardBtns = cards.map((c) => {
       const eff = e.rules.initiative.cards[c] || {};
       if (eff.reRollOwnDie) {
-        return button(t('game.prompt.cardReroll'), () => {
+        return cardRow(c, button(t('game.prompt.cardReroll'), () => {
           const s = openSheet({
             title: t('game.prompt.cardReroll'),
             content: (body) => add(body, diceInput({ labels: [playerName(e, p.player)], onChange: ([v]) => { s.close?.(); act({ type: 'initiative/card', player: p.player, cardId: c, roll: v }, t('game.undo.card')); } })),
           });
-        });
+        }));
       }
       const n = eff.modifyOwnResult;
-      return h('span', { class: 'btn-row' }, button(`+${n}`, () => act({ type: 'initiative/card', player: p.player, cardId: c, delta: n }, t('game.undo.card'))), button(`−${n}`, () => act({ type: 'initiative/card', player: p.player, cardId: c, delta: -n }, t('game.undo.card'))), h('span', { class: 'muted small' }, t('game.prompt.cardPm', { n })));
+      return cardRow(c, button(`+${n}`, () => act({ type: 'initiative/card', player: p.player, cardId: c, delta: n }, t('game.undo.card'))), button(`−${n}`, () => act({ type: 'initiative/card', player: p.player, cardId: c, delta: -n }, t('game.undo.card'))), h('span', { class: 'muted small' }, t('game.prompt.cardPm', { n })));
     });
     const adjust = p.canAdjust
       ? h(
@@ -257,12 +297,12 @@ export function renderPlay({ el, ctx }) {
           }),
         )
       : null;
-    return stepPanel({
+    return panel({
       title: t('game.prompt.initiativeCards', { name: playerName(e, p.player) }),
       ruleRef: `${g.mission}/procedures:ao-initiative`,
       rulePack: g.mission,
       body: [
-        h('p', { class: 'initiative-standing' }, playerTag(e, 'A'), ` ${res.A} : ${res.B} `, playerTag(e, 'B'), p.standing.tie ? h('span', { class: 'muted small' }, ` · ${t('game.prompt.tieWinner', { name: playerName(e, p.standing.winner) })}`) : null),
+        h('p', { class: 'initiative-standing' }, playerTag(e, 'A'), ` ${res.A} : ${res.B} `, playerTag(e, 'B'), p.standing.tie ? [h('span', { class: 'muted small' }, ` · ${t('game.prompt.tieWinner', { name: playerName(e, p.standing.winner) })}`), infoButton(`${g.mission}/procedures:ao-initiative`, { contextPack: g.mission })] : null),
         cards.length ? h('div', { class: 'stack' }, cardBtns) : h('p', { class: 'muted' }, t('game.prompt.noCards')),
         adjust,
       ],
@@ -272,10 +312,10 @@ export function renderPlay({ el, ctx }) {
 
   function readyPrompt(e) {
     const gains = readyCpGains(e, engineCtx());
-    return stepPanel({
+    return panel({
       title: t('game.prompt.ready'),
       ruleRef: 'core/procedures:strategy-phase',
-      body: [h('p', {}, t('game.prompt.readyHint')), h('ul', {}, ['A', 'B'].map((x) => h('li', {}, playerTag(e, x), ` +${t('badge.cp', { n: gains[x] })}`)))],
+      body: [h('p', {}, t('game.prompt.readyHint')), h('ul', {}, ['A', 'B'].map((x) => h('li', {}, playerTag(e, x), ` +${t('badge.cp', { n: gains[x] })}`))), whyLine('core/procedures:strategy-phase')],
       actions: [button(t('game.prompt.readyButton'), () => act({ type: 'strategy/ready' }, t('game.undo.ready')), { primary: true })],
     });
   }
@@ -346,13 +386,15 @@ export function renderPlay({ el, ctx }) {
                 { class: ['ploy', { 'is-used': used }] },
                 h('details', {}, h('summary', {}, h('strong', {}, pl2.name), ` · ${t('badge.cp', { n: pl2.cp ?? 1 })}`), h('div', { class: 'prose', html: renderMarkdown(pl2.text || '') })),
                 button(used ? t('game.prompt.used') : t('game.prompt.use'), () => act({ type: 'gambit/use', player: p.player, gambitId: pl2.id, cp: pl2.cp ?? 1 }, t('game.undo.gambit', { name: pl2.name })), { small: true, disabled: used || pl.cp < (pl2.cp ?? 1) }),
+                ployBlocked(used, pl.cp, pl2.cp ?? 1),
               );
             }),
           )
         : h('p', { class: 'muted' }, t(ploysOn ? 'game.prompt.noPloys' : 'game.prompt.ploysOff')),
+      ploys.length ? whyLine('core/ploys:ploy-rules', { text: t('game.help.rulesFor') }) : null,
       button(t('game.prompt.otherGambit'), () => act({ type: 'gambit/use', player: p.player, gambitId: `other-${e.log.length}`, cp: 0 }, t('game.undo.gambitOther')), { small: true }),
     );
-    return stepPanel({
+    return panel({
       title: t('game.prompt.gambit', { name: playerName(e, p.player) }),
       ruleRef: 'core/procedures:strategy-phase',
       body,
@@ -367,6 +409,7 @@ export function renderPlay({ el, ctx }) {
     const body = picked
       ? [
           h('div', { class: ['picked-op', picked.player === 'A' ? 'player-a' : 'player-b'] }, h('span', { class: 'picked-op__name' }, picked.name), h('span', { class: 'picked-op__wounds' }, `${picked.wounds}/${picked.stats.wounds}`), isInjured(picked) ? h('span', { class: 'badge badge--danger' }, t('game.op.injured')) : null, button(t('game.table.details'), () => openOperativeSheet(e, picked.id), { small: true })),
+          whyLine(opStatusRefs(picked)),
           h('p', { class: 'muted small' }, t('game.table.orderHint')),
           h('div', { class: 'order-pick' }, ['engage', 'conceal'].map((o) =>
             h('div', { class: 'order-pick__col' },
@@ -375,11 +418,11 @@ export function renderPlay({ el, ctx }) {
             ))),
         ]
       : [h('p', { class: 'pick-hint' }, t('game.table.pickHint'))];
-    return stepPanel({ title: t('game.prompt.chooseOperative', { name: playerName(e, p.player) }), ruleRef: 'core/procedures:activation', body });
+    return panel({ title: t('game.prompt.chooseOperative', { name: playerName(e, p.player) }), ruleRef: 'core/procedures:activation', body });
   }
 
   function counteractOffer(e, p) {
-    return stepPanel({
+    return panel({
       title: t('game.prompt.counteract', { name: playerName(e, p.player) }),
       ruleRef: 'core/procedures:counteract',
       body: [h('p', {}, t('game.prompt.counteractHint')), h('p', { class: 'pick-hint' }, t('game.table.counteractPick'))],
@@ -401,12 +444,13 @@ export function renderPlay({ el, ctx }) {
         // the once-per-TP counteract is spent by its action; the compact view records it as one untracked action
         ? act([{ type: 'counteract/action', actionId: 'untracked', custom: true }, { type: 'counteract/end' }], t('game.undo.endActivation', { name: op.name }))
         : act({ type: 'activation/end' }, t('game.undo.endActivation', { name: op.name }));
-    return stepPanel({
+    return panel({
       title: counteract ? t('game.prompt.counteracting', { name: op.name }) : t('game.prompt.activating', { name: op.name }),
       ruleRef: counteract ? 'core/procedures:counteract' : 'core/procedures:activation',
       body: [
         opCard(e, op, { onClick: () => openOperativeSheet(e, op.id) }),
-        h('p', { class: 'activation-meta' }, counteract ? t('game.prompt.counteractLimits') : t('game.compact.apl', { n: effectiveApl(op) }), ' · ', t('game.prompt.move', { n: effectiveMove(op) }), ' · ', orderLabel(op.order), isInjured(op) ? h('span', { class: 'badge badge--danger' }, t('game.op.injured')) : null),
+        h('p', { class: 'activation-meta' }, counteract ? t('game.prompt.counteractLimits') : t('game.compact.apl', { n: effectiveApl(op) }), ' · ', t('game.prompt.move', { n: effectiveMove(op) }), ' · ', orderLabel(op.order), isInjured(op) ? h('span', { class: 'badge badge--danger' }, t('game.op.injured')) : null, infoButton(counteract ? 'core/procedures:counteract' : 'core/stats:apl')),
+        whyLine(opStatusRefs(op)),
         h('p', { class: 'muted small' }, i18n.text('core', 'orders', op.order, 'short')),
         own.length ? h('div', { class: 'compact-own' }, h('h4', { class: 'team-ref__head' }, t('game.compact.ownRules')), own.map((a) => h('details', { class: 'ability' }, h('summary', {}, a.name), h('div', { class: 'prose', html: renderMarkdown(a.text || '') })))) : null,
         guards.length && !e.firefight.active?.guardInterrupted
@@ -417,7 +461,7 @@ export function renderPlay({ el, ctx }) {
         h(
           'div',
           { class: 'btn-row' },
-          counteract ? null : button(op.onGuard ? t('game.op.endGuard') : t('game.compact.setGuard'), () => act({ type: 'operative/set', opId: op.id, onGuard: !op.onGuard }, t('game.undo.guardEnd')), { small: true }),
+          counteract ? null : [button(op.onGuard ? t('game.op.endGuard') : t('game.compact.setGuard'), () => act({ type: 'operative/set', opId: op.id, onGuard: !op.onGuard }, t('game.undo.guardEnd')), { small: true }), infoButton('core/actions:guard')],
         ),
       ],
       actions: [button(counteract ? t('game.compact.counteractDone') : t('game.compact.activationDone'), end, { primary: true })],
@@ -439,7 +483,8 @@ export function renderPlay({ el, ctx }) {
     const blocked = opts.filter((o) => !o.allowed);
     const body = [
       opCard(e, op, {}),
-      h('p', { class: 'activation-meta' }, counteract ? t('game.prompt.counteractLimits') : t('game.prompt.apLeft', { n: p.apLeft, apl: effectiveApl(op) }), ' · ', t('game.prompt.move', { n: effectiveMove(op) }), isInjured(op) ? h('span', { class: 'badge badge--danger' }, t('game.op.injured')) : null),
+      h('p', { class: 'activation-meta' }, counteract ? t('game.prompt.counteractLimits') : t('game.prompt.apLeft', { n: p.apLeft, apl: effectiveApl(op) }), ' · ', t('game.prompt.move', { n: effectiveMove(op) }), isInjured(op) ? h('span', { class: 'badge badge--danger' }, t('game.op.injured')) : null, infoButton(counteract ? 'core/procedures:counteract' : 'core/stats:apl')),
+      whyLine(opStatusRefs(op)),
       done.length ? h('p', { class: 'muted small' }, t('game.prompt.done', { list: done.join(', ') })) : null,
       h(
         'div',
@@ -449,9 +494,9 @@ export function renderPlay({ el, ctx }) {
       ),
       guardOffer(g, op, run),
       counteract && run.actions.length ? null : h('div', { class: 'action-list' }, allowed.map((o) => actionButton(g, op, o, packOf(o.id), counteract))),
-      blocked.length ? h('details', { class: 'blocked-actions' }, h('summary', {}, t('game.prompt.blocked', { n: blocked.length })), h('ul', {}, blocked.map((o) => h('li', {}, h('strong', {}, actionName(g, op, o.id)), ': ', o.reasons.map(reasonLabel).join('; '))))) : null,
+      blocked.length ? h('details', { class: 'blocked-actions' }, h('summary', {}, t('game.prompt.blocked', { n: blocked.length })), h('ul', {}, blocked.map((o) => blockedItem(g, op, o, packOf(o.id))))) : null,
     ];
-    return stepPanel({
+    return panel({
       title: counteract ? t('game.prompt.counteracting', { name: op.name }) : t('game.prompt.activating', { name: op.name }),
       ruleRef: counteract ? 'core/procedures:counteract' : 'core/procedures:activation',
       body,
@@ -481,7 +526,7 @@ export function renderPlay({ el, ctx }) {
       const s = openSheet({
         title: t('game.guard.title', { name: guardOp.name }),
         onClose: () => !settled && resolve(null),
-        content: (body) => add(body, h('p', {}, t('game.guard.hint')), h('p', { class: 'muted small' }, t('game.guard.pointBlank')), h('div', { class: 'btn-row' }, button(actionText('core', 'shoot'), () => pick('shoot'), { primary: true, iconName: 'target' }), button(actionText('core', 'fight'), () => pick('fight'), { iconName: 'sword' }))),
+        content: (body) => add(body, h('p', {}, t('game.guard.hint'), ' ', ruleButton('core/actions:guard')), h('p', { class: 'muted small' }, t('game.guard.pointBlank')), h('div', { class: 'btn-row' }, button(actionText('core', 'shoot'), () => pick('shoot'), { primary: true, iconName: 'target' }), button(actionText('core', 'fight'), () => pick('fight'), { iconName: 'sword' }))),
       });
     });
     if (!kind) return;
@@ -491,6 +536,27 @@ export function renderPlay({ el, ctx }) {
     const follow = outcomeActions(e, outcome);
     const splash = await askSplash(e, outcome, follow);
     act([{ type: 'guard/interrupt', opId: guardOp.id }, ...follow, ...splash], t('game.undo.guard', { name: guardOp.name }));
+  }
+
+  /** Why a ploy cannot be played now (the button is greyed out). */
+  function ployBlocked(used, cp, cost) {
+    if (used) return h('p', { class: 'blocked-why' }, t('game.help.usedThisTp'));
+    if (cp < cost) return h('p', { class: 'blocked-why' }, t('game.help.notEnoughCp', { n: cp }));
+    return null;
+  }
+
+  /** A blocked action: its name with its rule, and each reason with the rule behind it. */
+  function blockedItem(g, op, o, pack) {
+    const aRef = actionRef(pack, o.id);
+    return h(
+      'li',
+      { class: 'blocked-item' },
+      h('span', { class: 'blocked-item__name' }, h('strong', {}, actionName(g, op, o.id)), aRef ? infoButton(aRef, { contextPack: pack }) : null),
+      h('ul', { class: 'blocked-item__reasons' }, o.reasons.map((c) => {
+        const ref = reasonRef(c, aRef);
+        return h('li', {}, h('span', {}, reasonLabel(c)), ref && ref !== aRef ? infoButton(ref, { contextPack: pack }) : null);
+      })),
+    );
   }
 
   function actionButton(g, op, o, pack, counteract) {
@@ -516,18 +582,18 @@ export function renderPlay({ el, ctx }) {
   async function performAction(g, op, o, pack, counteract) {
     // 1. unanswered conditions → ask (never assumed)
     if (o.confirm.length) {
-      const ok = await askConditions(o.confirm);
+      const ok = await askConditions(o.confirm, actionRef(pack, o.id), pack);
       if (!ok) return;
     }
     // 2. AP cost choice for reducible actions (e.g. Breach with a breach marker)
     let ap;
     if (!counteract && o.reducedAp != null) {
-      ap = await askAp(o);
+      ap = await askAp(o, actionRef(pack, o.id), pack);
       if (ap == null) return;
     }
     let reduced = false;
     if (counteract && o.needsReduction) {
-      reduced = await askReduction(o);
+      reduced = await askReduction(o, actionRef(pack, o.id), pack);
       if (!reduced) return;
     }
     const type = counteract ? 'counteract/action' : 'activation/action';
@@ -550,7 +616,7 @@ export function renderPlay({ el, ctx }) {
    * condition must be false. The plain question is always asked; answers go into ui.situation (valid until the next
    * action) and the promise resolves true only if every answer allows the action.
    */
-  function askConditions(codes) {
+  function askConditions(codes, aRef = null, pack = 'core') {
     const items = codes.map((c) => (c.startsWith('not:') ? { cond: c.slice(4), need: false } : { cond: c, need: true }));
     return new Promise((resolve) => {
       const answers = {};
@@ -562,8 +628,8 @@ export function renderPlay({ el, ctx }) {
         content: (body) => {
           const draw2 = () =>
             fill(body,
-              h('p', { class: 'muted small' }, t('game.prompt.confirmHint')),
-              items.map(({ cond }) => h('div', { class: 'situation' }, h('span', {}, condLabel(cond)), h('span', { class: 'btn-row' }, button(t('common.yes'), () => { answers[cond] = true; draw2(); }, { small: true, primary: answers[cond] === true }), button(t('common.no'), () => { answers[cond] = false; draw2(); }, { small: true, primary: answers[cond] === false })))),
+              h('p', { class: 'muted small' }, t('game.prompt.confirmHint'), aRef ? [' ', ruleButton(aRef, { contextPack: pack })] : null),
+              items.map(({ cond }) => h('div', { class: 'situation' }, h('span', {}, condLabel(cond), conditionRef(cond) ? [' ', infoButton(conditionRef(cond))] : null), h('span', { class: 'btn-row' }, button(t('common.yes'), () => { answers[cond] = true; draw2(); }, { small: true, primary: answers[cond] === true }), button(t('common.no'), () => { answers[cond] = false; draw2(); }, { small: true, primary: answers[cond] === false })))),
               h(
                 'div',
                 { class: 'btn-row btn-row--end' },
@@ -588,7 +654,7 @@ export function renderPlay({ el, ctx }) {
   }
 
   /** Counteract with an action that only fits when its cost is reduced: the player confirms a reducer applies. */
-  function askReduction(o) {
+  function askReduction(o, aRef = null, pack = 'core') {
     return new Promise((resolve) => {
       let settled = false;
       const done = (v) => { settled = true; s.close?.(); resolve(v); };
@@ -597,7 +663,7 @@ export function renderPlay({ el, ctx }) {
         onClose: () => !settled && resolve(false),
         content: (body) =>
           add(body,
-            h('p', {}, t('game.prompt.counteractReduceHint')),
+            h('p', {}, t('game.prompt.counteractReduceHint'), aRef ? [' ', ruleButton(aRef, { contextPack: pack })] : null),
             h('ul', { class: 'muted small' }, (o.needsReduction || []).map((r) => h('li', {}, t(`game.reduce.${r.replace(/[:]/g, '-')}`)))),
             h('div', { class: 'btn-row' }, button(t('common.yes'), () => done(true), { primary: true }), button(t('common.no'), () => done(false))),
           ),
@@ -605,7 +671,7 @@ export function renderPlay({ el, ctx }) {
     });
   }
 
-  function askAp(o) {
+  function askAp(o, aRef = null, pack = 'core') {
     return new Promise((resolve) => {
       let settled = false;
       const s = openSheet({
@@ -613,7 +679,7 @@ export function renderPlay({ el, ctx }) {
         onClose: () => !settled && resolve(null),
         content: (body) =>
           add(body, 
-            h('p', {}, t('game.prompt.apChoiceHint')),
+            h('p', {}, t('game.prompt.apChoiceHint'), aRef ? [' ', ruleButton(aRef, { contextPack: pack })] : null),
             h('ul', { class: 'muted small' }, (o.reducedBy || []).map((r) => h('li', {}, t(`game.reduce.${r.replace(/[:]/g, '-')}`)))),
             h('div', { class: 'btn-row' }, button(t('badge.ap', { n: o.reducedAp }), () => { settled = true; s.close?.(); resolve(o.reducedAp); }, { primary: true }), button(t('badge.ap', { n: o.ap }), () => { settled = true; s.close?.(); resolve(o.ap); })),
           ),
@@ -646,7 +712,10 @@ export function renderPlay({ el, ctx }) {
       const s = openSheet({
         title: t(kind === 'fight' ? 'game.prompt.pickFightTarget' : 'game.prompt.pickShootTarget'),
         onClose: () => !settled && resolve(null),
-        content: (body) => add(body, h('div', { class: 'ops-grid' }, enemies.map((o) => opCard(e, o, { onClick: () => { settled = true; s.close?.(); resolve(o); } })))),
+        content: (body) => add(body,
+          helpTips(combatStepHelp(kind === 'fight' ? 'select-enemy-operative' : 'select-valid-target')),
+          h('p', { class: 'muted small' }, ruleButton(kind === 'fight' ? 'core/concepts:control-range' : 'core/concepts:valid-target')),
+          h('div', { class: 'ops-grid' }, enemies.map((o) => opCard(e, o, { onClick: () => { settled = true; s.close?.(); resolve(o); } })))),
       });
     });
   }
@@ -721,6 +790,8 @@ export function renderPlay({ el, ctx }) {
       g.rosters ? button(t('game.tools.teams'), () => teamSheet(g), { small: true, iconName: 'book' }) : null,
       e.phase !== 'ended' ? button(t(g.view === 'compact' ? 'game.view.toGuided' : 'game.view.toCompact'), () => switchView(g), { small: true }) : null,
       button(t('game.tools.log'), () => liveSheet(t('game.tools.log'), (e2) => logView(e2)), { small: true, iconName: 'data' }),
+      button(t('game.help.glossary'), () => openGlossarySheet(), { small: true, iconName: 'search' }),
+      newcomerToggle(),
     );
   }
 
@@ -786,6 +857,7 @@ export function renderPlay({ el, ctx }) {
           const gg = gameState();
           const e = gg.engine;
           fill(body, 
+            whyLine('core/ploys:ploy-rules', { text: t('game.help.rulesFor') }),
             ...['A', 'B'].map((p) => {
               const used = e.players[p].firefightPloysUsed;
               const ploys = e.rules.options?.ploys === false ? [] : gg.rosters?.[p]?.ploys?.firefight || [];
@@ -793,13 +865,14 @@ export function renderPlay({ el, ctx }) {
                 'div',
                 { class: ['ploy-group', p === 'A' ? 'player-a' : 'player-b'] },
                 h('h3', { class: 'section-title' }, playerTag(e, p), ` · ${t('game.play.cp', { n: e.players[p].cp })}`),
-                h('div', { class: 'ploy' }, h('span', {}, h('strong', {}, i18n.text('core', 'ploys', 'command-re-roll', 'name')), ` · ${t('badge.cp', { n: 1 })}`), ruleButton('core/ploys:command-re-roll'), button(t('game.prompt.use'), () => { act({ type: 'ploy/firefight', player: p, ployId: 'command-re-roll', cp: 1 }, t('game.undo.ploy')); draw2(); }, { small: true, disabled: e.players[p].cp < 1 })),
+                h('div', { class: 'ploy' }, h('span', {}, h('strong', {}, i18n.text('core', 'ploys', 'command-re-roll', 'name')), ` · ${t('badge.cp', { n: 1 })}`), ruleButton('core/ploys:command-re-roll'), button(t('game.prompt.use'), () => { act({ type: 'ploy/firefight', player: p, ployId: 'command-re-roll', cp: 1 }, t('game.undo.ploy')); draw2(); }, { small: true, disabled: e.players[p].cp < 1 }), ployBlocked(false, e.players[p].cp, 1)),
                 ploys.map((pl) =>
                   h(
                     'div',
                     { class: ['ploy', { 'is-used': used.includes(pl.id) }] },
                     h('details', {}, h('summary', {}, h('strong', {}, pl.name), ` · ${t('badge.cp', { n: pl.cp ?? 1 })}`), h('div', { class: 'prose', html: renderMarkdown(pl.text || '') })),
                     button(used.includes(pl.id) ? t('game.prompt.used') : t('game.prompt.use'), () => { act({ type: 'ploy/firefight', player: p, ployId: pl.id, cp: pl.cp ?? 1 }, t('game.undo.ploy')); draw2(); }, { small: true, disabled: used.includes(pl.id) || e.players[p].cp < (pl.cp ?? 1) }),
+                    ployBlocked(used.includes(pl.id), e.players[p].cp, pl.cp ?? 1),
                   ),
                 ),
               );
@@ -819,7 +892,7 @@ export function renderPlay({ el, ctx }) {
         const draw2 = () => {
           const e = gameState().engine;
           fill(body, 
-            h('p', { class: 'muted small' }, t('game.tools.cpHint')),
+            h('p', { class: 'muted small' }, t('game.tools.cpHint'), ' ', infoButton('core/glossary:command-points')),
             ...['A', 'B'].map((p) => h('div', { class: 'score-row' }, playerTag(e, p), h('span', { class: 'stepper' }, button('−', () => { act({ type: 'cp/adjust', player: p, amount: -1, reason: 'manual' }, t('game.undo.cp')); draw2(); }, { small: true }), h('span', { class: 'stepper__value' }, String(e.players[p].cp)), button('+', () => { act({ type: 'cp/adjust', player: p, amount: 1, reason: 'manual' }, t('game.undo.cp')); draw2(); }, { small: true })))),
           );
         };

@@ -2,7 +2,7 @@
 //   shell (html/css/js/icons): cache-first, refreshed in the background (stale-while-revalidate)
 //   data (data/**/*.json):     network-first, cache fallback
 // Bump VERSION on release to drop old caches; the page then shows the "new version" toast.
-const VERSION = 'kt-2026-12-19.17';
+const VERSION = 'kt-2026-12-19.19';
 const SHELL_CACHE = `kt-shell-${VERSION}`;
 const DATA_CACHE = `kt-data-${VERSION}`;
 
@@ -16,10 +16,17 @@ const SHELL = [
   'css/combat.css',
   'css/mapgen.css',
   'src/ui/screens/mapgen.js',
+  'css/diagrams.css',
+  'src/ui/screens/help.js',
+  'src/ui/diagrams/render.js',
+  'src/ui/diagrams/scenes.js',
+  'src/ui/diagrams/terms.js',
+  'src/ui/diagrams/view.js',
   'src/ui/mapgen/board.js',
   'src/engine/mapgen.js',
   'src/engine/mapgen-sets.js',
   'src/engine/mapgen-layouts.js',
+  'src/engine/mapgen-layouts-ao2026.js',
   'src/ui/screens/combat.js',
   'src/core/ktdash.js',
   'icons/icon.svg',
@@ -82,6 +89,7 @@ const SHELL = [
   'src/ui/combat/shoot.js',
   'src/ui/combat/steps.js',
   'src/ui/combat/widgets.js',
+  'src/ui/game/help.js',
   'src/ui/game/ops.js',
   'src/ui/game/parts.js',
   'src/ui/game/play.js',

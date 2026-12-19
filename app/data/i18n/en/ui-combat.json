@@ -71,8 +71,8 @@
       "hint": "Agree at the table what applies to this target.",
       "inCover": "Target is in cover",
       "inCoverHint": "Allows the defender a cover save.",
-      "concealInCover": "The target has a Conceal order: in cover it is normally not a valid target. Check the rule (exception e.g. Vantage).",
-      "saturate": "Saturate: the defender gets no cover save.",
+      "concealInCover": "The target has a Conceal order: in cover it is normally not a valid target. Check the rule (exceptions e.g. Vantage, Seek, Seek Light).",
+      "saturate": "Saturate: the defender cannot retain a cover save.",
       "obscured": "Target is obscured",
       "obscuredHint": "Discard one success; all crits count as normal successes.",
       "coverAndObscured": "If cover and obscured come from the same terrain feature, the defender chooses which applies.",
@@ -119,7 +119,7 @@
     },
     "blast": {
       "title": "Blast / Torrent: secondary targets",
-      "text": "This assistant resolves the primary target only. Resolve one more sequence for each secondary target (not yet in the assistant). Hot is rolled only once per action."
+      "text": "The assistant knows no other operatives that could be secondary targets here, so it resolves the primary target only. If there are secondary targets at the table, resolve one more sequence for each. Hot is rolled only once per action, and for Limited the action counts as one use."
     },
     "multi": {
       "sub": "Secondary targets",
@@ -272,7 +272,7 @@
       "confirm": "Confirm blocks ({n} damage)"
     },
     "hot": {
-      "lead": "Hot: roll 1D6. If the result is lower than {hit}, the operative suffers damage equal to double the result."
+      "lead": "Hot: roll 1D6. If the result is lower than the Hit stat ({hit}+), the operative that used the weapon suffers damage equal to double the result."
     },
     "fight": {
       "retaliates": "Retaliates",
@@ -320,7 +320,7 @@
       "apply": "Apply result",
       "removeAfter": "Incapacitated operatives are removed only after the whole action.",
       "splashTitle": "Devastating with a distance",
-      "splashText": "Other operatives within that distance of the target also suffer damage. Check it at the table and enter it yourselves."
+      "splashText": "Every other operative visible to and within that distance of the target also suffers damage (friendly ones too). Check it at the table and enter it yourselves."
     },
     "sum": {
       "shootHeader": "{attacker} shoots {target} with {weapon}.",
@@ -333,7 +333,7 @@
       "incapacitated": "{name} is incapacitated (removed after the action).",
       "becameInjured": "{name} is now injured (applies after the action).",
       "stunned": "Stun: {name} gets −1 APL until the end of its next activation.",
-      "splash": "Devastating ({distance}): every other operative within that distance of {name} suffers {n} damage. Apply it yourselves.",
+      "splash": "Devastating ({distance}): every other operative visible to and within that distance of {name} suffers {n} damage. Apply it yourselves.",
       "hot": "Hot: rolled {roll} vs {hit}+ → {name} suffers {n} damage.",
       "hotNone": "Hot: rolled {roll} vs {hit}+ → no damage to {name}.",
       "cp": "Command Re-rolls: player {player} pays {n} CP.",

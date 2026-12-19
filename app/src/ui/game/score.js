@@ -4,13 +4,16 @@ import { t, i18n } from '../../core/i18n.js';
 import { ruleButton } from '../rule-view.js';
 import { OP_KEYS, opTotal, capOf, scoreOf, killGradeOf, primaryBonus } from '../../engine/game.js';
 import { act, playerName, gameState } from './store.js';
-import { button, playerTag, secretGate } from './parts.js';
+import { button, playerTag, secretGate, infoButton, whyLine } from './parts.js';
+import { scoreRef } from './help.js';
 
 /** Without a mission pack (core only / Lite Rules) there are no ops: one plain VP row, kept in the first op slot. */
 const plain = (engine) => engine.rules?.source !== 'mission';
 const opLabel = (k, engine) => t(engine && plain(engine) ? 'game.score.op.plain' : `game.score.op.${k}`);
 /** Ops scored in this game (the tac op can be left out via the game options). */
 const opsInPlay = (engine) => (plain(engine) ? OP_KEYS.slice(0, 1) : OP_KEYS.filter((k) => k !== 'tac' || engine.rules?.options?.tacOps !== false));
+/** Rule behind an op row (the op type, or plain VP without a mission pack). */
+const opRef = (k, engine, mission) => scoreRef(plain(engine) ? 'plain' : k, { mission });
 
 /** End-of-TP scoring: crit/tac VP steppers for this TP (kill op is automatic where the table applies). */
 export function scoringPanel(engine) {
@@ -25,7 +28,7 @@ export function scoringPanel(engine) {
     return h(
       'div',
       { class: 'score-row' },
-      h('span', { class: 'score-row__label' }, opLabel(k, engine), auto ? h('span', { class: 'muted small' }, ` · ${t('game.score.killGrade', { n: killGradeOf(engine, p) })}`) : null),
+      h('span', { class: 'score-row__label' }, opLabel(k, engine), auto ? h('span', { class: 'muted small' }, ` · ${t('game.score.killGrade', { n: killGradeOf(engine, p) })}`) : null, infoButton(auto ? scoreRef('killGrade', { mission: pack }) : opRef(k, engine, pack), { contextPack: pack })),
       h(
         'span',
         { class: 'stepper' },
@@ -52,6 +55,8 @@ export function scoringPanel(engine) {
       ),
     ),
     h('p', { class: 'muted small' }, t('game.score.hint')),
+    // a greyed-out "+" means the op reached its maximum
+    cap != null && ['A', 'B'].some((p) => opsInPlay(engine).some((k) => opTotal(engine.players[p], k, null) >= cap)) ? whyLine(scoreRef('cap', { mission: pack }), { contextPack: pack }) : null,
   );
 }
 
@@ -102,7 +107,7 @@ export function scoreboard(engine) {
         opsInPlay(engine).map((k) =>
           h('tr', { class: { 'is-primary': ended && pl.primaryOp === k } }, h('th', { scope: 'row' }, opLabel(k, engine), ended && pl.primaryOp === k ? ' ★' : ''), tps.map((n) => h('td', {}, String(pl.vp[k][n - 1]))), h('td', {}, String(opTotal(pl, k, cap)))),
         ),
-        ended && engine.rules?.primaryOp ? h('tr', {}, h('th', { scope: 'row' }, t('game.score.bonus')), tps.map(() => h('td', {}, '')), h('td', {}, String(primaryBonus(pl, cap)))) : null,
+        ended && engine.rules?.primaryOp ? h('tr', {}, h('th', { scope: 'row' }, t('game.score.bonus'), infoButton(scoreRef('bonus', { mission: gameState()?.mission }))), tps.map(() => h('td', {}, '')), h('td', {}, String(primaryBonus(pl, cap)))) : null,
         h('tr', { class: 'score-table__total' }, h('th', { scope: 'row' }, t('game.score.total')), tps.map(() => h('td', {}, '')), h('td', {}, String(scoreOf(engine, p, { includeBonus: ended })))),
       ),
     );
@@ -118,7 +123,8 @@ export function resultView(engine) {
     'div',
     { class: 'stack' },
     h('div', { class: 'result-banner' }, icon('skull'), h('p', { class: 'result-banner__text' }, text), h('p', { class: 'result-banner__score' }, `${r.A ?? 0} : ${r.B ?? 0}`)),
-    !engine.rules?.primaryOp ? null : h('p', { class: 'muted small' }, ['A', 'B'].map((p) => `${playerName(engine, p)}: ${t('game.score.primaryWas', { op: engine.players[p].primaryOp ? opLabel(engine.players[p].primaryOp) : '–' })}`).join(' · ')),
+    !engine.rules?.primaryOp ? null : h('p', { class: 'muted small' }, ['A', 'B'].map((p) => `${playerName(engine, p)}: ${t('game.score.primaryWas', { op: engine.players[p].primaryOp ? opLabel(engine.players[p].primaryOp) : '–' })}`).join(' · '), ' ', infoButton(scoreRef('primary', { mission: gameState()?.mission }))),
+    whyLine(scoreRef('result', { mission: gameState()?.mission })),
     scoreboard(engine),
   );
 }

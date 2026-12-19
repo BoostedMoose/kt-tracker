@@ -8,7 +8,11 @@ import { weaponProfile, parseWeaponRules } from '../../engine/weapon-rules.js';
 import { isInjured, effectiveApl, effectiveMove } from '../../engine/game.js';
 import { act, playerName, engineState, gameState } from './store.js';
 import { app } from '../app.js';
-import { button, playerTag } from './parts.js';
+import { button, playerTag, infoButton, whyLine } from './parts.js';
+import { statusRefs } from './help.js';
+
+/** Column head of the weapon table: the abbreviation opens the stat's rule (no hover-only title). */
+const statHead = (key, stat) => h('th', { scope: 'col' }, h('button', { type: 'button', class: 'stat-link', 'aria-label': t('game.help.ruleOf', { name: t(`game.op.${key}Long`) }), onClick: () => openRuleSheet(`core/stats:${stat}`) }, t(`game.op.${key}`)));
 
 export const orderLabel = (o) => t(`game.order.${o}`);
 
@@ -48,7 +52,7 @@ export function weaponTable(op) {
   return h(
     'table',
     { class: 'weapon-table' },
-    h('thead', {}, h('tr', {}, h('th', {}, t('game.op.weapon')), h('th', { title: t('game.op.atkLong') }, t('game.op.atk')), h('th', { title: t('game.op.hitLong') }, t('game.op.hit')), h('th', { title: t('game.op.dmgLong') }, t('game.op.dmg')), h('th', {}, t('game.op.wr')))),
+    h('thead', {}, h('tr', {}, h('th', {}, t('game.op.weapon')), statHead('atk', 'atk'), statHead('hit', 'hit'), statHead('dmg', 'dmg'), h('th', { scope: 'col' }, h('button', { type: 'button', class: 'stat-link', 'aria-label': t('game.help.ruleOf', { name: t('game.op.wr') }), onClick: () => openRuleSheet('core/stats:wr') }, t('game.op.wr'))))),
     h('tbody', {}, rows),
   );
 }
@@ -138,8 +142,10 @@ export function openOperativeSheet(engine, opId) {
               ['move', `${effectiveMove(op)}"`, `${op.stats.move}"`],
               ['save', `${op.stats.save}+`],
               ['wounds', `${op.wounds}/${op.stats.wounds}`],
-            ].map(([k, v, base]) => h('div', { class: 'stat' }, h('dt', {}, t(`game.stat.${k}`)), h('dd', {}, String(v), base != null && String(base) !== String(v) ? h('span', { class: 'muted small' }, ` (${base})`) : null))),
+            ].map(([k, v, base]) => h('div', { class: 'stat' }, h('dt', {}, h('button', { type: 'button', class: 'stat-link', 'aria-label': t('game.help.ruleOf', { name: t(`game.stat.${k}`) }), onClick: () => openRuleSheet(`core/stats:${k}`) }, t(`game.stat.${k}`))), h('dd', {}, String(v), base != null && String(base) !== String(v) ? h('span', { class: 'muted small' }, ` (${base})`) : null))),
           ),
+          // changed values (APL, Move): the rules behind the change; injured has its own callout below
+          op.aplMods.length || effectiveMove(op) !== op.stats.move ? whyLine(statusRefs({ injured: false, aplMods: op.aplMods }).concat(isInjured(op) && effectiveMove(op) > op.stats.move - 2 ? ['core/concepts:move-minimum'] : [])) : null,
           isInjured(op) ? h('div', { class: 'callout callout--danger' }, h('p', {}, t('game.op.injuredHint')), ruleButton('core/concepts:injured')) : null,
           op.incapacitated
             ? null
@@ -162,6 +168,7 @@ export function openOperativeSheet(engine, opId) {
                 button(op.carrying ? t('game.op.dropMarker') : t('game.op.carryMarker'), () => act({ type: 'operative/set', opId, carrying: op.carrying ? null : 'marker' }, t('game.undo.marker'))),
                 op.onGuard ? button(t('game.op.endGuard'), () => act({ type: 'operative/set', opId, onGuard: false }, t('game.undo.guardEnd'))) : null,
               ),
+          op.incapacitated ? null : whyLine(['core/glossary:order', 'core/concepts:apl-limit', 'core/actions:pick-up-marker', op.onGuard ? 'core/actions:guard' : null], { text: t('game.help.rulesFor') }),
           h('h3', { class: 'section-title' }, t('game.op.weapons')),
           weaponTable(op),
           rosterOp?.abilities?.length ? [h('h3', { class: 'section-title' }, t('game.op.abilities')), rosterOp.abilities.map((a) => h('details', { class: 'ability' }, h('summary', {}, a.name), h('p', {}, a.text || '')))] : null,

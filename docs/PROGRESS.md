@@ -116,3 +116,10 @@ Append one dated entry per work session: what changed, what's next, any blockers
 - 2026-12-19 (eleventh pass): map rating with Light/Heavy terrain, cover, obscured and Vantage (D24), new ratings
   and overlay, MDF traits as the user plays them; tests `mapgen-sight`. Check green (570 tests), smoke `mapgen` OK.
 - Next: Approved Ops 2026 maps from Wahapedia (agent at work), coherent drawing style for all sets, newcomer help.
+- 2026-12-19 (twelfth pass): heights, climbing, hatchways/breach points in the map rating (D25); 18 AO 2026 card-pack
+  maps and an Armageddon set (D26); newcomer help layer and 22 rule diagrams (D27); weapon rules audit against the
+  official Lite Rules and update log (texts sharpened, no engine change, `docs/research/weapon-rules-audit.md`);
+  `core/concepts:intervening` set to uncertain (start point of targeting lines only from Wahapedia).
+  Check green (662 tests), smoke OK: screens, game, combat, owntext, teamtext, mapgen, mapgen-ao2026, help, diagrams.
+- Next: EN Devastating chip format, Seek Light + Vantage hint, head height for Vantage sight, missing heights,
+  remaining plug points for term links, open questions A1-A7.

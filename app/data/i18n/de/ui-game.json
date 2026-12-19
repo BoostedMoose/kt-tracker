@@ -509,6 +509,27 @@
       "details": "Werte und Waffen",
       "counteractPick": "Tippe auf dem Gefechtstisch auf den Kämpfer, der die Gegenmaßnahme ausführt.",
       "hands": "Hände der Spieler"
+    },
+    "help": {
+      "now": "Was passiert jetzt?",
+      "watch": "Worauf achten?",
+      "why": "Warum?",
+      "ruleOf": "Regel: {name}",
+      "toggleOn": "Hilfen an",
+      "toggleOff": "Hilfen aus",
+      "nowOn": "Hilfen für Einsteiger eingeschaltet",
+      "nowOff": "Hilfen für Einsteiger ausgeschaltet. Die Regel-Buttons bleiben.",
+      "glossary": "Begriffe",
+      "glossaryTitle": "Begriffe und Regeln",
+      "glossarySearch": "Begriff oder Regel suchen …",
+      "glossaryHint": "Alle Begriffe von A bis Z. Tippe auf einen Eintrag für die Regel; das Spiel bleibt offen.",
+      "notEnoughCp": "Nicht genug BP ({n} übrig)",
+      "usedThisTp": "In diesem Wendepunkt bereits eingesetzt",
+      "legendTitle": "Was zeigt die Leiste?",
+      "legendOpen": "Erklärung der Leiste öffnen",
+      "trackRule": "Ablauf des Wendepunkts: Regel öffnen",
+      "rulesFor": "Regeln dazu",
+      "blockedBy": "Gesperrt durch"
     }
   }
 }

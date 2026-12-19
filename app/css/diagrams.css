@@ -1,0 +1,284 @@
+/* Rule diagrams + tappable terms. Owner: help/diagrams workstream. Prefixes: dg-, term.
+   Uses the tokens of app.css (player colours, brass, surfaces). Static: no animation. */
+
+/* ---------- tappable terms (inside rule texts, captions, hints) ---------- */
+.term {
+  display: inline;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-decoration-color: rgba(201, 162, 74, 0.75);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  -webkit-tap-highlight-color: rgba(201, 162, 74, 0.2);
+}
+.term:hover {
+  color: var(--brass-strong);
+}
+.term:focus-visible {
+  outline: 2px solid var(--brass-strong);
+  outline-offset: 1px;
+}
+.term:active {
+  color: var(--brass-strong);
+  text-decoration-style: solid;
+}
+
+/* ---------- diagram figure ---------- */
+.dg {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.dg__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dg__title {
+  font: 700 1rem/1.2 var(--font-display);
+  font-stretch: condensed;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bone);
+}
+.dg__caption {
+  margin: 0;
+  color: var(--bone-dim);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.dg__canvas {
+  background: #1a1917;
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+  overflow: hidden;
+}
+.dg-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+}
+.dg-t {
+  font-family: var(--font-body);
+}
+.dg-op--a {
+  color: var(--player-a);
+}
+.dg-op--b {
+  color: var(--player-b);
+}
+
+/* step buttons: 1 / 2 / 3 */
+.dg__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dg__step {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 0;
+  font: 700 1rem/1 var(--font-display);
+  color: var(--bone-dim);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  cursor: pointer;
+}
+.dg__step[aria-pressed="true"] {
+  color: var(--brass-ink);
+  background: var(--brass);
+  box-shadow: none;
+}
+.dg__step:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 2px;
+}
+.dg__step-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  min-height: 3em;
+}
+.dg__step-num {
+  font-weight: 700;
+  color: var(--brass);
+}
+
+/* numbered points (match the brass pins in the drawing) */
+.dg__points {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dg__point {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 8px;
+  align-items: start;
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+.dg__pin {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  font: 800 0.8rem/1 var(--font-body);
+  color: var(--brass-ink);
+  background: var(--brass-strong);
+}
+
+/* legend */
+.dg__legend summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+.dg__legend summary:focus-visible {
+  outline: 2px solid var(--brass-strong);
+}
+.dg__legend-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 4px 12px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+  color: var(--bone-dim);
+}
+.dg__legend-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.dg__sw {
+  flex: none;
+  display: inline-flex;
+}
+.dg-sw {
+  display: block;
+  background: #1a1917;
+}
+.dg__rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- "Schaubild" section in rule sheets and on rule pages ---------- */
+.dg-section {
+  display: grid;
+  gap: 8px;
+}
+.dg-details {
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.dg-details[open] {
+  padding-bottom: 10px;
+}
+.dg-details > .dg {
+  padding: 0 10px;
+}
+.dg-details__sum {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 10px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--bone);
+  font-weight: 650;
+}
+.dg-details__sum::-webkit-details-marker {
+  display: none;
+}
+.dg-details__sum > .icon:first-child {
+  color: var(--brass);
+}
+.dg-details__title {
+  flex: 1;
+  min-width: 0;
+}
+.dg-details__chev {
+  color: var(--muted);
+  transform: rotate(90deg);
+}
+.dg-details[open] > .dg-details__sum .dg-details__chev {
+  transform: rotate(-90deg);
+}
+.dg-details__sum:focus-visible {
+  outline: 2px solid var(--brass-strong);
+  outline-offset: -2px;
+}
+.dg-btn .icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- playground ---------- */
+.dg-intro {
+  margin: 0 0 12px;
+}
+.dg-gallery {
+  display: grid;
+  gap: 14px;
+}
+.dg-card {
+  padding: 12px;
+}
+.rules-help-link {
+  margin-bottom: 8px;
+}
+.dg-editor {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+}
+.dg-editor__label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.dg-editor__select,
+.dg-editor__json {
+  width: 100%;
+  min-height: var(--tap);
+}
+.dg-editor__json {
+  font: 0.8rem/1.4 var(--font-mono);
+  resize: vertical;
+}
+
+@media (min-width: 700px) {
+  .dg-svg {
+    max-height: 60vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dg-details__chev {
+    transition: none;
+  }
+}

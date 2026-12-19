@@ -1,8 +1,16 @@
-// Shared game-area widgets: player tag, dice input (physical/virtual), pass-the-phone gate, step panel.
+// Shared game-area widgets: player tag, dice input (physical/virtual), pass-the-phone gate, step panel, and the
+// help family: info button (rule of one value), "Warum?" line (rules behind an automatic effect), newcomer tips and
+// the in-game glossary. Help texts are the packs' own texts; the refs come from ./help.js.
 import { h, icon, fill, add, clear } from '../dom.js';
-import { t } from '../../core/i18n.js';
+import { t, tn, i18n } from '../../core/i18n.js';
 import { app } from '../app.js';
-import { ruleButton } from '../rule-view.js';
+import { getData } from '../../core/data-service.js';
+import { setSetting } from '../../core/settings.js';
+import { buildSearchIndex, search } from '../../core/search.js';
+import { ruleButton, openRuleSheet, ruleName, collectionLabel, loadAllLocales, glossaryTerms, isGlossary } from '../rule-view.js';
+import { openSheet } from '../components/sheet.js';
+import { toast } from '../components/toast.js';
+import { newcomerOn } from './help.js';
 import { playerName } from './store.js';
 
 export const diceMode = () => app.store.getState().settings?.diceMode || 'physical';
@@ -13,16 +21,147 @@ export function playerTag(engine, p, extra = '') {
   return h('span', { class: ['player-tag', p === 'A' ? 'player-a' : 'player-b'] }, playerName(engine, p), extra);
 }
 
-/** Panel with a title, optional Regel button (ref) and body. */
-export function stepPanel({ title, kicker, ruleRef, rulePack = 'core', body = [], actions = [] }) {
+/**
+ * Panel with a title, optional Regel button (ref) and body. `help` ({ now, watch } refs from ./help.js) adds the
+ * newcomer tips under the title; they hide when the newcomer mode is off.
+ */
+export function stepPanel({ title, kicker, ruleRef, rulePack = 'core', help, body = [], actions = [] }) {
   return h(
     'section',
     { class: 'panel game-step' },
     kicker && h('p', { class: 'game-step__kicker' }, kicker),
     h('div', { class: 'game-step__head' }, h('h2', { class: 'panel__title' }, title), ruleRef && ruleButton(ruleRef, { contextPack: rulePack })),
+    help ? helpTips(help, { contextPack: rulePack }) : null,
     ...[body].flat(),
     actions.length ? h('div', { class: 'btn-row btn-row--end game-step__actions' }, actions) : null,
   );
+}
+
+// ---- help family --------------------------------------------------------------------------------------------------
+
+const resolveRef = (ref, contextPack = 'core') => (ref ? getData()?.catalog.resolve(ref, contextPack) || null : null);
+const shortOf = (r) => i18n.textInfo(r.packId, r.collection, r.id, 'short')?.value || null;
+
+/** Newcomer mode ("Hilfen für Einsteiger"): one-line explanations at each step. Rule buttons stay either way. */
+export const newcomer = () => newcomerOn(app.store.getState().settings);
+export function setNewcomer(on) {
+  app.store.dispatch(setSetting('newcomerHelp', !!on));
+  toast(t(on ? 'game.help.nowOn' : 'game.help.nowOff'));
+}
+/** Small switch for a tools row. */
+export const newcomerToggle = () => {
+  const on = newcomer();
+  return h('button', { type: 'button', class: ['btn', 'btn--small', 'help-toggle', { 'is-on': on }], 'aria-pressed': String(on), onClick: () => setNewcomer(!on) }, icon('info'), t(on ? 'game.help.toggleOn' : 'game.help.toggleOff'));
+};
+
+/**
+ * Icon-only "i" button (44 px) that opens the rule behind one value or choice. Same sheet as the Regel button;
+ * used where a full "Regel" label would crowd the line. Returns null when the ref is not in the packs.
+ */
+export function infoButton(ref, { contextPack = 'core', label } = {}) {
+  const r = resolveRef(ref, contextPack);
+  if (!r) return null;
+  const name = label || ruleName(r);
+  return h('button', { type: 'button', class: 'icon-btn info-btn', 'aria-label': t('game.help.ruleOf', { name }), onClick: (ev) => { ev.stopPropagation(); openRuleSheet(ref, contextPack); } }, icon('info'));
+}
+
+/**
+ * "Warum?" line for an automatic effect: names the rule(s) behind it; each name opens its rule sheet.
+ * refs: one ref or a list. Refs not in the packs are left out; nothing left → null.
+ */
+export function whyLine(refs, { contextPack = 'core', text } = {}) {
+  const list = [...new Set([refs].flat().filter(Boolean))].map((ref) => ({ ref, r: resolveRef(ref, contextPack) })).filter((x) => x.r);
+  if (!list.length) return null;
+  return h(
+    'p',
+    { class: 'why-line' },
+    h('span', { class: 'why-line__label' }, icon('info'), text || t('game.help.why')),
+    list.map(({ ref, r }) => h('button', { type: 'button', class: 'why-link', onClick: (ev) => { ev.stopPropagation(); openRuleSheet(ref, contextPack); } }, ruleName(r))),
+  );
+}
+
+/**
+ * Newcomer tips: "Was passiert jetzt?" (help.now), "Worauf achten?" (help.watch) and a term the step is about
+ * (help.term, labelled with the term's name), each the pack's `short` text of the ref; a tap opens the full rule.
+ * Hidden when the newcomer mode is off or the ref has no short text.
+ */
+export function helpTips(help, { contextPack = 'core' } = {}) {
+  if (!help || !newcomer()) return null;
+  const line = (kind, ref) => {
+    const r = resolveRef(ref, contextPack);
+    const short = r && shortOf(r);
+    if (!short) return null;
+    const label = kind === 'term' ? ruleName(r) : t(`game.help.${kind}`);
+    return h(
+      'button',
+      { type: 'button', class: ['tip', `tip--${kind}`], 'aria-label': `${label}: ${short}. ${t('game.help.ruleOf', { name: ruleName(r) })}`, onClick: () => openRuleSheet(ref, contextPack) },
+      h('span', { class: 'tip__label' }, label),
+      h('span', { class: 'tip__text' }, short),
+    );
+  };
+  const items = [line('now', help.now), line('watch', help.watch), line('term', help.term)].filter(Boolean);
+  return items.length ? h('div', { class: 'tips' }, items) : null;
+}
+
+/** Every pack entity, searchable by name, short text, text and (glossary) the term in other languages. */
+let glossIndex = { key: null, index: null };
+function glossaryIndex(data) {
+  const key = `${data.version}|${i18n.locale}|${Object.keys(data.texts || {}).sort().join(',')}`;
+  if (glossIndex.key !== key) {
+    const extra = (e) => (isGlossary(e) ? glossaryTerms(e).flatMap((x) => [x.name, x.abbr]).filter(Boolean).join(' ') : '');
+    glossIndex = { key, index: buildSearchIndex(data.catalog.entries(), (p, c, id, f) => i18n.text(p, c, id, f), extra) };
+  }
+  return glossIndex.index;
+}
+
+/**
+ * Terms and rules without leaving the game: a search over every rule; with an empty query the glossary A–Z.
+ * A tap opens the rule sheet on top, closing it returns to the list with the query kept.
+ */
+export function openGlossarySheet() {
+  const data = getData();
+  if (!data) return null;
+  return openSheet({
+    title: t('game.help.glossaryTitle'),
+    className: 'sheet--glossary',
+    content: (body) => {
+      const input = h('input', { class: 'search__input', type: 'search', inputmode: 'search', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search', placeholder: t('game.help.glossarySearch'), 'aria-label': t('rules.searchLabel') });
+      const list = h('div', { class: 'gloss-list' });
+      const row = (res) => {
+        const short = shortOf(res);
+        return h(
+          'li',
+          {},
+          h(
+            'button',
+            { type: 'button', class: 'gloss-row', onClick: () => openRuleSheet(`${res.packId}/${res.collection}:${res.id}`, res.packId) },
+            h('span', { class: 'gloss-row__kicker' }, collectionLabel(res.collection)),
+            h('span', { class: 'gloss-row__name' }, ruleName(res)),
+            short ? h('span', { class: 'gloss-row__short' }, short) : null,
+          ),
+        );
+      };
+      const update = () => {
+        const q = input.value.trim();
+        let items;
+        if (q) items = search(glossaryIndex(data), q, { limit: 40 }).map((hit) => data.catalog.resolve(`${hit.packId}/${hit.collection}:${hit.id}`, hit.packId)).filter(Boolean);
+        else {
+          items = data.catalog.packs.flatMap((p) => data.catalog.list(p.id, 'glossary').map((e) => ({ packId: p.id, collection: 'glossary', id: e.id, entity: e })));
+          items.sort((a, b) => ruleName(a).localeCompare(ruleName(b), i18n.locale));
+        }
+        fill(
+          list,
+          h('p', { class: 'muted small', 'aria-live': 'polite' }, q ? (items.length ? tn('rules.results', items.length) : t('rules.noResults', { q })) : t('game.help.glossaryHint')),
+          items.length ? h('ul', { class: 'gloss-list__items' }, items.map(row)) : null,
+        );
+      };
+      let timer;
+      input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(update, 120); });
+      add(body, h('div', { class: 'search', role: 'search' }, icon('search', 'search__icon'), input), list);
+      update();
+      loadAllLocales().then(() => input.value.trim() && update());
+    },
+  });
 }
 
 // Stepper buttons show only a sign: screen readers get a spoken label instead.

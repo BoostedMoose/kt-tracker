@@ -1,0 +1,339 @@
+{
+  "help": {
+    "title": "Schaubilder",
+    "intro": "Regeln auf einen Blick, gezeichnet mit den eigenen Markern der App. Jedes Schaubild zeigt nur, was der verlinkte Regeltext sagt.",
+    "linkLabel": "Schaubilder",
+    "linkHint": "Deckung, Sichtbarkeit, Bewegung, Würfel – auf einen Blick",
+    "section": "Schaubild",
+    "sectionMany": "Schaubilder",
+    "open": "Schaubild",
+    "openFor": "Schaubild zu „{name}“ öffnen",
+    "steps": "Schritte",
+    "stepN": "Schritt {n} zeigen",
+    "stepOf": "Schritt {n}/{total}:",
+    "termLabel": "Regel zu „{term}“ öffnen",
+    "rulesFor": "Regeln zu diesem Schaubild",
+    "none": "Zu dieser Regel gibt es noch kein Schaubild.",
+    "editor": {
+      "title": "Eigene Szene zeichnen",
+      "hint": "Szene als JSON (Format siehe Kopf von src/ui/diagrams/render.js). Wähle eine Vorlage, ändere Werte und tippe auf „Zeichnen“. Nur zum Ausprobieren: nichts wird gespeichert.",
+      "template": "Vorlage",
+      "render": "Zeichnen",
+      "error": "Szene fehlerhaft: {message}",
+      "step": "Schritt"
+    },
+    "common": {
+      "aplTag": "APG {n}"
+    },
+    "dice": {
+      "strike": "Schaden",
+      "dmg": "Schaden",
+      "block": "blockt",
+      "blocked": "geblockt",
+      "discard": "abgelegt"
+    },
+    "legend": {
+      "title": "Legende",
+      "op-a": "Kämpfer von Spieler A (Base maßstabsgetreu)",
+      "op-b": "Kämpfer von Spieler B (Base maßstabsgetreu)",
+      "engage": "Befehlsmarker: Offensivbefehl (Dreieck)",
+      "conceal": "Befehlsmarker: Defensivbefehl (Halbkreis)",
+      "expended": "Dunkler Befehlsmarker: eingesetzt (hell: bereit)",
+      "injured": "Verletzt",
+      "incap": "Kampfunfähig",
+      "ghost": "Startposition",
+      "zoneA": "Landezone von Spieler A",
+      "zoneB": "Landezone von Spieler B",
+      "terrain-light": "Leichtes Gelände",
+      "terrain-heavy": "Schweres Gelände",
+      "terrain-solid": "Gelände, das die Sicht vollständig versperrt",
+      "terrain-vantage": "Aussichtspunkt (Ebene, auf der Kämpfer stehen können)",
+      "terrain-exposed": "Exponiertes Gelände (z. B. Klingendraht)",
+      "objective": "Missionszielmarker (40 mm)",
+      "mission": "Missionsmarker (20 mm)",
+      "ring-control": "Abstand ab Base bzw. Marker (Kontrollreichweite: 1 Zoll)",
+      "ring-blast": "Bereich um das Primärziel",
+      "ring-nocover": "Innerhalb von 2 Zoll: nie in Deckung",
+      "fan": "Visierlinien: von einem Punkt am Base des Attackierenden zu jedem zugewandten Teil des Ziel-Base",
+      "sight-valid": "Sichtbar bzw. gültiges Ziel",
+      "sight-cover": "Ziel in Deckung",
+      "sight-obscured": "Ziel verdeckt",
+      "sight-invalid": "Kein gültiges Ziel",
+      "sight-blocked": "Sicht versperrt",
+      "move-move": "Bewegung",
+      "move-dash": "Sprinten",
+      "move-charge": "Angreifen",
+      "move-fallback": "Zurückziehen",
+      "move-forbidden": "Nicht erlaubte Bewegung",
+      "move-climb": "Bewegung mit Klettern",
+      "move-drop": "Bewegung mit Fallenlassen",
+      "move-jump": "Springen",
+      "measure": "Entfernung (nächstgelegene Punkte)",
+      "measure-wrong": "Falsch gemessen",
+      "die-normal": "Normaler Erfolg",
+      "die-crit": "Kritischer Erfolg",
+      "die-fail": "Misserfolg",
+      "die-auto": "Ohne Wurf behalten (Deckungsschutz)"
+    },
+    "scenes": {
+      "order-tokens": {
+        "title": "Befehlsmarker der App",
+        "caption": "Ein eingesetzter Kämpfer behält seinen Befehl bis zu seiner nächsten Aktivierung. Der Marker zeigt beides: den Befehl (Symbol) und den Zustand (hell = bereit, dunkel = eingesetzt).",
+        "alt": "Vier Kämpfer von Spieler A mit Befehlsmarkern: Offensivbefehl bereit, Offensivbefehl eingesetzt, Defensivbefehl bereit, Defensivbefehl eingesetzt.",
+        "l": {
+          "engageReady": "Offensiv\nbereit",
+          "engageExpended": "Offensiv\neingesetzt",
+          "concealReady": "Defensiv\nbereit",
+          "concealExpended": "Defensiv\neingesetzt"
+        }
+      },
+      "distances": {
+        "title": "Entfernungen messen",
+        "caption": "Gemessen wird nicht von Mitte zu Mitte, sondern zwischen den nächstgelegenen Punkten der Bases.",
+        "alt": "Zwei Kämpfer: Die richtige Entfernung verläuft zwischen den Rändern der Bases, die falsche zwischen den Mittelpunkten. Links eine Landezone mit A1 vollständig darin und A2 nur teilweise darin.",
+        "points": {
+          "1": "Richtig: vom nächstgelegenen Punkt des einen Base zum nächstgelegenen Punkt des anderen.",
+          "2": "Falsch: von Mittelpunkt zu Mittelpunkt.",
+          "3": "„Vollständig innerhalb“: jeder Teil des Base liegt darin. So muss jeder Kämpfer beim Aufstellen in seiner Landezone stehen.",
+          "4": "„Innerhalb“: irgendein Teil reicht. A2 ist innerhalb der Landezone, aber nicht vollständig innerhalb."
+        },
+        "l": {
+          "dropZone": "Landezone A"
+        }
+      },
+      "control-range": {
+        "title": "Kontrollreichweite",
+        "caption": "Kontrollreichweite ist nicht einfach „1 Zoll“: Der andere muss auch sichtbar sein. Gemessen wird von Base zu Base.",
+        "alt": "A1 mit einem Ring 1 Zoll um sein Base. B1 ist innerhalb des Rings und sichtbar, B2 ist weiter entfernt, B3 ist nah, aber hinter Gelände, das die Sicht versperrt.",
+        "points": {
+          "1": "B1: innerhalb von 1 Zoll und sichtbar – in Kontrollreichweite. Das gilt wechselseitig: A1 ist auch in der Kontrollreichweite von B1.",
+          "2": "B2: weiter als 1 Zoll entfernt – nicht in Kontrollreichweite.",
+          "3": "B3: innerhalb von 1 Zoll, aber Gelände versperrt die Sicht – nicht sichtbar, also nicht in Kontrollreichweite."
+        }
+      },
+      "visible": {
+        "title": "Sichtbar",
+        "caption": "Sichtbar heißt: eine freie Linie vom Kopf zu irgendeinem Teil der Miniatur. Ein Teil reicht – Bases zählen dabei nicht.",
+        "alt": "Seitenansicht: A1 links, B1 rechts, dazwischen Gelände.",
+        "steps": {
+          "1": "Niedriges Gelände: Vom Kopf von A1 führt eine freie Linie zu B1. B1 ist sichtbar.",
+          "2": "Höheres Gelände versperrt jede Linie vom Kopf von A1 zu B1. B1 ist nicht sichtbar."
+        }
+      },
+      "valid-target": {
+        "title": "Gültiges Ziel",
+        "caption": "„In Deckung“ heißt nicht „kein Ziel“: Mit Offensivbefehl bleibt ein sichtbarer Kämpfer in Deckung ein gültiges Ziel. Nur mit Defensivbefehl schützt Deckung davor, als Ziel gewählt zu werden.",
+        "alt": "A1 schießt. B1 mit Offensivbefehl steht hinter leichtem Gelände, B2 mit Defensivbefehl ebenfalls, B3 mit Defensivbefehl steht frei.",
+        "points": {
+          "1": "B1 (Offensivbefehl) ist in Deckung, aber sichtbar: gültiges Ziel. Die Deckung bringt ihm den Deckungsschutz.",
+          "2": "B2 (Defensivbefehl) ist in Deckung: kein gültiges Ziel.",
+          "3": "B3 (Defensivbefehl) ist sichtbar und nicht in Deckung: gültiges Ziel."
+        }
+      },
+      "intervening": {
+        "title": "Im Weg befindlich",
+        "caption": "Visierlinien führen nicht von Mitte zu Mitte, sondern von einem Punkt am Base des Attackierenden zu jedem zugewandten Teil des Ziel-Base.",
+        "alt": "Ein Fächer aus Visierlinien von A1 zu B1. Ein Geländestück nahe A1 kreuzt alle Linien, ein zweites nahe B1 nur einige.",
+        "points": {
+          "1": "Wähle einen Punkt am Base des Attackierenden und ziehe 1 mm breite Visierlinien zu jedem zugewandten Teil des Ziel-Base.",
+          "2": "Dieses Gelände kreuzt alle Linien: vollständig im Weg.",
+          "3": "Dieses Gelände kreuzt mindestens eine Linie: im Weg."
+        }
+      },
+      "cover": {
+        "title": "Deckung",
+        "caption": "Gelände im Weg allein reicht nicht: Es muss in der Kontrollreichweite des Ziels liegen. Und innerhalb von 2 Zoll gibt es nie Deckung.",
+        "alt": "Drei Schritte mit A1, B1 und einem leichten Geländestück zwischen ihnen.",
+        "steps": {
+          "1": "Das Gelände ist im Weg und in der Kontrollreichweite von B1: B1 ist in Deckung.",
+          "2": "Das Gelände ist im Weg, aber weiter als 1 Zoll von B1 entfernt: B1 ist nicht in Deckung.",
+          "3": "A1 ist innerhalb von 2 Zoll um B1: B1 ist nicht in Deckung – auch wenn Gelände im Weg und nah an B1 ist."
+        }
+      },
+      "obscured": {
+        "title": "Verdeckt",
+        "caption": "Verdeckt ist nicht dasselbe wie Deckung: Es braucht schweres Gelände im Weg, das mehr als 1 Zoll von beiden Kämpfern entfernt ist.",
+        "alt": "A1 und B1 mit schwerem Gelände dazwischen und je einem Ring 1 Zoll um ihre Bases.",
+        "steps": {
+          "1": "Schweres Gelände ist im Weg und weiter als 1 Zoll von A1 und B1 entfernt: B1 ist verdeckt. A1 legt einen Erfolg seiner Wahl ab, und alle kritischen Erfolge zählen als normale.",
+          "2": "Das schwere Gelände liegt ganz innerhalb von 1 Zoll um B1 und zählt deshalb nicht: B1 ist nicht verdeckt – aber in Deckung, denn das Gelände ist im Weg und in seiner Kontrollreichweite."
+        }
+      },
+      "vantage": {
+        "title": "Aussichtspunkt",
+        "caption": "Höhe zählt: Von einem Aussichtspunkt erhältst du gegen tiefer stehende Ziele mit Offensivbefehl Akkurat – und leichtes Gelände schützt tiefer stehende Ziele mit Defensivbefehl nicht.",
+        "alt": "Seitenansicht: A1 steht auf einem 4,2 Zoll hohen Aussichtspunkt.",
+        "steps": {
+          "1": "Ziele mit Offensivbefehl: B1 steht 2,2 Zoll tiefer, B2 4,2 Zoll tiefer.",
+          "2": "Ziel mit Defensivbefehl hinter leichtem Gelände, 4,2 Zoll tiefer."
+        },
+        "points": {
+          "1": "B1 (Offensivbefehl) steht mindestens 2 Zoll tiefer: Fernkampfwaffen von A1 erhalten Akkurat 1.",
+          "2": "B2 (Offensivbefehl) steht mindestens 4 Zoll tiefer: Akkurat 2.",
+          "3": "B3 (Defensivbefehl) steht mindestens 2 Zoll tiefer: Leichtes Gelände zählt für ihn nicht als Deckung, er ist ein gültiges Ziel. Den Deckungsschutz behält er, und zwar verbessert (als kritischer Erfolg oder als zusätzlicher Deckungsschutz)."
+        }
+      },
+      "exposed": {
+        "title": "Exponiertes Gelände",
+        "caption": "Nicht jedes Gelände gibt Deckung: Exponiertes Gelände wie Klingendraht ist nie im Weg.",
+        "alt": "A1 schießt auf B1 mit Defensivbefehl. Direkt vor B1 liegt Klingendraht.",
+        "points": {
+          "1": "Klingendraht ist exponiertes Gelände: nie im Weg – weder für Deckung noch für Verdeckt.",
+          "2": "B1 hat den Defensivbefehl, ist aber nicht in Deckung: gültiges Ziel."
+        }
+      },
+      "shoot-restrictions": {
+        "title": "Wen darf ich beschießen?",
+        "caption": "Sichtbar reicht nicht: Steht ein befreundeter Kämpfer in der Kontrollreichweite des Ziels, darfst du es nicht wählen. Und wer selbst in feindlicher Kontrollreichweite steht, kann nicht schießen.",
+        "alt": "A1 zielt auf B1 und B2. A2 steht in der Kontrollreichweite von B1. A3 steht in der Kontrollreichweite von B3.",
+        "points": {
+          "1": "B1: A2 (befreundet) ist in seiner Kontrollreichweite – A1 darf B1 nicht als Ziel wählen.",
+          "2": "B2: sichtbar, Offensivbefehl, kein befreundeter Kämpfer in seiner Kontrollreichweite – gültiges Ziel.",
+          "3": "A3 ist in der Kontrollreichweite von B3: A3 kann nicht Schießen (Ausnahme: Schuss aus nächster Nähe aus der Wachsamkeit)."
+        }
+      },
+      "shoot-dice": {
+        "title": "Schießen: Würfel abhandeln",
+        "caption": "Beim Beschuss würfelt der Verteidiger 3 Verteidigungswürfel. Deckung heißt: Einer davon zählt ohne Wurf als normaler Erfolg. Einen kritischen Erfolg blocken 2 normale Erfolge.",
+        "alt": "Attackenwürfel von A1: 6, 5, 3 und 1. Verteidigungswürfel von B1: ein Deckungsschutz ohne Wurf, 4 und 2.",
+        "steps": {
+          "1": "Attackenwürfel: Ergebnisse ab dem Trefferwert sind Erfolge, die 6 ist kritisch, die 1 wird abgelegt.",
+          "2": "Verteidigungswürfel: B1 ist in Deckung und behält einen Würfel ohne Wurf als normalen Erfolg (Deckungsschutz). Die anderen 2 würfelt er gegen seinen Rüstungswert.",
+          "3": "Der Verteidiger entscheidet, was er blockt. Hier blocken seine 2 normalen Erfolge zusammen den kritischen Erfolg. Er könnte stattdessen auch die beiden normalen Erfolge einzeln blocken.",
+          "4": "Jeder nicht geblockte Erfolg verursacht Schaden: hier 2-mal der normale Schadenswert."
+        },
+        "l": {
+          "rowA": "A1 · Attackierender · TW 3+",
+          "rowB": "B1 · Verteidiger in Deckung · RW 4+",
+          "sumA": "1 kritischer +\n2 normale Erfolge",
+          "sumB": "Deckungsschutz +\n1 normaler Erfolg",
+          "sumBlock": "Beispiel:\n2 normale blocken\nden kritischen",
+          "sumDmg": "2 × normaler\nSchadenswert"
+        }
+      },
+      "blast": {
+        "title": "Explosiv x",
+        "caption": "Explosiv trifft auch Kämpfer, die keine gültigen Ziele wären – auch befreundete und solche mit Defensivbefehl.",
+        "alt": "A1 schießt mit Explosiv 2 Zoll auf B1. Im Ring von 2 Zoll um B1: B2 mit Defensivbefehl, A2 (befreundet) und B3 hinter Gelände, das die Sicht versperrt. B4 steht außerhalb.",
+        "points": {
+          "1": "B1 ist das Primärziel. War es in Deckung oder verdeckt, gilt das auch für alle Sekundärziele.",
+          "2": "B2 ist innerhalb von 2 Zoll und für B1 sichtbar: Sekundärziel, obwohl es den Defensivbefehl hat.",
+          "3": "A2 ist innerhalb von 2 Zoll und für B1 sichtbar: Auch befreundete Kämpfer werden Sekundärziele.",
+          "4": "B3 ist innerhalb von 2 Zoll, aber für B1 nicht sichtbar: kein Sekundärziel. B4 ist weiter als 2 Zoll entfernt."
+        }
+      },
+      "torrent": {
+        "title": "Schwall x",
+        "caption": "Anders als bei Explosiv müssen Sekundärziele bei Schwall gültige Ziele sein und dürfen nicht in der Kontrollreichweite befreundeter Kämpfer stehen.",
+        "alt": "A1 schießt mit Schwall 2 Zoll auf B1. Im Ring von 2 Zoll um B1: B2 frei, B3 mit Defensivbefehl hinter leichtem Gelände, B4 neben A2.",
+        "points": {
+          "1": "B1 ist das Primärziel – ein gültiges Ziel wie üblich.",
+          "2": "B2 ist ein gültiges Ziel innerhalb von 2 Zoll um B1: Sekundärziel.",
+          "3": "B3 hat den Defensivbefehl und ist in Deckung: kein gültiges Ziel, also kein Sekundärziel.",
+          "4": "B4 ist in der Kontrollreichweite von A2 (befreundet): kein Sekundärziel."
+        }
+      },
+      "fight-dice": {
+        "title": "Kämpfen: zuschlagen oder blocken",
+        "caption": "Im Nahkampf gibt es keine Verteidigungswürfel: Beide würfeln, dann handelt ihr abwechselnd je einen Würfel ab – zuschlagen oder blocken.",
+        "alt": "Attackenwürfel von A1: 6, 4 und 2. Würfel von B1, der zurückschlägt: 5, 4 und 1.",
+        "steps": {
+          "1": "Beide wählen eine Nahkampfwaffe und würfeln gleichzeitig. Misserfolge werden abgelegt.",
+          "2": "Der Attackierende beginnt: A1 schlägt mit dem kritischen Erfolg zu und verursacht kritischen Schaden.",
+          "3": "B1 ist dran und entscheidet sich zu blocken: Sein normaler Erfolg blockt einen normalen Erfolg von A1. Zwei normale Erfolge könnten im Nahkampf keinen kritischen blocken.",
+          "4": "A1 hat keine Würfel mehr, also handelt B1 seine übrigen ab: Er schlägt mit der 4 zu. Ist einer der beiden kampfunfähig, endet der Kampf sofort."
+        },
+        "l": {
+          "rowA": "A1 · Attackierender · TW 3+",
+          "rowB": "B1 · schlägt zurück · TW 4+",
+          "turn1": "Beide würfeln\ngleichzeitig",
+          "turn2": "A1 beginnt:\nZuschlagen mit der 6",
+          "turn3": "B1: blockt\ndie 4 mit der 5",
+          "turn4": "A1 hat keine Würfel mehr:\nB1 handelt den Rest ab"
+        }
+      },
+      "increments": {
+        "title": "Bewegung in Teilstücken",
+        "caption": "Jedes gerade Teilstück wird für sich auf ganze Zoll aufgerundet – nicht erst die Summe.",
+        "alt": "A1 bewegt sich erst 0,5 Zoll, dann 2,75 Zoll.",
+        "points": {
+          "1": "0,5 Zoll zählen als 1 Zoll, 2,75 Zoll als 3 Zoll: zusammen 4 Zoll."
+        }
+      },
+      "move-actions": {
+        "title": "Bewegungsaktionen",
+        "caption": "Nicht jede Bewegung darf in die Kontrollreichweite eines Feindes: Angreifen muss dort enden, Zurückziehen darf hindurch, aber nicht dort enden.",
+        "alt": "B1 mit seiner Kontrollreichweite und Spieler A, der sich auf vier Arten bewegt.",
+        "steps": {
+          "1": "Positionswechsel (1 AP): bis zum Bewegungswert, nicht in die Kontrollreichweite eines Feindes – außer hindurch, wenn ein anderer befreundeter Kämpfer schon in dessen Kontrollreichweite ist.",
+          "2": "Sprinten (1 AP): wie Positionswechsel, aber höchstens 3 Zoll und ohne Klettern.",
+          "3": "Angreifen (1 AP): Bewegungswert + 2 Zoll, muss in der Kontrollreichweite eines Feindes enden. Nicht mit Defensivbefehl.",
+          "4": "Zurückziehen (2 AP): nur, wenn ein Feind in Kontrollreichweite ist. Darf durch feindliche Kontrollreichweite, aber nicht dort enden."
+        }
+      },
+      "climb": {
+        "title": "Klettern",
+        "caption": "Klettern zählt mindestens 2 Zoll – auch wenn das Gelände niedriger ist.",
+        "alt": "Seitenansicht: A1 geht 1 Zoll zu einem 1,5 Zoll hohen Gelände, klettert hinauf und geht 2 Zoll weiter.",
+        "points": {
+          "1": "Klettern darf, wer innerhalb von 1 Zoll horizontal und 3 Zoll vertikal von sichtbarem Gelände ist.",
+          "2": "1 + 2 + 2 = 5 Zoll: Das Klettern zählt mindestens 2 Zoll. Vertikale Strecken einer Aktion werden zusammengezählt und nur einmal aufgerundet."
+        },
+        "l": {
+          "climb": "1,5 → mind. 2 Zoll"
+        }
+      },
+      "drop": {
+        "title": "Fallenlassen",
+        "caption": "2 Zoll Fallhöhe sind frei – pro Aktion, nicht pro Fallenlassen.",
+        "alt": "Seitenansicht: A1 geht 2 Zoll bis über die Kante eines 3 Zoll hohen Geländes, lässt sich fallen und geht 1 Zoll weiter.",
+        "points": {
+          "1": "Von 3 Zoll Fallhöhe werden 2 Zoll ignoriert: Es zählt 1 Zoll.",
+          "2": "2 + 1 + 1 = 4 Zoll. Die 2 Zoll gelten insgesamt pro Aktion: Ein weiteres Fallenlassen in derselben Aktion zählt voll."
+        },
+        "l": {
+          "drop": "3 − 2 frei = 1 Zoll"
+        }
+      },
+      "jump": {
+        "title": "Springen",
+        "caption": "Springen geht nur von einem Aussichtspunkt, der höher als 2 Zoll ist – in einem einzigen geraden Teilstück.",
+        "alt": "Seitenansicht: A1 springt von einem 3 Zoll hohen Aussichtspunkt 4 Zoll weit auf ein 2,4 Zoll hohes Geländestück.",
+        "points": {
+          "1": "Absprung nur von einem Aussichtspunkt höher als 2 Zoll über dem Killzone-Boden.",
+          "2": "Ein gerades Teilstück bis zu 4 Zoll horizontal von der Kante, danach fallen lassen oder klettern.",
+          "3": "Springst du auf ein Geländestück, ignorierst du Höhenunterschiede von höchstens 1 Zoll (hier 0,6 Zoll)."
+        },
+        "l": {
+          "jump": "bis 4 Zoll horizontal"
+        }
+      },
+      "counteract": {
+        "title": "Gegenmaßnahme",
+        "caption": "Wer keine bereiten Kämpfer mehr hat, setzt nicht einfach aus: Ein eingesetzter Kämpfer mit Offensivbefehl kann eine 1-AP-Aktion kostenlos ausführen.",
+        "alt": "Alle Kämpfer von Spieler A sind eingesetzt, Spieler B hat noch bereite Kämpfer. A1 mit Offensivbefehl bewegt sich höchstens 2 Zoll. A2 hat den Defensivbefehl.",
+        "points": {
+          "1": "A1: eingesetzt, Offensivbefehl – führt eine Aktion für 1 AP kostenlos aus (nicht Wachsamkeit) und bewegt sich dabei höchstens 2 Zoll. Jeder Kämpfer höchstens einmal pro Wendepunkt.",
+          "2": "A2: Defensivbefehl – keine Gegenmaßnahme.",
+          "3": "Auslöser: Alle Kämpfer von A sind eingesetzt, B hat noch bereite Kämpfer. Eine Gegenmaßnahme ist keine Aktivierung; danach ist wieder B an der Reihe."
+        },
+        "l": {
+          "max2": "max. 2 Zoll"
+        }
+      },
+      "marker-control": {
+        "title": "Marker kontrollieren",
+        "caption": "Nicht wer mehr Kämpfer am Marker hat, kontrolliert ihn, sondern wer die höhere APG-Summe hat.",
+        "alt": "Ein Missionszielmarker mit einem Ring 1 Zoll. A1 und A2 (je APG 2) und B1 (APG 3) beanspruchen ihn.",
+        "steps": {
+          "1": "A1, A2 und B1 haben den Marker in ihrer Kontrollreichweite und beanspruchen ihn. A hat die höhere APG-Summe (4 gegen 3): A kontrolliert den Marker.",
+          "2": "B2 (APG 1) kommt dazu: 4 gegen 4. Bei Gleichstand kontrolliert niemand den Marker."
+        },
+        "l": {
+          "sum1": "A: 2 + 2 = 4\nB: 3\nA kontrolliert",
+          "sum2": "A: 2 + 2 = 4\nB: 3 + 1 = 4\nniemand kontrolliert"
+        }
+      }
+    }
+  }
+}

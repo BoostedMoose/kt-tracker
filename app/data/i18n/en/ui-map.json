@@ -38,7 +38,10 @@
       "angle": "Angles",
       "angle45": "45° steps",
       "angle90": "90° only",
-      "legacySet": "{name} (legacy killzone)"
+      "legacySet": "{name} (legacy killzone)",
+      "climbWalls": "Climb over tall walls (up to 3 inches)",
+      "climbNo": "No: walls are impassable",
+      "climbYes": "Yes: by the climbing rule (up at least 2 inches, 2 inches of drop free)"
     },
     "legend": {
       "title": "Legend",
@@ -71,6 +74,7 @@
       "warn": "target missed",
       "pct": "{n} %",
       "pair": "{a} / {b}",
+      "unreachable": { "one": "1 marker can't be reached on foot (only by climbing).", "other": "{n} markers can't be reached on foot (only by climbing)." },
       "radius": "Radius {r}",
       "of": "{n} of {total}",
       "dzVis": "Direct sight drop zone A ↔ B",
@@ -89,11 +93,13 @@
       "droppedHint": "Point symmetry needs pairs: one piece is left out for {names}.",
       "reachHintLayout": "Free area a base can reach (doors can be passed).",
       "vantage": "Vantage points: view into the drop zone (A / B)",
-      "vantageHint": "How much of the drop zone is overlooked from Vantage points the enemy reaches first or as fast (within 2 inches). From above, Light terrain gives no cover. Target: at most 60 %, at most 15 points apart. Heights are not known: every Vantage point counts as at least 2 inches high.",
+      "vantageHint": "How much of the drop zone is overlooked from Vantage points the enemy reaches first or as fast (within 2 inches, the climb included). From 2 inches up Light terrain gives no cover and shots count as Accurate 1, from 4 inches as Accurate 2. Target: at most 60 %, at most 15 points apart.",
       "objExp": "Fire onto the markers from the drop zone (A / B)",
       "objExpHint": "How exposed an operative on the markers is to the enemy drop zone (A: player A's operative). Open counts fully, obscured half, in cover 30 %. Target: at most 8 points apart.",
       "dzVisHintRich": "Lines of sight between the drop zones (2-inch grid), weighted: open counts fully, obscured (Heavy terrain in between) half, target in cover 30 %. Target: at most 8 %.",
-      "hiddenHintRich": "How protected the own drop zone is from the enemy one: unseen counts fully, in cover or obscured in part. Target: at least 35 %, both sides similar."
+      "hiddenHintRich": "How protected the own drop zone is from the enemy one: unseen counts fully, in cover or obscured in part. Target: at least 35 %, both sides similar.",
+      "vantageAssumed": "At least one Vantage point has no height on record: it counts as 2 inches high.",
+      "vantageKnown": "Level heights: see the legend."
     },
     "setup": {
       "title": "Table set-up",
@@ -197,6 +203,13 @@
       "v": "column {a}|{b} · row {rows}",
       "dirH": "horizontal",
       "dirV": "vertical"
+    },
+    "height": {
+      "levels": "levels at {list}",
+      "top": "highest point {h}",
+      "community": "community measurement",
+      "official": "official",
+      "user": "own measure"
     }
   }
 }

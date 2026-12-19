@@ -89,7 +89,7 @@ describe('weaponProfile', () => {
     assert.equal(p.custom[0].id, 'poison');
   });
 
-  test('several Accurate instances count as Accurate 2 (core/weaponRules:accurate stackCap)', () => {
+  test('several Accurate instances may be treated as Accurate 2 (core/weaponRules:accurate multipleInstances)', () => {
     assert.equal(weaponProfile(['accurate:1', 'accurate:1']).accurate, 2);
     assert.equal(weaponProfile(['accurate:2', 'accurate:1']).accurate, 2);
   });

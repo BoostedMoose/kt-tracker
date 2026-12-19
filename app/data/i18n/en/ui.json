@@ -175,6 +175,13 @@
     "language": "Language",
     "dice": "Dice",
     "diceHint": "How are rolls entered during a game?",
+    "help": "Help",
+    "newcomer": "Beginner tips",
+    "newcomerHint": "During a game every step shows a short explanation from the rules: what happens now and what to watch out for. The rule buttons are always there, even with the tips off.",
+    "newcomerOn": "On",
+    "newcomerOnHint": "A short explanation at every step",
+    "newcomerOff": "Off",
+    "newcomerOffHint": "Only the rule buttons",
     "diceMode": {
       "physical": "Physical",
       "physicalHint": "Roll real dice, type in the result",

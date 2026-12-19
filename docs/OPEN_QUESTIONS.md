@@ -93,9 +93,27 @@ Remove an entry when the entity is set to `verified`, and mention it in PROGRESS
 ## Map generator (2026-12-19)
 - M1: Volkus small ruin E: legs swapped against `docs/research/killzone-terrain.md` §7.2 (the shipped version matches
   the maps; the research doc needs the fix). Stronghold walls differ per map, so layouts carry their own walls.
-- M2: Doors, Tomb World hatchways and breach points count as closed (block sight and movement); widths unknown.
+- M2: Doors, Tomb World hatchways and breach points count as closed for sight; widths unknown. For paths, hatchways
+  and breach points cost +6" / +12" (our estimate, D25).
 - M3: Hivesprawl ruins are whole art rectangles (no wall lines in the source); Octarius oil pump treated as walk-in.
 - M4: Octarius piece names are our own (German AO 2025 companion not checked).
-- M5: Tomb World drop zones and objective positions are not taken from the rules (free settings, marked unverified).
+- M5: Tomb World random maps: drop zones and markers are free settings. The AO 2026 maps show drop zones from the board
+  edge to the first grid line (short edges on maps 1-3, long edges on 4-6) and 3 markers; access points and the Necron
+  side of those maps are not modelled.
 - M6: Typhon layouts leave out the Tyranid infestation pieces (placeholders only); Hivesprawl source pages assumed.
-- M7: Heights and vantage are not modelled; sight is yes/no per piece.
+- M7: Heights known only for MDF (user), Volkus strongholds/large ruins and Hivesprawl ruins (community); missing for
+  Octarius, Armageddon, scatter and the Volkus courtyard walls. Sight starts at the base centre, no head height.
+- M8: AO 2026 maps come from Wahapedia's pictures; fidelity to the printed GW cards unknown. Strongholds are drawn
+  closed on four sides there; stronghold A's door is drawn about 0.4" from the set's position.
+- M9: Volkus AO 2026 map 6: one marker lies in stronghold B's walled courtyard (door on the board edge): reachable only
+  by climbing; wall height unknown.
+- M10: Tomb World AO 2026 map 2 has two short walls off the grid edges (cell middle to cell middle).
+
+## Rules sources and diagrams (2026-12-19)
+- R1: `core/concepts:intervening`: start point of targeting lines (any point of the attacker's base, 1 mm, every
+  facing part of the target's base) is only in Wahapedia's core book transcription; needs a check in the printed book.
+- R2: Hot with Blast/Torrent: if a Hit modifier applies to one sequence only, which Hit does the single D6 use? The
+  engine uses the last sequence's.
+- R3: Accurate: the German Lite Rules omit the "several instances → Accurate 2" sentence; app follows English Lite.
+- R4: C8 is settled by the update log FAQ (a die is retained once; Severe may change a retained die).
+- R5: Diagrams still missing: Blocking terrain, shots from below onto Vantage, Guard, hatchways, smoke, initiative cards.

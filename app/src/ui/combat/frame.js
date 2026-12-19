@@ -7,8 +7,9 @@ import { t, i18n } from '../../core/i18n.js';
 import { getData } from '../../core/data-service.js';
 import { openSheet } from '../components/sheet.js';
 import { confirmDialog } from '../components/dialog.js';
-import { ruleButton } from '../rule-view.js';
+import { ruleButton, linkTerms, diagramButton } from '../rule-view.js';
 import { cIcon, md, whoBanner } from './widgets.js';
+import { helpTips } from '../game/parts.js';
 
 /**
  * @param {{ title: string, iconName: string, render: (api) => { head?, body: any[], pad?, foot: any[], key: string }, hasProgress: () => boolean }} o
@@ -97,9 +98,10 @@ export function procedureSteps(procId, fallback) {
 /**
  * Header: step progress (n/N + name), the rule text of the current step (expandable), Regel button for the whole
  * procedure, who acts, and tools (step back, dice mode).
- * steps: [{ id, label, text? }], current: id, sub: label of the sub-step or null
+ * steps: [{ id, label, text? }], current: id, sub: label of the sub-step or null,
+ * help: newcomer tips of the step ({ now, watch } refs from game/help.js; hidden when the newcomer mode is off)
  */
-export function renderHead({ procRef, steps, current, sub, who, tools }) {
+export function renderHead({ procRef, steps, current, sub, who, tools, help }) {
   const idx = Math.max(0, steps.findIndex((s) => s.id === current));
   const step = steps[idx];
   const bar = h(
@@ -121,7 +123,7 @@ export function renderHead({ procRef, steps, current, sub, who, tools }) {
           h('span', { class: 'cbt-step__num' }, t('combat.stepOf', { n: idx + 1, total: steps.length }), sub ? h('span', { class: 'cbt-step__sub' }, ` · ${sub}`) : null),
           h('h3', { class: 'cbt-step__name', 'aria-live': 'polite' }, step?.label || ''),
         ),
-        procRef && ruleButton(procRef),
+        procRef && h('div', { class: 'cbt-step__help' }, diagramButton(procRef), ruleButton(procRef)),
       ),
       bar,
     ),
@@ -129,7 +131,8 @@ export function renderHead({ procRef, steps, current, sub, who, tools }) {
   ];
   const top = [
     tools ? h('div', { class: 'cbt-tools' }, tools) : null,
-    step?.text ? h('details', { class: 'cbt-step__rule' }, h('summary', {}, icon('book'), t('combat.stepRule')), md(step.text)) : null,
+    help ? helpTips(help) : null,
+    step?.text ? h('details', { class: 'cbt-step__rule' }, h('summary', {}, icon('book'), t('combat.stepRule')), linkTerms(md(step.text))) : null,
   ];
   return { head, top };
 }

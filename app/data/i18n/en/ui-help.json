@@ -1,0 +1,339 @@
+{
+  "help": {
+    "title": "Diagrams",
+    "intro": "Rules at a glance, drawn with the app's own markers. Each diagram only shows what the linked rule text says.",
+    "linkLabel": "Diagrams",
+    "linkHint": "Cover, visibility, movement, dice – at a glance",
+    "section": "Diagram",
+    "sectionMany": "Diagrams",
+    "open": "Diagram",
+    "openFor": "Open the diagram for “{name}”",
+    "steps": "Steps",
+    "stepN": "Show step {n}",
+    "stepOf": "Step {n}/{total}:",
+    "termLabel": "Open the rule for “{term}”",
+    "rulesFor": "Rules for this diagram",
+    "none": "There is no diagram for this rule yet.",
+    "editor": {
+      "title": "Draw your own scene",
+      "hint": "Scene as JSON (format: see the header of src/ui/diagrams/render.js). Pick a template, change values and tap “Draw”. For trying things out only: nothing is saved.",
+      "template": "Template",
+      "render": "Draw",
+      "error": "Scene has an error: {message}",
+      "step": "Step"
+    },
+    "common": {
+      "aplTag": "APL {n}"
+    },
+    "dice": {
+      "strike": "damage",
+      "dmg": "damage",
+      "block": "blocks",
+      "blocked": "blocked",
+      "discard": "discarded"
+    },
+    "legend": {
+      "title": "Legend",
+      "op-a": "Player A operative (base to scale)",
+      "op-b": "Player B operative (base to scale)",
+      "engage": "Order token: Engage (triangle)",
+      "conceal": "Order token: Conceal (half circle)",
+      "expended": "Dark order token: expended (light: ready)",
+      "injured": "Injured",
+      "incap": "Incapacitated",
+      "ghost": "Starting position",
+      "zoneA": "Player A drop zone",
+      "zoneB": "Player B drop zone",
+      "terrain-light": "Light terrain",
+      "terrain-heavy": "Heavy terrain",
+      "terrain-solid": "Terrain that blocks visibility completely",
+      "terrain-vantage": "Vantage (a level operatives can stand on)",
+      "terrain-exposed": "Exposed terrain (e.g. Razor Wire)",
+      "objective": "Objective marker (40mm)",
+      "mission": "Mission marker (20mm)",
+      "ring-control": "Distance from the base or marker (control range: 1\")",
+      "ring-blast": "Area around the primary target",
+      "ring-nocover": "Within 2\": never in cover",
+      "fan": "Targeting lines: from one point of the attacker's base to every facing part of the target's base",
+      "sight-valid": "Visible or valid target",
+      "sight-cover": "Target in cover",
+      "sight-obscured": "Target obscured",
+      "sight-invalid": "Not a valid target",
+      "sight-blocked": "Visibility blocked",
+      "move-move": "Move",
+      "move-dash": "Dash",
+      "move-charge": "Charge",
+      "move-fallback": "Fall Back",
+      "move-forbidden": "Move not allowed",
+      "move-climb": "Move with a climb",
+      "move-drop": "Move with a drop",
+      "move-jump": "Jump",
+      "measure": "Distance (closest points)",
+      "measure-wrong": "Measured wrongly",
+      "die-normal": "Normal success",
+      "die-crit": "Critical success",
+      "die-fail": "Fail",
+      "die-auto": "Retained without rolling (cover save)"
+    },
+    "scenes": {
+      "order-tokens": {
+        "title": "The app's order tokens",
+        "caption": "An expended operative keeps its order until its next activation. The token shows both: the order (symbol) and the state (light = ready, dark = expended).",
+        "alt": "Four player A operatives with order tokens: Engage ready, Engage expended, Conceal ready, Conceal expended.",
+        "l": {
+          "engageReady": "Engage\nready",
+          "engageExpended": "Engage\nexpended",
+          "concealReady": "Conceal\nready",
+          "concealExpended": "Conceal\nexpended"
+        }
+      },
+      "distances": {
+        "title": "Measuring distances",
+        "caption": "You don't measure centre to centre but between the closest points of the bases.",
+        "alt": "Two operatives: the correct distance runs between the edges of the bases, the wrong one between the centres. On the left a drop zone with A1 wholly within it and A2 only partly within it.",
+        "points": {
+          "1": "Correct: from the closest point of one base to the closest point of the other.",
+          "2": "Wrong: centre to centre.",
+          "3": "“Wholly within”: every part of the base is inside. That is how each operative must be set up in its drop zone.",
+          "4": "“Within”: any part is enough. A2 is within the drop zone, but not wholly within."
+        },
+        "l": {
+          "dropZone": "Drop zone A"
+        }
+      },
+      "control-range": {
+        "title": "Control range",
+        "caption": "Control range is not just “1 inch”: the other one must also be visible. Measure base to base.",
+        "alt": "A1 with a ring 1\" around its base. B1 is inside the ring and visible, B2 is further away, B3 is close but behind terrain that blocks visibility.",
+        "points": {
+          "1": "B1: within 1\" and visible – in control range. It is mutual: A1 is also within B1's control range.",
+          "2": "B2: more than 1\" away – not in control range.",
+          "3": "B3: within 1\", but terrain blocks visibility – not visible, so not in control range."
+        }
+      },
+      "visible": {
+        "title": "Visible",
+        "caption": "Visible means: an unobstructed line from the head to any part of the miniature. One part is enough – bases don't count.",
+        "alt": "Side view: A1 on the left, B1 on the right, terrain in between.",
+        "steps": {
+          "1": "Low terrain: an unobstructed line runs from A1's head to B1. B1 is visible.",
+          "2": "Taller terrain blocks every line from A1's head to B1. B1 is not visible."
+        }
+      },
+      "valid-target": {
+        "title": "Valid target",
+        "caption": "“In cover” doesn't mean “not a target”: with an Engage order, a visible operative in cover is still a valid target. Only with a Conceal order does cover stop it being selected.",
+        "alt": "A1 shoots. B1 with an Engage order is behind Light terrain, so is B2 with a Conceal order, B3 with a Conceal order stands in the open.",
+        "points": {
+          "1": "B1 (Engage) is in cover but visible: valid target. Cover gives it the cover save.",
+          "2": "B2 (Conceal) is in cover: not a valid target.",
+          "3": "B3 (Conceal) is visible and not in cover: valid target."
+        }
+      },
+      "intervening": {
+        "title": "Intervening",
+        "caption": "Targeting lines don't run centre to centre but from one point of the attacker's base to every facing part of the target's base.",
+        "alt": "A fan of targeting lines from A1 to B1. Terrain near A1 crosses all lines, terrain near B1 only some.",
+        "points": {
+          "1": "Pick one point of the attacker's base and draw 1mm-wide targeting lines to every facing part of the target's base.",
+          "2": "This terrain crosses all lines: wholly intervening.",
+          "3": "This terrain crosses at least one line: intervening."
+        }
+      },
+      "cover": {
+        "title": "Cover",
+        "caption": "Intervening terrain alone isn't enough: it must be within the target's control range. And within 2\" there is never cover.",
+        "alt": "Three steps with A1, B1 and a piece of Light terrain between them.",
+        "steps": {
+          "1": "The terrain is intervening and within B1's control range: B1 is in cover.",
+          "2": "The terrain is intervening but more than 1\" from B1: B1 is not in cover.",
+          "3": "A1 is within 2\" of B1: B1 is not in cover – even though terrain is intervening and close to B1."
+        }
+      },
+      "obscured": {
+        "title": "Obscured",
+        "caption": "Obscured is not the same as cover: it needs intervening Heavy terrain that is more than 1\" from both operatives.",
+        "alt": "A1 and B1 with Heavy terrain between them and a ring 1\" around each base.",
+        "steps": {
+          "1": "Heavy terrain is intervening and more than 1\" from A1 and B1: B1 is obscured. A1 discards one success of their choice, and all critical successes count as normal successes.",
+          "2": "The Heavy terrain lies wholly within 1\" of B1, so it doesn't count: B1 is not obscured – but it is in cover, because the terrain is intervening and within its control range."
+        }
+      },
+      "vantage": {
+        "title": "Vantage",
+        "caption": "Height matters: from Vantage you gain Accurate against lower targets with an Engage order – and Light terrain doesn't protect lower targets with a Conceal order.",
+        "alt": "Side view: A1 stands on Vantage 4.2\" high.",
+        "steps": {
+          "1": "Targets with an Engage order: B1 is 2.2\" lower, B2 is 4.2\" lower.",
+          "2": "Target with a Conceal order behind Light terrain, 4.2\" lower."
+        },
+        "points": {
+          "1": "B1 (Engage) is at least 2\" lower: A1's ranged weapons gain Accurate 1.",
+          "2": "B2 (Engage) is at least 4\" lower: Accurate 2.",
+          "3": "B3 (Conceal) is at least 2\" lower: Light terrain doesn't count as cover for it, so it is a valid target. It keeps its cover save, and the save is improved (retained as a critical success, or one additional cover save)."
+        }
+      },
+      "exposed": {
+        "title": "Exposed terrain",
+        "caption": "Not all terrain gives cover: Exposed terrain such as Razor Wire is never intervening.",
+        "alt": "A1 shoots at B1, which has a Conceal order. Razor Wire lies directly in front of B1.",
+        "points": {
+          "1": "Razor Wire is Exposed terrain: never intervening – neither for cover nor for obscuring.",
+          "2": "B1 has a Conceal order but is not in cover: valid target."
+        }
+      },
+      "shoot-restrictions": {
+        "title": "Who can I shoot?",
+        "caption": "Visible isn't enough: if a friendly operative is within the target's control range, you can't select it. And an operative within enemy control range can't shoot.",
+        "alt": "A1 aims at B1 and B2. A2 is within B1's control range. A3 is within B3's control range.",
+        "points": {
+          "1": "B1: A2 (friendly) is within its control range – A1 can't select B1 as the target.",
+          "2": "B2: visible, Engage order, no friendly operative within its control range – valid target.",
+          "3": "A3 is within B3's control range: A3 can't Shoot (exception: point-blank shot from Guard)."
+        }
+      },
+      "shoot-dice": {
+        "title": "Shooting: resolving the dice",
+        "caption": "When shot, the defender rolls 3 defence dice. Cover means one of them counts as a normal success without rolling. Two normal successes block one critical success.",
+        "alt": "A1's attack dice: 6, 5, 3 and 1. B1's defence dice: one cover save without rolling, 4 and 2.",
+        "steps": {
+          "1": "Attack dice: results that equal or beat the Hit stat are successes, the 6 is critical, the 1 is discarded.",
+          "2": "Defence dice: B1 is in cover and retains one die as a normal success without rolling (cover save). It rolls the other 2 against its Save stat.",
+          "3": "The defender decides what to block. Here its 2 normal successes together block the critical success. It could instead block the two normal successes one each.",
+          "4": "Every unblocked success inflicts damage: here 2 times the normal Damage stat."
+        },
+        "l": {
+          "rowA": "A1 · attacker · Hit 3+",
+          "rowB": "B1 · defender in cover · Save 4+",
+          "sumA": "1 critical +\n2 normal successes",
+          "sumB": "cover save +\n1 normal success",
+          "sumBlock": "Example:\n2 normals block\nthe critical",
+          "sumDmg": "2 × normal\nDamage"
+        }
+      },
+      "blast": {
+        "title": "Blast x",
+        "caption": "Blast also hits operatives that wouldn't be valid targets – including friendly ones and ones with a Conceal order.",
+        "alt": "A1 shoots B1 with Blast 2\". Within the 2\" ring around B1: B2 with a Conceal order, A2 (friendly) and B3 behind terrain that blocks visibility. B4 is outside.",
+        "points": {
+          "1": "B1 is the primary target. If it was in cover or obscured, so are all secondary targets.",
+          "2": "B2 is within 2\" and visible to B1: secondary target, even though it has a Conceal order.",
+          "3": "A2 is within 2\" and visible to B1: friendly operatives become secondary targets too.",
+          "4": "B3 is within 2\" but not visible to B1: not a secondary target. B4 is more than 2\" away."
+        }
+      },
+      "torrent": {
+        "title": "Torrent x",
+        "caption": "Unlike Blast, Torrent's secondary targets must be valid targets and must not be within control range of friendly operatives.",
+        "alt": "A1 shoots B1 with Torrent 2\". Within the 2\" ring around B1: B2 in the open, B3 with a Conceal order behind Light terrain, B4 next to A2.",
+        "points": {
+          "1": "B1 is the primary target – a valid target as usual.",
+          "2": "B2 is a valid target within 2\" of B1: secondary target.",
+          "3": "B3 has a Conceal order and is in cover: not a valid target, so not a secondary target.",
+          "4": "B4 is within the control range of A2 (friendly): not a secondary target."
+        }
+      },
+      "fight-dice": {
+        "title": "Fighting: strike or block",
+        "caption": "There are no defence dice in a fight: both roll, then you alternate resolving one die each – strike or block.",
+        "alt": "A1's attack dice: 6, 4 and 2. Dice of B1, which retaliates: 5, 4 and 1.",
+        "steps": {
+          "1": "Both select a melee weapon and roll at the same time. Fails are discarded.",
+          "2": "The attacker starts: A1 strikes with its critical success and inflicts critical damage.",
+          "3": "B1's turn; it chooses to block: its normal success blocks one of A1's normal successes. Two normal successes could not block a critical success in a fight.",
+          "4": "A1 has no dice left, so B1 resolves its remaining ones: it strikes with the 4. If either operative is incapacitated, the fight ends immediately."
+        },
+        "l": {
+          "rowA": "A1 · attacker · Hit 3+",
+          "rowB": "B1 · retaliates · Hit 4+",
+          "turn1": "Both roll\nat the same time",
+          "turn2": "A1 starts:\nstrikes with the 6",
+          "turn3": "B1: blocks\nthe 4 with the 5",
+          "turn4": "A1 has no dice left:\nB1 resolves the rest"
+        }
+      },
+      "increments": {
+        "title": "Movement in increments",
+        "caption": "Each straight-line increment is rounded up to a whole inch on its own – not just the total.",
+        "alt": "A1 first moves 0.5\", then 2.75\".",
+        "points": {
+          "1": "0.5\" counts as 1\", 2.75\" as 3\": 4\" in total."
+        }
+      },
+      "move-actions": {
+        "title": "Move actions",
+        "caption": "Not every move may enter an enemy's control range: Charge must end there, Fall Back may pass through it but not end there.",
+        "alt": "B1 with its control range and player A moving in four ways.",
+        "steps": {
+          "1": "Reposition (1AP): up to the Move stat, not into an enemy's control range – except passing through when another friendly operative is already within that enemy's control range.",
+          "2": "Dash (1AP): like Reposition, but up to 3\" and without climbing.",
+          "3": "Charge (1AP): Move stat + 2\", must end within an enemy's control range. Not with a Conceal order.",
+          "4": "Fall Back (2AP): only while an enemy is within control range. May move through enemy control range, but not end there."
+        }
+      },
+      "climb": {
+        "title": "Climbing",
+        "caption": "A climb counts as at least 2\" – even when the terrain is lower.",
+        "alt": "Side view: A1 moves 1\" to terrain 1.5\" high, climbs up and moves another 2\".",
+        "points": {
+          "1": "An operative can climb if it is within 1\" horizontally and 3\" vertically of terrain visible to it.",
+          "2": "1 + 2 + 2 = 5\": the climb counts as at least 2\". Vertical distances within one action are added up and rounded up only once."
+        },
+        "l": {
+          "climb": "1.5 → at least 2\""
+        }
+      },
+      "drop": {
+        "title": "Dropping",
+        "caption": "2\" of drop are free – per action, not per drop.",
+        "alt": "Side view: A1 moves 2\" over the edge of terrain 3\" high, drops and moves another 1\".",
+        "points": {
+          "1": "Of a 3\" drop, 2\" are ignored: 1\" counts.",
+          "2": "2 + 1 + 1 = 4\". The 2\" apply in total per action: another drop in the same action counts in full."
+        },
+        "l": {
+          "drop": "3 − 2 free = 1\""
+        }
+      },
+      "jump": {
+        "title": "Jumping",
+        "caption": "You can only jump from Vantage more than 2\" high – in one single straight-line increment.",
+        "alt": "Side view: A1 jumps 4\" from Vantage 3\" high onto a terrain feature 2.4\" high.",
+        "points": {
+          "1": "Take-off only from Vantage more than 2\" above the killzone floor.",
+          "2": "One straight-line increment up to 4\" horizontally from the edge, then drop or climb.",
+          "3": "When jumping onto a terrain feature, you ignore height differences of 1\" or less (here 0.6\")."
+        },
+        "l": {
+          "jump": "up to 4\" horizontally"
+        }
+      },
+      "counteract": {
+        "title": "Counteract",
+        "caption": "Running out of ready operatives doesn't mean you just wait: an expended operative with an Engage order can perform a 1AP action for free.",
+        "alt": "All of player A's operatives are expended, player B still has ready operatives. A1 with an Engage order moves up to 2\". A2 has a Conceal order.",
+        "points": {
+          "1": "A1: expended, Engage order – performs one 1AP action for free (not Guard) and moves no more than 2\". Each operative at most once per turning point.",
+          "2": "A2: Conceal order – cannot counteract.",
+          "3": "Trigger: all of A's operatives are expended and B still has ready operatives. A counteraction is not an activation; afterwards it is B's turn again."
+        },
+        "l": {
+          "max2": "max. 2\""
+        }
+      },
+      "marker-control": {
+        "title": "Controlling markers",
+        "caption": "It isn't the side with more operatives at a marker that controls it, but the side with the higher total APL.",
+        "alt": "An objective marker with a 1\" ring. A1 and A2 (APL 2 each) and B1 (APL 3) contest it.",
+        "steps": {
+          "1": "A1, A2 and B1 have the marker within their control range and contest it. A has the higher total APL (4 against 3): A controls the marker.",
+          "2": "B2 (APL 1) joins: 4 against 4. On a tie nobody controls the marker."
+        },
+        "l": {
+          "sum1": "A: 2 + 2 = 4\nB: 3\nA controls",
+          "sum2": "A: 2 + 2 = 4\nB: 3 + 1 = 4\nnobody controls"
+        }
+      }
+    }
+  }
+}

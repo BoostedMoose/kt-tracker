@@ -52,7 +52,7 @@
 //                                            // sight model below (and shown in the legend)
 //       h?: 2.5,                             // height of the piece (top of its walls) in inches, if known
 //       levels?: [2.5, 5],                   // heights of its Vantage levels above the killzone floor, if known
-//       look?: 'rubble' | …, access?: 'hatch' | 'breach',   // display only
+//       look?: 'rubble' | …, access?: 'hatch' | 'breach',   // opening: sight blocked, way through at ACCESS_COST
 //       color?: '#8a5532',                   // wall colour on the map
 //     }],
 //   }
@@ -127,16 +127,18 @@ export const SHAPES = {
 };
 
 /** The user's MDF wall set (measures estimated from a photo; editable in the custom set).
- *  Traits as the user plays them: the low small T walls are Light terrain (cover, no sight block), L and large T are Heavy. */
+ *  Traits as the user plays them: the low small T walls are Light terrain (cover, no sight block), about 1.5" high
+ *  (user, 2026-12-19); L and large T are Heavy, about 3" high: by the rules just climbable; this table plays them as not climbable (option). */
 export const MDF_SET = Object.freeze({
   id: 'mdf-walls',
   name: { de: 'MDF-Wände (L und T)', en: 'MDF walls (L and T)' },
   note: { de: 'L und großes T sind schweres Gelände und blockieren die Sicht. Das niedrige kleine T ist leichtes Gelände: Es gibt Deckung, blockiert aber keine Sicht.', en: 'L and large T are Heavy terrain and block line of sight. The low small T is Light terrain: it grants cover but does not block sight.' },
   board: { w: 30, h: 22 },
+  defaults: { climbWalls: false }, // the user's table: the 3" walls are not climbed over (players may switch it on)
   pieces: [
-    { id: 'L', code: 'L', name: { de: 'Großes L', en: 'Large L' }, shape: 'L', params: { a: 5.5, b: 4.5 }, count: 2, blocksLos: true, color: '#9a5c34', traits: ['heavy'] },
-    { id: 'T', code: 'GT', name: { de: 'Großes T', en: 'Large T' }, shape: 'T', params: { m: 5.5, c: 2.5, e: 1.3 }, count: 4, blocksLos: true, color: '#8a5532', traits: ['heavy'] },
-    { id: 't', code: 'KT', name: { de: 'Kleines T', en: 'Small T' }, shape: 'T', params: { m: 3.5, c: 2.2, e: 0 }, count: 4, blocksLos: false, color: '#b07a4a', traits: ['light'] },
+    { id: 'L', code: 'L', name: { de: 'Großes L', en: 'Large L' }, shape: 'L', params: { a: 5.5, b: 4.5 }, count: 2, blocksLos: true, color: '#9a5c34', traits: ['heavy'], h: 3, heightSrc: 'user' },
+    { id: 'T', code: 'GT', name: { de: 'Großes T', en: 'Large T' }, shape: 'T', params: { m: 5.5, c: 2.5, e: 1.3 }, count: 4, blocksLos: true, color: '#8a5532', traits: ['heavy'], h: 3, heightSrc: 'user' },
+    { id: 't', code: 'KT', name: { de: 'Kleines T', en: 'Small T' }, shape: 'T', params: { m: 3.5, c: 2.2, e: 0 }, count: 4, blocksLos: false, color: '#b07a4a', traits: ['light'], h: 1.5, heightSrc: 'user' },
   ],
 });
 
@@ -158,6 +160,9 @@ export const DEFAULTS = Object.freeze({
   baseR: 0.63, // base radius for reachability (32 mm base ≈ 0.63")
   objClear: 1.8, // min distance wall ↔ objective marker centre
   candidates: 200,
+  // walls that block sight and are up to 3" high can be climbed over by the rules (core/movement:climb). Whether a
+  // table plays its tall walls that way is the players' choice (the MDF set defaults to "no").
+  climbWalls: true,
 });
 
 /** Marker geometry for drawing: 40 mm marker (radius 0.787"), control range ring 1" beyond its edge. */
@@ -216,6 +221,7 @@ export function normalizeConfig(c = {}) {
     baseR: num(c.baseR, D.baseR, 0.2, 2),
     objClear: num(c.objClear, D.objClear, 0, 10),
     candidates: Math.round(num(c.candidates, D.candidates, 1, 2000)),
+    climbWalls: c.climbWalls === undefined ? !!D.climbWalls : !!c.climbWalls && c.climbWalls !== '0',
   };
 }
 
@@ -421,19 +427,41 @@ export function losSegments(pieces) {
  * Extra movement (inches) for crossing the walls of a piece: 0 = walked over (Insignificant), a number = climbed over,
  * Infinity = impassable. core/movement:climb (each climb at least 2" vertical), core/movement:drop (2" of drop ignored).
  */
-export function climbCost(p) {
+export function climbCost(p, climbWalls = true) {
   const tr = p.traits || [];
   if (!tr.length) return Infinity; // sets without traits: every wall is a wall
   if (tr.includes('insignificant')) return 0;
+  if (p.blocksLos && !climbWalls) return Infinity; // the players treat sight-blocking walls as not climbable
   if (Number.isFinite(p.h)) return p.h <= 3 ? Math.max(2, p.h) + Math.max(0, p.h - 2) : Infinity;
   return tr.includes('light') && !p.blocksLos ? 2 : Infinity; // a low Light wall of unknown height
 }
 
-/** Segments that block movement: walls that cannot be climbed (minus doors) plus the outline of solid, not walkable footprints. */
-function moveSegments(pieces) {
+/**
+ * Heuristic way cost (inches) of a wall opening that needs an action: a hatchway is opened with a 1AP action, a breach
+ * point with Breach (2AP, core/actions:breach); 1AP is counted like one 6" move. Sight stays blocked (closed).
+ */
+export const ACCESS_COST = Object.freeze({ hatch: 6, breach: 12 });
+
+/** The opening of a wall with `access`: the middle 2" of its first wall, or null. */
+export function gateOf(p) {
+  const w = p.access && ACCESS_COST[p.access] ? p.walls[0] : null;
+  if (!w) return null;
+  const L = Math.hypot(w[2] - w[0], w[3] - w[1]);
+  if (L < 2.4) return null;
+  const mx = (w[0] + w[2]) / 2;
+  const my = (w[1] + w[3]) / 2;
+  const ux = (w[2] - w[0]) / L;
+  const uy = (w[3] - w[1]) / L;
+  return [mx - ux, my - uy, mx + ux, my + uy];
+}
+
+/** Segments that block movement: walls that cannot be climbed (minus doors and openings) plus the outline of solid, not walkable footprints. */
+function moveSegments(pieces, climbWalls = true) {
   const out = [];
   for (const p of pieces) {
-    if (climbCost(p) === Infinity) out.push(...cutDoors(p.walls, p.doors));
+    const gate = gateOf(p);
+    if (gate) out.push(...cutDoors(p.walls, [gate]));
+    else if (climbCost(p, climbWalls) === Infinity) out.push(...cutDoors(p.walls, p.doors));
     if (p.solid && !p.walkable && p.footprint) out.push(...polyEdges(p.footprint));
   }
   return out;
@@ -460,6 +488,12 @@ export function gridEdge(seg, g) {
   const [x1, y1, x2, y2] = seg;
   if (Math.abs(y1 - y2) < 1e-3) return [Math.round((Math.min(x1, x2) - g.x0) / g.cell), Math.round((y1 - g.y0) / g.cell), 'h', Math.round(Math.abs(x2 - x1) / g.cell)];
   return [Math.round((x1 - g.x0) / g.cell), Math.round((Math.min(y1, y2) - g.y0) / g.cell), 'v', Math.round(Math.abs(y2 - y1) / g.cell)];
+}
+
+/** True when both ends of a wall lie on grid points (official maps also place a few walls off the grid). */
+function onGrid(seg, g) {
+  const off = (v, o) => Math.abs((v - o) / g.cell - Math.round((v - o) / g.cell));
+  return off(seg[0], g.x0) < 0.02 && off(seg[2], g.x0) < 0.02 && off(seg[1], g.y0) < 0.02 && off(seg[3], g.y0) < 0.02;
 }
 
 /** Unit cell edges a grid wall occupies ("h3:2" = line 3, column 2). */
@@ -532,7 +566,8 @@ function makePiece(def, geo, x, y, a, grid) {
   if (def.traits?.length) p.traits = def.traits.slice();
   if (Number.isFinite(def.h)) p.h = def.h;
   if (def.levels?.length) p.levels = def.levels.slice();
-  if (grid && def.cells > 0 && g.walls.length) p.edge = gridEdge(g.walls[0], grid);
+  if (def.access) p.access = def.access;
+  if (grid && def.cells > 0 && g.walls.length && onGrid(g.walls[0], grid)) p.edge = gridEdge(g.walls[0], grid);
   return p;
 }
 
@@ -799,7 +834,7 @@ export function vantages(pieces) {
 export function evaluate(cfg, Z, objectives, pieces) {
   const { w: W, h: H } = cfg.terrain.board;
   const segs = losSegments(pieces);
-  const mseg = moveSegments(pieces);
+  const mseg = moveSegments(pieces, cfg.climbWalls);
   const allSeg = pieces.flatMap(outline);
   const feet = pieces.filter((p) => p.footprint);
   const solids = feet.filter((p) => p.solid && !p.walkable);
@@ -855,7 +890,9 @@ export function evaluate(cfg, Z, objectives, pieces) {
   let nf = 0;
   const band = cfg.baseR + 0.06;
   const climbList = pieces.flatMap((p) => {
-    const c = climbCost(p);
+    const gate = gateOf(p);
+    if (gate) return [[gate, ACCESS_COST[p.access]]];
+    const c = climbCost(p, cfg.climbWalls);
     return c > 0 && c < Infinity ? cutDoors(p.walls, p.doors).map((seg) => [seg, c]) : [];
   });
   const climbs = climbList.length ? climbList : null;
@@ -1034,8 +1071,10 @@ export const TARGETS = Object.freeze({ dzVis: 0.08, hidden: 0.35, hiddenDiff: 0.
 export function assessMetrics(m) {
   const T = TARGETS;
   const cov = m.cover.filter((d) => d <= T.cover).length;
-  const sa = sum(m.oA);
-  const sb = sum(m.oB);
+  // markers no base can walk to (1e9 placeholder) are counted, not summed
+  const lost = Math.max(m.oA.filter((v) => v >= 1e8).length, m.oB.filter((v) => v >= 1e8).length);
+  const sa = sum(m.oA.filter((v) => v < 1e8));
+  const sb = sum(m.oB.filter((v) => v < 1e8));
   const extra = [];
   if (m.vantage?.n) extra.push({ id: 'vantage', ok: Math.max(m.vantage.a, m.vantage.b) <= T.vantage && Math.abs(m.vantage.a - m.vantage.b) <= T.vantageDiff, a: m.vantage.a, b: m.vantage.b, n: m.vantage.n });
   if (m.objExp) extra.push({ id: 'objExp', ok: Math.abs(m.objExp.a - m.objExp.b) <= T.objExpDiff, a: m.objExp.a, b: m.objExp.b });
@@ -1044,7 +1083,7 @@ export function assessMetrics(m) {
     { id: 'hidden', ok: m.hidA >= T.hidden && m.hidB >= T.hidden && Math.abs(m.hidA - m.hidB) <= T.hiddenDiff, a: m.hidA, b: m.hidB },
     { id: 'empty', ok: m.emptyR <= T.emptyR, value: m.emptyR },
     { id: 'cover', ok: cov === m.cover.length, value: cov, total: m.cover.length },
-    { id: 'paths', ok: Math.abs(sa - sb) <= T.pathDiff, a: sa, b: sb },
+    { id: 'paths', ok: !lost && Math.abs(sa - sb) <= T.pathDiff, a: sa, b: sb, ...(lost ? { unreachable: lost } : {}) },
     { id: 'reach', ok: m.reach >= T.reach, value: m.reach },
     ...extra,
   ];

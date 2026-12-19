@@ -241,7 +241,7 @@ export default async ({ go, ev, shot, sleep, errors }) => {
   await sleep(400);
   const kzs = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('.mg-layoutpick select')[0].options].map((o) => o.value))`));
   console.log('layout killzones', kzs);
-  check(kzs.length === 3, 'expected 3 killzones with layouts');
+  check(kzs.length === 5, 'expected 5 killzones with layouts');
   for (const kz of kzs) {
     await ev(`(() => { const s = document.querySelectorAll('.mg-layoutpick select')[0]; s.value = ${JSON.stringify(kz)}; s.dispatchEvent(new Event('change')); })()`);
     await sleep(400);

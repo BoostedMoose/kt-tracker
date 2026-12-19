@@ -5,7 +5,7 @@ import { t, i18n } from '../../core/i18n.js';
 import { renderMarkdown } from '../../core/markdown.js';
 import { getData } from '../../core/data-service.js';
 import { navigate, href } from '../router.js';
-import { ruleButton } from '../rule-view.js';
+import { ruleButton, linkTerms } from '../rule-view.js';
 import { confirmDialog } from '../components/dialog.js';
 import { toast } from '../components/toast.js';
 import { setupStep, deploymentPlan, other } from '../../engine/game.js';
@@ -13,7 +13,8 @@ import { killzoneTags, GAME_OPTIONS } from '../../engine/game-rules.js';
 import { ensureGameSlice, gameState, newGame, act, playerName, MISSIONS, VIEWS } from './store.js';
 import { deriveLimits, checkSelection } from '../../core/composition.js';
 import { OPTIONS_BY_SOURCE } from '../../engine/game-rules.js';
-import { stepPanel, button, diceInput, secretGate, checkList, radioList, playerTag } from './parts.js';
+import { stepPanel, button, diceInput, secretGate, checkList, radioList, playerTag, infoButton } from './parts.js';
+import { setupHelp, missionRef, optionRef } from './help.js';
 
 const PLAYERS = ['A', 'B'];
 const seqOf = (mission) => (mission === 'core' ? { pack: 'core', id: 'game-sequence' } : { pack: mission, id: 'ao-game-sequence' });
@@ -82,7 +83,7 @@ export function renderWizard({ el, ctx }) {
       fill(optBox,
         h('h3', { class: 'section-title' }, t('game.options.title')),
         h('p', { class: 'muted small' }, t(mission === 'lite' ? 'game.options.hintLite' : 'game.options.hint')),
-        checkList({ items: offered.map((k) => ({ value: k, label: t(`game.options.${k}`), hint: t(`game.options.${k}Hint`) })), selected: on, onToggle: (k) => { on.has(k) ? on.delete(k) : on.add(k); drawOpts(); } }),
+        checkList({ items: offered.map((k) => ({ value: k, label: t(`game.options.${k}`), hint: t(`game.options.${k}Hint`), extra: infoButton(optionRef(k, { mission })) })), selected: on, onToggle: (k) => { on.has(k) ? on.delete(k) : on.add(k); drawOpts(); } }),
         h('div', { class: 'btn-row' }, button(t('game.options.all'), () => { GAME_OPTIONS.forEach((k) => on.add(k)); drawOpts(); }, { small: true, primary: offered.every((k) => on.has(k)) }), button(t('game.options.minimal'), () => { on.clear(); drawOpts(); }, { small: true, primary: !offered.some((k) => on.has(k)) })),
       );
     };
@@ -98,7 +99,7 @@ export function renderWizard({ el, ctx }) {
             value: mission,
             // Lite starts without the teams' own ploys (they can be ticked); every other game starts with them
             onChange: (v) => { mission = v; if (v === 'lite') on.delete('ploys'); else on.add('ploys'); drawOpts(); },
-            items: MISSIONS.map((m) => ({ value: m, label: t(`game.mission.${m}`), hint: t(`game.mission.${m}Hint`) })),
+            items: MISSIONS.map((m) => ({ value: m, label: t(`game.mission.${m}`), hint: t(`game.mission.${m}Hint`), extra: infoButton(missionRef(m)) })),
           }),
           optBox,
           h('h3', { class: 'section-title' }, t('game.view.title')),
@@ -156,7 +157,8 @@ export function renderWizard({ el, ctx }) {
         title: stepName,
         ruleRef: e.rules.lite ? 'core/procedures:lite-rules' : `${seq.pack}/procedures:${seq.id}`,
         rulePack: seq.pack,
-        body: [stepText && stepText !== `steps.${st.id}.text` && !(e.rules.lite && st.rollOff) ? h('div', { class: 'prose', html: renderMarkdown(stepText) }) : null, ...[body].flat()],
+        help: setupHelp(st.id, { mission: g.mission }),
+        body: [stepText && stepText !== `steps.${st.id}.text` && !(e.rules.lite && st.rollOff) ? linkTerms(h('div', { class: 'prose', html: renderMarkdown(stepText) })) : null, ...[body].flat()],
         actions: next === false ? [] : [button(nextLabel || t('common.next'), next || (() => act({ type: 'setup/next' }, stepName)), { primary: true })],
       }),
     );
@@ -307,7 +309,7 @@ export function renderWizard({ el, ctx }) {
       diceInput({ labels: PLAYERS.map((p) => playerName(e, p)), values: r || [], onChange: (v) => { local.rolls = v; draw(); } }),
     ];
     if (r && r[0] === r[1]) {
-      body.push(h('div', { class: 'callout callout--warn' }, h('p', {}, t('game.wizard.tieReroll'))), button(t('game.wizard.reroll'), () => { local.rolls = null; draw(); }, { small: true }));
+      body.push(h('div', { class: 'callout callout--warn' }, h('p', {}, t('game.wizard.tieReroll'), ' ', infoButton('core/concepts:roll-off'))), button(t('game.wizard.reroll'), () => { local.rolls = null; draw(); }, { small: true }));
     } else if (r && e.rules.lite) {
       // core/procedures:lite-rules — initiative is determined randomly: the higher roll has it, no choice
       const w = r[0] > r[1] ? 'A' : 'B';
@@ -415,7 +417,7 @@ export function renderWizard({ el, ctx }) {
           ...(roster.equipment || []).map((x) => ({ value: `team:${x.id}`, label: x.name, hint: t('game.wizard.teamEquipment') })),
         ];
         return [
-          h('p', { class: 'muted small' }, t('game.wizard.equipmentMax', { n: step.maxOptions })),
+          h('p', { class: 'muted small' }, t('game.wizard.equipmentMax', { n: step.maxOptions }), ' ', infoButton('core/equipment:equipment-rules')),
           checkList({ items, selected: sel, max: step.maxOptions, onToggle: (v) => { sel.has(v) ? sel.delete(v) : sel.add(v); redraw(); } }),
         ];
       }
