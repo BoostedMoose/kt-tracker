@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createGame, reduce, setupStep, initiativeStanding, killGradeOf, scoreOf, requiredGambitsMissing, nextPrompt, deploymentPlan, availableActions } from '../../app/src/engine/game.js';
-import { missionRulesFromPack, coreRules, killGradeRow, killzoneTags, applyGameOptions } from '../../app/src/engine/game-rules.js';
+import { missionRulesFromPack, coreRules, liteRules, killGradeRow, killzoneTags, applyGameOptions } from '../../app/src/engine/game-rules.js';
 
 const load = (p) => JSON.parse(readFileSync(new URL(`../../app/data/packs/${p}.json`, import.meta.url), 'utf8')).collections;
 const core = load('core');
@@ -379,5 +379,62 @@ describe('applyGameOptions (simpler games: leave out whole components)', () => {
     const r = applyGameOptions(rules, { tacOps: false });
     assert.ok(!r.primaryOp.options.includes('tac-op'));
     assert.deepEqual(r.requiredGambits, rules.requiredGambits);
+  });
+});
+
+describe('liteRules (core procedures:lite-rules — official Lite Rules)', () => {
+  const lite = liteRules(core);
+  it('keeps the core flow but drops mission, objective and equipment set-up', () => {
+    const ids = lite.sequence.map((s) => s.id);
+    assert.equal(lite.lite, true);
+    assert.equal(lite.tpCount, 4);
+    for (const gone of ['determine-mission', 'set-up-objectives', 'select-equipment', 'set-up-equipment']) assert.ok(!ids.includes(gone), gone);
+    for (const kept of ['select-kill-teams', 'set-up-terrain', 'initiative', 'select-drop-zones', 'set-up-operatives']) assert.ok(ids.includes(kept), kept);
+  });
+  it('offers only the six Lite actions (no Guard, no marker or mission actions), also as extra actions', () => {
+    let s = createGame({ players: { A: { name: 'Alpha' }, B: { name: 'Beta' } }, operatives: [...team('A', 2), ...team('B', 2)], rules: lite });
+    s = completeSetup(s, 'A');
+    const extraActions = [{ id: 'x-mission', type: 'mission', ap: 1 }];
+    const ids = availableActions(s, ctx, 'a1', {}, { extraActions }).map((a) => a.id).sort();
+    assert.deepEqual(ids, ['charge', 'dash', 'fall-back', 'fight', 'reposition', 'shoot']);
+  });
+});
+
+describe('mission action limits and tac op reveal (approved-ops actions limit, tacOps reveal)', () => {
+  const act1 = { id: 'x-limited', type: 'mission', ap: 1, limit: { perTp: 1, perBattle: 2, scope: 'player' } };
+  const tacAct = { id: 'x-tac', type: 'mission', ap: 1, op: 'tacOps:scout-ahead' };
+  const toFirefight = (s) => {
+    s = quickInitiative(s, { A: 6, B: 1 }, 'A');
+    s = run(s, { type: 'strategy/ready' });
+    for (const p of ['A', 'B']) if (requiredGambitsMissing(s, p).length) s = run(s, { type: 'gambit/use', player: p, gambitId: 'primary-op', op: 'crit' });
+    return run(s, { type: 'gambit/pass', player: s.gambit.turn }, { type: 'gambit/pass', player: s.gambit.turn === 'A' ? 'B' : 'A' });
+  };
+  it('a perTp limit blocks the action for the whole player once reached', () => {
+    let s = toFirefight(run(completeSetup(newAoGame(2, 2)), { type: 'game/begin' }));
+    s = run(s, { type: 'activation/start', opId: 'a1', order: 'engage' }, { type: 'activation/action', actionId: 'x-limited', extraActions: [act1] }, { type: 'activation/end' });
+    s = run(s, { type: 'activation/start', opId: 'b1', order: 'engage' });
+    assert.equal(availableActions(s, ctx, 'b1', {}, { extraActions: [act1] }).find((x) => x.id === 'x-limited').allowed, true, 'the limit is per player');
+    s = run(s, { type: 'activation/end' }, { type: 'activation/start', opId: 'a2', order: 'engage' });
+    const o = availableActions(s, ctx, 'a2', {}, { extraActions: [act1] }).find((x) => x.id === 'x-limited');
+    assert.deepEqual(o.reasons, ['limit-per-tp']);
+    assert.throws(() => run(s, { type: 'activation/action', actionId: 'x-limited', extraActions: [act1] }), /not allowed/);
+  });
+  it('performing an action of the own tac op reveals it; the tac op gambit reveals it too', () => {
+    let s = toFirefight(run(completeSetup(newAoGame(2, 2)), { type: 'game/begin' }));
+    assert.equal(s.players.A.tacOpRevealed, false);
+    s = run(s, { type: 'activation/start', opId: 'a1', order: 'engage' }, { type: 'activation/action', actionId: 'x-tac', extraActions: [tacAct] });
+    assert.equal(s.players.A.tacOpRevealed, true);
+    assert.equal(s.players.B.tacOpRevealed, false);
+    s = run(s, { type: 'tac-op/reveal', player: 'B' });
+    assert.equal(s.players.B.tacOpRevealed, true);
+    assert.ok(s.log.some((x) => x.type === 'tac-op-revealed' && x.player === 'B'));
+  });
+  it('gambit tac-op: once per turning point, reveals the tac op', () => {
+    let s = run(completeSetup(newAoGame(2, 2)), { type: 'game/begin' });
+    s = quickInitiative(s, { A: 6, B: 1 }, 'A');
+    s = run(s, { type: 'strategy/ready' }, { type: 'gambit/use', player: 'A', gambitId: 'tac-op', cp: 0 });
+    assert.equal(s.players.A.tacOpRevealed, true);
+    s = run(s, { type: 'gambit/use', player: 'B', gambitId: 'primary-op', op: 'crit' });
+    assert.throws(() => run(s, { type: 'gambit/use', player: 'A', gambitId: 'tac-op', cp: 0 }), /already used/);
   });
 });

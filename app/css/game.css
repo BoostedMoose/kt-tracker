@@ -595,3 +595,24 @@
 .game-options[hidden] {
   display: none;
 }
+
+/* Kill team reference sheet */
+.team-ref {
+  margin-bottom: var(--space-4, 16px);
+}
+.team-ref__head {
+  margin: 12px 0 4px;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.team-ref__core-eq {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tac-gambit {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}

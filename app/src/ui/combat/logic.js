@@ -323,3 +323,79 @@ export function fightOutcome({ state, attacker, defender, weapons, tr = (k) => k
     log: state.log,
   };
 }
+
+// ---- Blast / Torrent: several sequences in one Shoot action (core/weaponRules:blast, core/weaponRules:torrent) --------
+
+/**
+ * Operatives the players may tick as secondary targets: `others` without the attacker, the primary target,
+ * duplicates and incapacitated operatives (wounds ≤ 0).
+ */
+export function secondaryCandidates(others, attackerId, primaryId) {
+  const seen = new Set([attackerId, primaryId]);
+  const out = [];
+  for (const op of Array.isArray(others) ? others : []) {
+    if (!op || op.id == null || seen.has(op.id) || !(op.wounds > 0)) continue;
+    seen.add(op.id);
+    out.push(op);
+  }
+  return out;
+}
+
+/**
+ * Secondary target ids in the order handed to the engine's planShootSequences: already resolved ones (in the order
+ * they were shot), then the current one, then the ones still open. The attacker picks the next target after each
+ * sequence, so only the position of the current one matters (the last sequence carries the Hot roll).
+ * @param {string[]} selected ticked secondary ids
+ * @param {string[]} doneIds target ids of finished sequences (may include the primary; ignored if not selected)
+ * @param {string|null} currentId target of the running sequence (primary or a secondary)
+ */
+export function secondaryOrder(selected, doneIds = [], currentId = null) {
+  const sel = [...new Set(selected || [])];
+  const done = doneIds.filter((id) => sel.includes(id));
+  const cur = currentId != null && sel.includes(currentId) && !done.includes(currentId) ? [currentId] : [];
+  return [...done, ...cur, ...sel.filter((id) => !done.includes(id) && !cur.includes(id))];
+}
+
+/** Secondary ids not shot yet (neither finished nor the running sequence). */
+export const remainingSecondaries = (selected, doneIds = [], currentId = null) =>
+  [...new Set(selected || [])].filter((id) => !doneIds.includes(id) && id !== currentId);
+
+/**
+ * Fresh target context for the next sequence. Everything that depends on the target starts empty (cover, Obscured,
+ * vantage, Protective, smoke, save modifiers, defence re-rolls); Hit modifiers and extra attack re-rolls of the
+ * shooter carry over as a default. Ammo Resupply is not carried over: the players tick it again if it applies.
+ * (For Blast the engine overrides cover/Obscured/improved cover save with the primary target's values.)
+ */
+export function nextSequenceContext(prev = {}) {
+  return {
+    inCover: false, obscured: false, vantageAccurate: 0, improvedCoverSave: false, protective: false,
+    targetInSmoke: false, ammoResupply: false, hitImprove: prev.hitImprove || 0, hitWorsen: prev.hitWorsen || 0,
+    saveImprove: 0, saveWorsen: 0, attackRerolls: [...(prev.attackRerolls || [])], defenceRerolls: [],
+  };
+}
+
+/**
+ * ShootOutcome of a whole Shoot action from its finished sequences (primary first, then the secondaries in the order
+ * shot). With one sequence it equals shootOutcome() plus `targets` and `devastatingSplashes`.
+ * @param {{ sequences: {state, target}[], attacker, weaponId, profileIndex, tr? }} p
+ */
+export function shootActionOutcome({ sequences, attacker, weaponId, profileIndex, tr = (k) => k }) {
+  if (!Array.isArray(sequences) || !sequences.length) throw new Error('no sequences');
+  const parts = sequences.map((s) => shootOutcome({ state: s.state, attacker, target: s.target, weaponId, profileIndex, tr }));
+  const out = { ...parts[0], damage: {}, stunned: [], incapacitated: [], commandRerolls: { A: 0, B: 0 }, summary: [], log: [], targets: [], devastatingSplashes: [] };
+  parts.forEach((p, i) => {
+    const id = sequences[i].target.id;
+    out.targets.push(id);
+    for (const [k, n] of Object.entries(p.damage)) addTo(out.damage, k, n);
+    for (const k of p.stunned) if (!out.stunned.includes(k)) out.stunned.push(k);
+    for (const k of p.incapacitated) if (!out.incapacitated.includes(k)) out.incapacitated.push(k);
+    out.commandRerolls.A += p.commandRerolls.A;
+    out.commandRerolls.B += p.commandRerolls.B;
+    if (p.devastatingSplash) out.devastatingSplashes.push(p.devastatingSplash);
+    out.summary.push(...p.summary);
+    out.log.push(...(parts.length > 1 ? p.log.map((e) => ({ ...e, target: id })) : p.log));
+  });
+  // devastatingSplash keeps its meaning: the primary target's sequence only.
+  out.devastatingSplash = parts[0].devastatingSplash;
+  return out;
+}

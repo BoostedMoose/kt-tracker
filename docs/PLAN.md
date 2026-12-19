@@ -24,7 +24,7 @@ Each item should be finishable in one focused work session. Split it if it isn't
 - [x] `core`: all weapon rules with parameters
 - [x] `core`: universal ploys, universal equipment, markers/tokens
 - [x] `approved-ops-2026` pack: setup sequence, killzones, crit ops, tac ops (by archetype), kill op table, primary op, VP caps
-- [ ] `glossary` collection (de canonical terms ↔ en)
+- [x] `glossary` collection (de canonical terms ↔ en)
 - [x] `en` texts for everything (may trail German)
 
 ## M3 Engine (pure, tested)
@@ -50,12 +50,14 @@ Each item should be finishable in one focused work session. Split it if it isn't
 
 ## M5 Offline / quality
 - [x] Service worker precache + update flow; installable manifest + icons
-- [ ] Performance pass on low-end phone viewport; a11y pass (contrast, focus, labels)
-- [ ] Scripted playtest scenarios as engine tests (full game smoke)
+- [x] a11y pass (contrast measured, focus rings, 44 px targets, spoken stepper labels)
+- [ ] Performance pass on a real low-end phone
+- [x] Scripted playtest scenarios as engine tests (full game smoke) + headless browser smoke (`.\kt.ps1 smoke`)
+- [x] Lite Rules mode (official Kurzregeln) next to Approved Ops and core-only
 
 ## M6 Kill team data
 - [x] Importer for the best community data format (see `docs/research/data-sources.md`)
-- [ ] Faction rules / ploys / equipment per kill team surfaced in-game
+- [x] Faction rules / ploys / equipment per kill team surfaced in-game (team sheet, datacard actions in the activation)
 
 - [ ] Official-text overlay (D6): `kind: "overlay"` local-only packs, display swap + badge, excluded from exports
 - [ ] Overlay capture (a): paste-from-phone-OCR flow per entity with review screen
@@ -63,4 +65,4 @@ Each item should be finishable in one focused work session. Split it if it isn't
 
 ## M7 Polish
 - [ ] Strategy tips layer (non-rules, clearly labelled)
-- [ ] English localization complete
+- [x] English localization complete

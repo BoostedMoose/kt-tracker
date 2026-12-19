@@ -36,6 +36,17 @@ export function demoOperatives() {
       stats: { apl: 2, move: 7, save: 5, wounds: 7 }, wounds: 3,
       weapons: [{ id: 'schleuder', name: 'Rußschleuder (fiktiv)', type: 'R', profiles: [{ name: '', atk: 5, hit: 4, dmg: [2, 3], wr: ['torrent:1', 'saturate'] }] }],
     },
+    // Bystanders for Blast / Torrent secondary targets (one per player, so a friendly secondary can be tried).
+    glut: {
+      id: 'demo-glut', player: 'A', name: 'Glutträger (fiktiv)', order: 'conceal',
+      stats: { apl: 2, move: 6, save: 4, wounds: 8 }, wounds: 8,
+      weapons: [],
+    },
+    zunder: {
+      id: 'demo-zunder', player: 'B', name: 'Zunderknecht (fiktiv)', order: 'engage',
+      stats: { apl: 2, move: 6, save: 5, wounds: 7 }, wounds: 7,
+      weapons: [],
+    },
   };
 }
 
@@ -61,7 +72,7 @@ export const combatDevScreen = {
       }
       const common = { ctx, cp: { ...cp }, ...(mode ? { diceMode: mode } : {}) };
       const outcome = kind === 'shoot'
-        ? await openShootAssistant({ ...common, attacker, target: other, injured: { attacker: injuredOf(attacker), target: injuredOf(other) } })
+        ? await openShootAssistant({ ...common, attacker, target: other, others: Object.values(ops).filter((o) => o !== attacker && o !== other && o.wounds > 0), injured: { attacker: injuredOf(attacker), target: injuredOf(other) } })
         : await openFightAssistant({ ...common, attacker, defender: other, injured: { attacker: injuredOf(attacker), defender: injuredOf(other) }, initiative: 'A' });
       if (!outcome) {
         toast(t('combat.dev.cancelled'));

@@ -94,6 +94,7 @@
     "confidenceTitle": "Unbestätigte Regel",
     "openFull": "Ganze Regel öffnen",
     "ruleSheet": "Regel",
+    "glossaryAbbr": "Abkürzung: {abbr}",
     "locator": "Fundstelle: {loc}",
     "sourceKind": {
       "official": "offiziell",

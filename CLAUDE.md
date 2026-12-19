@@ -35,6 +35,7 @@ Node is portable at `.tools/node/node.exe` (git-ignored; not on PATH). The `kt.p
 | `.\kt.ps1 validate` | data/i18n/source integrity (`tools/validate.mjs`) |
 | `.\kt.ps1 test` | unit tests (`node --test tests/`) |
 | `.\kt.ps1 serve` | dev server on :8080, prints LAN URL for phones |
+| `.\kt.ps1 smoke` | headless browser click-through of screens, a full game and a combat (`tools/smoke/`; needs `serve` running and Edge/Chromium). Run it after UI changes: unit tests do not render the DOM |
 
 From Bash: `.tools/node/node.exe tools/validate.mjs`, `.tools/node/node.exe --test tests/`.
 

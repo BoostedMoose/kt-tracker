@@ -1,11 +1,17 @@
 {
   "game": {
     "player": "Spieler {p}",
+    "a11y": {
+      "decrease": "Verringern",
+      "increase": "Erhöhen"
+    },
     "mission": {
       "approved-ops-2026": "Genehmigte Einsätze 2026",
       "approved-ops-2026Hint": "Matched Play: Initiativekarten, kritischer Einsatz, Geheimeinsatz, Tötungseinsatz, Primäreinsatz.",
       "core": "Nur Grundregeln",
-      "coreHint": "Einfachster Modus: nur die allgemeine Spielabfolge, ohne Missionspaket. Siegespunkte trägst du selbst ein."
+      "coreHint": "Einfachster Modus: nur die allgemeine Spielabfolge, ohne Missionspaket. Siegespunkte trägst du selbst ein.",
+      "lite": "Kurzregeln (Lite)",
+      "liteHint": "Offizielle Kurzregeln: nur sechs Grundaktionen, ohne Ausrüstung, Wachsamkeit, Verdeckt und Missionspaket."
     },
     "stats": {
       "line": "APG {apl} · B {move}\" · RW {save}+ · LP {wounds}"
@@ -46,6 +52,8 @@
       "randomPicked": "Zufällig gewählt: {name}",
       "tieReroll": "Gleichstand – würfelt erneut.",
       "reroll": "Erneut würfeln",
+      "liteInitiative": "Kurzregeln: Die Initiative wird zufällig bestimmt. Würfelt beide einen W6 – der höhere Wurf hat die Initiative.",
+      "hasInitiative": "{name} hat die Initiative",
       "winnerDecides": "gewinnt und entscheidet, wer die Initiative hat.",
       "takeInitiative": "{name} nimmt die Initiative",
       "giveInitiative": "{name} erhält die Initiative",
@@ -60,6 +68,8 @@
       "incompleteTeams": "{n} unvollständige Teams ausgeblendet. Vervollständige sie unter „Teams“."
     },
     "undo": {
+      "tacGambit": "Manöver des Geheimeinsatzes",
+      "tacReveal": "Geheimeinsatz offenbart",
       "generic": "Spielaktion",
       "newGame": "Neues Spiel",
       "abandon": "Spiel verworfen",
@@ -190,6 +200,13 @@
       "used": "Eingesetzt",
       "use": "Einsetzen",
       "noPloys": "Keine Strategielisten im Kill Team hinterlegt.",
+      "tacGambit": "Geheimeinsatz",
+      "tacGambitUse": "Strategisches Manöver des Geheimeinsatzes einsetzen",
+      "tacReveal": "Geheimeinsatz jetzt offenbaren",
+      "tacGambitReveals": "Der Einsatz hat in diesem Wendepunkt ein strategisches Manöver. Wenn du es einsetzt, wird der Geheimeinsatz offenbart.",
+      "tacGambitHint": "Der Einsatz hat in diesem Wendepunkt ein strategisches Manöver (einmal pro Wendepunkt).",
+      "tacGambitNone": "In diesem Wendepunkt hat dieser Einsatz kein strategisches Manöver.",
+      "tacGambitUsed": "In diesem Wendepunkt bereits eingesetzt.",
       "otherGambit": "Anderes strategisches Manöver eingesetzt",
       "gambit": "{name}: strategisches Manöver einsetzen oder passen",
       "orderFor": "Befehl für {name}",
@@ -213,6 +230,8 @@
       "confirmHint": "Die App kennt den Tisch nicht. Beantworte die Fragen für die aktuelle Lage.",
       "answerAll": "Beantworte alle Fragen.",
       "notAllowed": "Diese Aktion ist in dieser Lage nicht erlaubt.",
+      "counteractReduce": "Kostenreduzierung?",
+      "counteractReduceHint": "Als Gegenmaßnahme ist diese Aktion nur möglich, wenn ihre Kosten auf 1 AP reduziert sind. Trifft eine dieser Bedingungen zu?",
       "apChoice": "AP-Kosten wählen",
       "apChoiceHint": "Die Aktion kostet 1 AP weniger, wenn eine dieser Bedingungen erfüllt ist:",
       "combatMissing": "Der Kampfassistent ist nicht verfügbar. Trage den Schaden auf den Kämpferkarten ein.",
@@ -233,6 +252,8 @@
       "requires": "nur bei „Ja“: {cond}",
       "already-performed": "in dieser Aktivierung bereits ausgeführt",
       "order-conceal": "nicht mit Defensivbefehl",
+      "limit-per-tp": "Höchstzahl pro Wendepunkt erreicht",
+      "limit-per-battle": "Höchstzahl pro Gefecht erreicht",
       "not-enough-ap": "nicht genug AP",
       "counteract-ap": "als Gegenmaßnahme höchstens 1 AP Grundkosten",
       "counteract-excluded": "nicht als Gegenmaßnahme",
@@ -267,6 +288,7 @@
     },
     "score": {
       "op": {
+        "plain": "Siegespunkte",
         "crit": "Kritischer Einsatz",
         "tac": "Geheimeinsatz",
         "kill": "Tötungseinsatz"
@@ -275,6 +297,8 @@
       "opTotal": "{n}/{cap}",
       "critOp": "Kritischer Einsatz",
       "tpVp": "SP in Wendepunkt {tp}",
+      "revealTacOp": "Offenbaren",
+      "revealTacOpHint": "Offenbare den Geheimeinsatz, sobald seine Bedingung zum Offenbaren erfüllt ist (siehe Regeltext).",
       "showTacOp": "Geheimeinsatz anzeigen",
       "hint": "Trage die Siegespunkte ein, sobald sie erzielt werden. Die Obergrenze pro Einsatz rechnet die App.",
       "tpShort": "WP{n}",
@@ -288,6 +312,13 @@
     "tools": {
       "ploys": "Listen",
       "score": "Wertung",
+      "teams": "Kill Teams",
+      "factionRules": "Fraktionsregeln",
+      "strategyPloys": "Strategielisten",
+      "firefightPloys": "Gefechtslisten",
+      "equipment": "Fraktionsausrüstung",
+      "teamRules": "Teamregeln (Waffenregeln)",
+      "teamEmpty": "Für dieses Kill Team sind keine Regeln, Listen oder Ausrüstung hinterlegt.",
       "adjustVp": "Siegespunkte korrigieren",
       "cp": "Befehlspunkte",
       "cpHint": "Nur für Korrekturen. Listen und Befehlswiederholungswürfe ziehen BP automatisch ab.",
@@ -319,6 +350,8 @@
       "heal": "{name} erhält {amount} LP zurück",
       "apl-mod": "{name}: APG {value}",
       "marker-placed": "{name} lässt den Marker fallen",
+      "tac-op-revealed": "{who} offenbart den Geheimeinsatz",
+      "tac-op-gambit": "{who} setzt das strategische Manöver des Geheimeinsatzes ein",
       "guard-interrupt": "{name} unterbricht aus der Wachsamkeit",
       "ploy": "{who} setzt eine List ein ({cp} BP)",
       "vp": "{who}: {vp} SP",

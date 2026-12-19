@@ -322,6 +322,20 @@ describe('counteract', () => {
     assert.equal(s.firefight.counteract.actions[0].maxMove, 2);
     assert.throws(() => run(s, { type: 'counteract/action', actionId: 'shoot', situation: { 'in-enemy-control-range': false } }), /one action/);
   });
+  it('a 2 AP action whose cost can be reduced to 1 AP may be used, only with the reduction confirmed', () => {
+    // docs/research/core-rules.md §2b Counteract: cost reductions count
+    const extraActions = [{ id: 'x-charge', type: 'mission', ap: 2, reducedBy1For: ['breach-marker'], minAp: 1 }];
+    let s = toFirefight(uneven());
+    s = activate(s, 'a1', 'engage');
+    s = activate(s, 'b1');
+    s = run(s, { type: 'counteract/start', opId: 'a1' });
+    const o = availableActions(s, ctx, 'a1', {}, { counteract: true, extraActions }).find((x) => x.id === 'x-charge');
+    assert.equal(o.allowed, true);
+    assert.deepEqual(o.needsReduction, ['breach-marker']);
+    assert.throws(() => run(s, { type: 'counteract/action', actionId: 'x-charge', extraActions }), /cost reduction/);
+    s = run(s, { type: 'counteract/action', actionId: 'x-charge', extraActions, reduced: true });
+    assert.equal(s.firefight.counteract.actions.length, 1);
+  });
   it('a player may decline to counteract', () => {
     let s = toFirefight(uneven());
     s = activate(s, 'a1', 'engage');

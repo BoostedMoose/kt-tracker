@@ -94,6 +94,7 @@
     "confidenceTitle": "Unconfirmed rule",
     "openFull": "Open full rule",
     "ruleSheet": "Rule",
+    "glossaryAbbr": "Abbreviation: {abbr}",
     "locator": "Location: {loc}",
     "sourceKind": {
       "official": "official",

@@ -6,9 +6,11 @@ import { OP_KEYS, opTotal, capOf, scoreOf, killGradeOf, primaryBonus } from '../
 import { act, playerName, gameState } from './store.js';
 import { button, playerTag, secretGate } from './parts.js';
 
-const opLabel = (k) => t(`game.score.op.${k}`);
+/** Without a mission pack (core only / Lite Rules) there are no ops: one plain VP row, kept in the first op slot. */
+const plain = (engine) => engine.rules?.source !== 'mission';
+const opLabel = (k, engine) => t(engine && plain(engine) ? 'game.score.op.plain' : `game.score.op.${k}`);
 /** Ops scored in this game (the tac op can be left out via the game options). */
-const opsInPlay = (engine) => OP_KEYS.filter((k) => k !== 'tac' || engine.rules?.options?.tacOps !== false);
+const opsInPlay = (engine) => (plain(engine) ? OP_KEYS.slice(0, 1) : OP_KEYS.filter((k) => k !== 'tac' || engine.rules?.options?.tacOps !== false));
 
 /** End-of-TP scoring: crit/tac VP steppers for this TP (kill op is automatic where the table applies). */
 export function scoringPanel(engine) {
@@ -23,7 +25,7 @@ export function scoringPanel(engine) {
     return h(
       'div',
       { class: 'score-row' },
-      h('span', { class: 'score-row__label' }, opLabel(k), auto ? h('span', { class: 'muted small' }, ` · ${t('game.score.killGrade', { n: killGradeOf(engine, p) })}`) : null),
+      h('span', { class: 'score-row__label' }, opLabel(k, engine), auto ? h('span', { class: 'muted small' }, ` · ${t('game.score.killGrade', { n: killGradeOf(engine, p) })}`) : null),
       h(
         'span',
         { class: 'stepper' },
@@ -46,11 +48,16 @@ export function scoringPanel(engine) {
         { class: ['score-player', p === 'A' ? 'player-a' : 'player-b'] },
         h('h3', { class: 'section-title' }, playerTag(engine, p), ' ', h('span', { class: 'muted small' }, t('game.score.tpVp', { tp }))),
         opsInPlay(engine).map((k) => row(p, k)),
-        engine.players[p].tacOp && pack !== 'core' ? tacOpPeek(engine, p, pack) : null,
+        engine.players[p].tacOp && pack !== 'core' && engine.rules?.options?.tacOps !== false ? (engine.players[p].tacOpRevealed ? tacOpOpen(engine, p, pack) : tacOpPeek(engine, p, pack)) : null,
       ),
     ),
     h('p', { class: 'muted small' }, t('game.score.hint')),
   );
+}
+
+/** A revealed tac op is public. */
+function tacOpOpen(engine, p, pack) {
+  return h('p', { class: 'score-ref' }, t('game.score.op.tac'), ': ', h('strong', {}, i18n.text(pack, 'tacOps', engine.players[p].tacOp, 'name')), ' ', ruleButton(`${pack}/tacOps:${engine.players[p].tacOp}`, { contextPack: pack }));
 }
 
 /** The tac op is secret: its card is only shown behind a pass-the-phone gate. */
@@ -67,7 +74,8 @@ function tacOpPeek(engine, p, pack) {
               'div',
               { class: 'stack' },
               h('p', {}, h('strong', {}, i18n.text(pack, 'tacOps', engine.players[p].tacOp, 'name')), ' ', ruleButton(`${pack}/tacOps:${engine.players[p].tacOp}`, { contextPack: pack })),
-              button(t('game.secret.done'), done, { primary: true, iconName: 'lock' }),
+              h('p', { class: 'muted small' }, t('game.score.revealTacOpHint')),
+              h('div', { class: 'btn-row' }, button(t('game.secret.done'), done, { primary: true, iconName: 'lock' }), button(t('game.score.revealTacOp'), () => act({ type: 'tac-op/reveal', player: p }, t('game.undo.tacReveal')), { iconName: 'eye' })),
             ),
         }),
       );
@@ -92,9 +100,9 @@ export function scoreboard(engine) {
         'tbody',
         {},
         opsInPlay(engine).map((k) =>
-          h('tr', { class: { 'is-primary': ended && pl.primaryOp === k } }, h('th', { scope: 'row' }, opLabel(k), ended && pl.primaryOp === k ? ' ★' : ''), tps.map((n) => h('td', {}, String(pl.vp[k][n - 1]))), h('td', {}, String(opTotal(pl, k, cap)))),
+          h('tr', { class: { 'is-primary': ended && pl.primaryOp === k } }, h('th', { scope: 'row' }, opLabel(k, engine), ended && pl.primaryOp === k ? ' ★' : ''), tps.map((n) => h('td', {}, String(pl.vp[k][n - 1]))), h('td', {}, String(opTotal(pl, k, cap)))),
         ),
-        ended ? h('tr', {}, h('th', { scope: 'row' }, t('game.score.bonus')), tps.map(() => h('td', {}, '')), h('td', {}, String(primaryBonus(pl, cap)))) : null,
+        ended && engine.rules?.primaryOp ? h('tr', {}, h('th', { scope: 'row' }, t('game.score.bonus')), tps.map(() => h('td', {}, '')), h('td', {}, String(primaryBonus(pl, cap)))) : null,
         h('tr', { class: 'score-table__total' }, h('th', { scope: 'row' }, t('game.score.total')), tps.map(() => h('td', {}, '')), h('td', {}, String(scoreOf(engine, p, { includeBonus: ended })))),
       ),
     );
@@ -110,7 +118,7 @@ export function resultView(engine) {
     'div',
     { class: 'stack' },
     h('div', { class: 'result-banner' }, icon('skull'), h('p', { class: 'result-banner__text' }, text), h('p', { class: 'result-banner__score' }, `${r.A ?? 0} : ${r.B ?? 0}`)),
-    h('p', { class: 'muted small' }, ['A', 'B'].map((p) => `${playerName(engine, p)}: ${t('game.score.primaryWas', { op: engine.players[p].primaryOp ? opLabel(engine.players[p].primaryOp) : '–' })}`).join(' · ')),
+    !engine.rules?.primaryOp ? null : h('p', { class: 'muted small' }, ['A', 'B'].map((p) => `${playerName(engine, p)}: ${t('game.score.primaryWas', { op: engine.players[p].primaryOp ? opLabel(engine.players[p].primaryOp) : '–' })}`).join(' · ')),
     scoreboard(engine),
   );
 }

@@ -64,5 +64,16 @@ Remove an entry when the entity is set to `verified`, and mention it in PROGRESS
 | # | Question | Evidence | Current handling |
 |---|---|---|---|
 | C15 | Devastating x with distance: splash per crit? | Rule: each retained crit inflicts x; the splash sentence follows it | Splash = x × retained crits to each chosen operative (players choose who is visible and in range) |
-| C16 | Blast/Torrent secondary targets | Not built yet | Only the primary target is resolved; callout tells the player. Hot rolled once per action |
+| C16 | Blast secondaries: vantage (Accurate) and Protective | Rule only says cover and Obscured are inherited | Per-target player choice, not inherited |
+| C18 | Ammo resupply re-roll with Blast/Torrent | Per sequence or once per action unclear | Not carried over; players re-tick it per sequence |
+| C19 | Can the shooter be its own Blast secondary target? | Not verified | Shooter is never offered as a secondary |
 | C17 | Weapon rules from imported packs in combat | `known` only has core rules | Imported/custom rules show as chips, not resolved |
+
+## Game flow (2026-12-19, second pass)
+| # | Question | Evidence | Current handling |
+|---|---|---|---|
+| F1 | Lite Rules with a mission pack | Lite text: "normally played with a mission from a mission pack" | Lite mode runs without a mission pack (no predefined scoring); combining Lite with Approved Ops is not offered |
+| F2 | Lite Rules and datacard actions | Lite lists six actions; kill team rules are still used | Lite hides all other core/mission actions but keeps an operative's own datacard actions |
+| F3 | Marker-specific action limits (`perMarkerPerBattle`) | The app does not track single markers | Asked as a condition ("marker already fired?"), not counted |
+| F4 | Tac op reveal "first marker placed" | The app cannot see marker placement | Player reveals by hand (score sheet → Geheimeinsatz → Offenbaren) |
+| G9 | Glossary terms marked uncertain | 11 of 204 entries | Aktionspunktgrenze, Aktionspunkte, Befehl festlegen, Aktionen ausführen, Waffe(n) wählen, Verteidigungswürfel abhandeln/werfen, Universalaktion, Teamregeln, Ausgewogenes Spiel |

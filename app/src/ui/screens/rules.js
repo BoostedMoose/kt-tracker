@@ -4,9 +4,9 @@ import { t, tn, i18n } from '../../core/i18n.js';
 import { buildSearchIndex, search } from '../../core/search.js';
 import { href, setQuery } from '../router.js';
 import { apBadge, cpBadge, confidenceBadge, changedBadge } from '../components/badges.js';
-import { collectionLabel, packLabel, ruleHref, ruleName, renderRule } from '../rule-view.js';
+import { collectionLabel, packLabel, ruleHref, ruleName, renderRule, isGlossary, glossaryTerms, glossaryTermsView, loadAllLocales } from '../rule-view.js';
 
-const ORDER = ['procedures', 'actions', 'weaponRules', 'concepts', 'orders', 'stats', 'movement', 'terrain', 'ploys', 'equipment', 'markers', 'rules', 'opTypes', 'critOps', 'tacOps', 'killGrade', 'initiativeCards', 'archetypes', 'killzones'];
+const ORDER = ['procedures', 'actions', 'weaponRules', 'concepts', 'orders', 'stats', 'movement', 'terrain', 'ploys', 'equipment', 'markers', 'glossary', 'rules', 'opTypes', 'critOps', 'tacOps', 'killGrade', 'initiativeCards', 'archetypes', 'killzones'];
 const ALPHA = new Set(['weaponRules', 'glossary']);
 const CATEGORY_ICON = { procedures: 'resume', actions: 'play', weaponRules: 'game', concepts: 'book', orders: 'teams', stats: 'data', movement: 'chevron', terrain: 'data', ploys: 'dice', equipment: 'plus', markers: 'dot' };
 
@@ -18,11 +18,21 @@ const sortCollections = (keys) =>
     return collectionLabel(a).localeCompare(collectionLabel(b), i18n.locale);
   });
 
+/** Glossary entries are also found by the term in the other languages and by their abbreviations. */
+const glossaryExtra = (e) =>
+  isGlossary(e)
+    ? glossaryTerms(e)
+        .flatMap((x) => [x.name, x.abbr])
+        .filter(Boolean)
+        .join(' ')
+    : '';
+
 let indexCache = { key: null, index: null };
 function getIndex(data) {
-  const key = `${data.version}|${i18n.locale}`;
+  // loaded locales are part of the key: glossary terms of other languages become searchable once fetched
+  const key = `${data.version}|${i18n.locale}|${Object.keys(data.texts || {}).sort().join(',')}`;
   if (indexCache.key !== key) {
-    indexCache = { key, index: buildSearchIndex(data.catalog.entries(), (p, c, id, f) => i18n.text(p, c, id, f)) };
+    indexCache = { key, index: buildSearchIndex(data.catalog.entries(), (p, c, id, f) => i18n.text(p, c, id, f), glossaryExtra) };
   }
   return indexCache.index;
 }
@@ -41,7 +51,7 @@ function ruleRow(res, { showCollection = false } = {}) {
         'span',
         { class: 'rule-row__main' },
         showCollection && h('span', { class: 'rule-row__kicker' }, collectionLabel(res.collection)),
-        h('span', { class: 'rule-row__name' }, ruleName(res)),
+        isGlossary(res) ? glossaryTermsView(res) : h('span', { class: 'rule-row__name' }, ruleName(res)),
         short && h('span', { class: 'rule-row__short' }, short),
         marks.length ? h('span', { class: 'badges badges--compact' }, marks) : null,
       ),
@@ -131,7 +141,14 @@ export const rulesIndexScreen = {
       results,
     );
     update();
-    return () => clearTimeout(timer);
+    let mounted = true;
+    if (data.catalog.packs.some((p) => data.catalog.collections(p.id).includes('glossary'))) {
+      loadAllLocales().then(() => mounted && input.value.trim() && update());
+    }
+    return () => {
+      mounted = false;
+      clearTimeout(timer);
+    };
   },
 };
 

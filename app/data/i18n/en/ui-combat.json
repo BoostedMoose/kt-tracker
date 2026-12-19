@@ -5,6 +5,8 @@
     "role": {
       "attacker": "Attacker",
       "defender": "Defender",
+      "primary": "Primary target",
+      "secondary": "Secondary target",
       "retaliates": "Retaliates"
     },
     "stepOf": "Step {n}/{total}",
@@ -118,6 +120,33 @@
     "blast": {
       "title": "Blast / Torrent: secondary targets",
       "text": "This assistant resolves the primary target only. Resolve one more sequence for each secondary target (not yet in the assistant). Hot is rolled only once per action."
+    },
+    "multi": {
+      "sub": "Secondary targets",
+      "seq": "Sequence {n} of {total}",
+      "toTargets": "Next: secondary targets",
+      "whoTargets": "determines the secondary targets",
+      "whoNext": "picks the next secondary target",
+      "listLabel": "Possible secondary targets",
+      "friendly": "Friendly",
+      "blastTitle": "Blast {distance}: secondary targets",
+      "blastAsk": "Which other operatives are visible to the primary target {name} and within {distance} of it? Tick all of them: each one is a secondary target.",
+      "blastNote": "This applies regardless of a Conceal order and includes friendly operatives. Secondary targets are in cover or obscured if the primary target was.",
+      "torrentTitle": "Torrent {distance}: secondary targets",
+      "torrentAsk": "Select any number of other valid targets within {distance} of the primary target {name} that are not within control range of friendly operatives.",
+      "torrentNote": "Unlike Blast, each secondary target must be a valid target. Cover and circumstances are determined for each secondary target separately.",
+      "orderNote": "The primary target is shot first, then each secondary target in an order of the attacker's choice. Each sequence is rolled separately.",
+      "hotOnce": "Hot is rolled only once per action: after the last sequence.",
+      "limitedOnce": "Limited: all sequences of this action count as one use.",
+      "confirm": { "one": "Shoot with {n} secondary target", "other": "Shoot with {n} secondary targets" },
+      "confirmNone": "Shoot without secondary targets",
+      "ctxHint": "Determine the circumstances for the secondary target {name}.",
+      "inheritTitle": "Blast: cover and obscured as for the primary target",
+      "inheritText": "This secondary target is in cover or obscured if the primary target was. This is applied automatically.",
+      "nextTitle": { "one": "Next secondary target ({n} left)", "other": "Next secondary target ({n} left)" },
+      "nextHint": "W {w}/{max}",
+      "nextPick": "Pick the next secondary target",
+      "nextBtn": "Next: {name}"
     },
     "attack": {
       "lead": "Roll {n} attack dice. Success on {hit}+, a 6 is always a crit, a 1 always fails.",

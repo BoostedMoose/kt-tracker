@@ -74,7 +74,7 @@ export function renderWizard({ el, ctx }) {
     const on = new Set(GAME_OPTIONS);
     const optBox = h('div', { class: 'stack game-options' });
     const drawOpts = () => {
-      optBox.hidden = mission === 'core';
+      optBox.hidden = mission !== 'approved-ops-2026';
       fill(optBox,
         h('h3', { class: 'section-title' }, t('game.options.title')),
         h('p', { class: 'muted small' }, t('game.options.hint')),
@@ -147,9 +147,9 @@ export function renderWizard({ el, ctx }) {
       stepPanel({
         kicker: t('game.wizard.stepOf', { n: e.setup.index + 1, total }),
         title: stepName,
-        ruleRef: `${seq.pack}/procedures:${seq.id}`,
+        ruleRef: e.rules.lite ? 'core/procedures:lite-rules' : `${seq.pack}/procedures:${seq.id}`,
         rulePack: seq.pack,
-        body: [stepText && stepText !== `steps.${st.id}.text` ? h('div', { class: 'prose', html: renderMarkdown(stepText) }) : null, ...[body].flat()],
+        body: [stepText && stepText !== `steps.${st.id}.text` && !(e.rules.lite && st.rollOff) ? h('div', { class: 'prose', html: renderMarkdown(stepText) }) : null, ...[body].flat()],
         actions: next === false ? [] : [button(nextLabel || t('common.next'), next || (() => act({ type: 'setup/next' }, stepName)), { primary: true })],
       }),
     );
@@ -278,10 +278,15 @@ export function renderWizard({ el, ctx }) {
     const e = g.engine;
     const r = local.rolls;
     const body = [
+      e.rules.lite ? h('p', {}, t('game.wizard.liteInitiative')) : null,
       diceInput({ labels: PLAYERS.map((p) => playerName(e, p)), values: r || [], onChange: (v) => { local.rolls = v; draw(); } }),
     ];
     if (r && r[0] === r[1]) {
       body.push(h('div', { class: 'callout callout--warn' }, h('p', {}, t('game.wizard.tieReroll'))), button(t('game.wizard.reroll'), () => { local.rolls = null; draw(); }, { small: true }));
+    } else if (r && e.rules.lite) {
+      // core/procedures:lite-rules — initiative is determined randomly: the higher roll has it, no choice
+      const w = r[0] > r[1] ? 'A' : 'B';
+      body.push(button(t('game.wizard.hasInitiative', { name: playerName(e, w) }), () => act([{ type: 'setup/initiative', player: w }, { type: 'setup/next' }], t('game.undo.initiative')), { primary: true }));
     } else if (r) {
       const w = r[0] > r[1] ? 'A' : 'B';
       body.push(

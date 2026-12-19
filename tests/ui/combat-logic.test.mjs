@@ -7,9 +7,10 @@ import { fileURLToPath } from 'node:url';
 import {
   weaponsOfType, onlyChoice, engineWeapon, profileName, weaponRuleChips, createDiceEntry, entryInput, entrySelect, entryBackspace,
   entryComplete, parseDiceText, rerollTargets, togglePick, rerollableValues, coverAutoCount, assignBlock, removeBlock, blockIndex,
-  cpStatus, shootOutcome, fightOutcome, shootSummary, localizeSummary,
+  cpStatus, shootOutcome, fightOutcome, shootSummary, localizeSummary, shootActionOutcome, secondaryCandidates, secondaryOrder,
+  remainingSecondaries, nextSequenceContext,
 } from '../../app/src/ui/combat/logic.js';
-import { createShoot, runShoot, createFight, runFight, applyShoot, coverOptions, SIDES } from '../../app/src/engine/combat.js';
+import { createShoot, runShoot, createFight, runFight, applyShoot, coverOptions, SIDES, planShootSequences } from '../../app/src/engine/combat.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -253,6 +254,113 @@ describe('i18n coverage for runtime-built combat keys', () => {
     for (const k of ['combat.rollNow', 'combat.entry.title', 'combat.fight.willRoll']) for (const j of [de, en]) {
       const v = get(j, k);
       assert.ok(v && typeof v.one === 'string' && typeof v.other === 'string', k);
+    }
+  });
+});
+
+describe('Blast / Torrent: several sequences in one Shoot action', () => {
+  // Invented operatives. Rules: core/weaponRules:blast, core/weaponRules:torrent, core/weaponRules:hot
+  // (docs/research/core-rules.md §weapon rules: each sequence rolled separately, Hot once per action).
+  const russ = () => ({ id: 'op-c', player: 'B', name: 'Rußläufer (fiktiv)', stats: { apl: 2, move: 6, save: 5, wounds: 7 }, wounds: 7 });
+  const glut = () => ({ id: 'op-d', player: 'A', name: 'Glutträger (fiktiv)', stats: { apl: 2, move: 6, save: 4, wounds: 8 }, wounds: 3 });
+  const tin = (op, context = {}) => ({ target: { save: op.stats.save, wounds: { current: op.wounds, max: op.stats.wounds } }, context });
+  const MISS = [{ type: 'attackDice', values: [1, 1] }, { type: 'endRerolls', side: 'attack' }, { type: 'retain' }];
+  const HIT = [{ type: 'attackDice', values: [6, 4] }, { type: 'endRerolls', side: 'attack' }, { type: 'retain' }];
+  const NO_SAVE = [{ type: 'defenceDice', values: [1, 1, 1] }, { type: 'endRerolls', side: 'defence' }];
+  const finish = (s) => (s.step === 'resolve-defence-dice' ? applyShoot(s, { type: 'allocate', blocks: [] }) : s);
+
+  test('candidates: no attacker, no primary, no duplicates, no incapacitated operatives', () => {
+    const dead = { ...russ(), id: 'op-x', wounds: 0 };
+    const c = secondaryCandidates([rost(), asche(), russ(), russ(), dead, null, glut()], 'op-a', 'op-b');
+    assert.deepEqual(c.map((o) => o.id), ['op-c', 'op-d']);
+    assert.deepEqual(secondaryCandidates(undefined, 'op-a', 'op-b'), []);
+  });
+
+  test('plan order: done first, then the current one, then the open ones; remaining excludes both', () => {
+    assert.deepEqual(secondaryOrder(['c', 'd', 'e'], [], 'p'), ['c', 'd', 'e']); // primary sequence running
+    assert.deepEqual(secondaryOrder(['c', 'd', 'e'], ['p'], 'e'), ['e', 'c', 'd']);
+    assert.deepEqual(secondaryOrder(['c', 'd', 'e'], ['p', 'e'], 'c'), ['e', 'c', 'd']);
+    assert.deepEqual(secondaryOrder(['c', 'd', 'e'], ['p', 'e', 'c'], 'd'), ['e', 'c', 'd']);
+    assert.deepEqual(secondaryOrder([], [], 'p'), []);
+    assert.deepEqual(remainingSecondaries(['c', 'd', 'e'], [], 'p'), ['c', 'd', 'e']);
+    assert.deepEqual(remainingSecondaries(['c', 'd', 'e'], ['p', 'e'], 'c'), ['d']);
+    assert.deepEqual(remainingSecondaries(['c', 'd', 'e'], ['p', 'e', 'c'], 'd'), []);
+  });
+
+  test('the running sequence gets the Hot check only when no secondary is open (engine plan)', () => {
+    const weapon = { name: 'Schlackekanone (fiktiv)', atk: 2, hit: 3, dmg: [3, 4], wr: ['blast:2', 'hot'] };
+    const ops = { 'op-c': russ(), 'op-d': glut() };
+    const input = (doneIds, currentId) => {
+      const order = secondaryOrder(['op-c', 'op-d'], doneIds, currentId);
+      const plan = planShootSequences({ weapon, primary: tin(asche(), { inCover: true, obscured: true }), secondaries: order.map((id) => tin(ops[id])) });
+      return plan[currentId === 'op-b' ? 0 : 1 + order.indexOf(currentId)];
+    };
+    assert.equal(input([], 'op-b').context.hotCheck, false);
+    const second = input(['op-b'], 'op-d');
+    assert.equal(second.context.hotCheck, false);
+    assert.equal(second.target.wounds.current, 3);
+    assert.equal(second.context.inCover, true); // Blast: inherited from the primary
+    assert.equal(second.context.obscured, true);
+    const last = input(['op-b', 'op-d'], 'op-c');
+    assert.equal(last.context.hotCheck, true);
+    assert.equal(last.target.save, 5);
+  });
+
+  test('next sequence context: target-dependent values reset, shooter modifiers kept, Ammo Resupply not kept', () => {
+    const prev = { inCover: true, obscured: true, vantageAccurate: 2, improvedCoverSave: true, protective: true, targetInSmoke: true, ammoResupply: true, hitImprove: 1, hitWorsen: 2, saveImprove: 1, saveWorsen: 1, attackRerolls: ['balanced'], defenceRerolls: ['ceaseless'] };
+    const c = nextSequenceContext(prev);
+    assert.deepEqual(c, { inCover: false, obscured: false, vantageAccurate: 0, improvedCoverSave: false, protective: false, targetInSmoke: false, ammoResupply: false, hitImprove: 1, hitWorsen: 2, saveImprove: 0, saveWorsen: 0, attackRerolls: ['balanced'], defenceRerolls: [] });
+    assert.notEqual(c.attackRerolls, prev.attackRerolls);
+  });
+
+  test('one sequence: same as shootOutcome plus targets and devastatingSplashes', () => {
+    const a = rost();
+    const b = asche();
+    let s = createShoot({ weapon: { name: 'Glutwerfer (fiktiv)', atk: 2, hit: 3, dmg: [3, 4], wr: ['devastating:2@1'] }, ...tin(b) });
+    s = finish(runShoot(s, [...HIT, ...NO_SAVE]));
+    const single = shootOutcome({ state: s, attacker: a, target: b, weaponId: 'w', profileIndex: 0 });
+    const o = shootActionOutcome({ sequences: [{ state: s, target: b }], attacker: a, weaponId: 'w', profileIndex: 0 });
+    assert.deepEqual(o, { ...single, targets: ['op-b'], devastatingSplashes: [{ from: 'op-b', damage: 2, distance: 1 }] });
+  });
+
+  test('several sequences: damage per operative, Hot once, friendly secondary, splash list, summary and log in order', () => {
+    const a = rost();
+    const b = asche();
+    const c = russ();
+    const d = glut(); // friendly operative as a Blast secondary (core/weaponRules:blast: friendly operatives included)
+    const weapon = { name: 'Schlackekanone (fiktiv)', atk: 2, hit: 3, dmg: [3, 4], wr: ['blast:2', 'hot', 'stun', 'devastating:1@1'] };
+    const plan = planShootSequences({ weapon, attacker: { wounds: { current: 8, max: 8 } }, primary: tin(b), secondaries: [tin(d), tin(c)] });
+    const s1 = runShoot(createShoot(plan[0]), MISS); // primary: no successes, no Hot roll yet
+    assert.equal(s1.step, 'done');
+    const s2 = finish(runShoot(createShoot(plan[1]), [...HIT, ...NO_SAVE])); // 6 = crit, 4 = normal
+    assert.equal(s2.step, 'done');
+    let s3 = finish(runShoot(createShoot(plan[2]), [...HIT, ...NO_SAVE]));
+    assert.equal(s3.step, 'hot');
+    s3 = applyShoot(s3, { type: 'hotRoll', value: 2 }); // 2 < Hit 3 → 4 damage to the user
+    const o = shootActionOutcome({ sequences: [{ state: s1, target: b }, { state: s2, target: d }, { state: s3, target: c }], attacker: a, weaponId: 'schlacke', profileIndex: 1 });
+    assert.equal(o.kind, 'shoot');
+    assert.equal(o.weaponId, 'schlacke');
+    assert.equal(o.profileIndex, 1);
+    assert.deepEqual(o.targets, ['op-b', 'op-d', 'op-c']);
+    // each hit sequence: Devastating 1 + crit 4 + normal 3 = 8; d has 3 wounds left, c has 7
+    assert.deepEqual(o.damage, { 'op-d': s2.result.damage, 'op-c': s3.result.damage, 'op-a': 4 });
+    assert.deepEqual(o.incapacitated, ['op-d', 'op-c']);
+    assert.deepEqual(o.stunned, []); // incapacitated operatives are not listed as stunned
+    assert.equal(o.devastatingSplash, null); // primary produced none
+    assert.deepEqual(o.devastatingSplashes, [{ from: 'op-d', damage: 1, distance: 1 }, { from: 'op-c', damage: 1, distance: 1 }]);
+    assert.equal(o.summary.filter((k) => k === 'combat.sum.shootHeader').length, 3);
+    assert.equal(o.summary.filter((k) => k === 'combat.sum.hot').length, 1);
+    assert.equal(o.log.length, s1.log.length + s2.log.length + s3.log.length);
+    assert.deepEqual([...new Set(o.log.map((e) => e.target))], ['op-b', 'op-d', 'op-c']);
+    assert.throws(() => shootActionOutcome({ sequences: [], attacker: a, weaponId: 'x', profileIndex: 0 }));
+  });
+
+  test('the multi-target UI keys exist in German', () => {
+    const de = readJson('app/data/i18n/de/ui-combat.json');
+    for (const k of ['role.primary', 'role.secondary', 'multi.sub', 'multi.seq', 'multi.toTargets', 'multi.whoTargets', 'multi.whoNext', 'multi.listLabel', 'multi.friendly',
+      'multi.blastTitle', 'multi.blastAsk', 'multi.blastNote', 'multi.torrentTitle', 'multi.torrentAsk', 'multi.torrentNote', 'multi.orderNote', 'multi.hotOnce', 'multi.limitedOnce',
+      'multi.confirm', 'multi.confirmNone', 'multi.ctxHint', 'multi.inheritTitle', 'multi.inheritText', 'multi.nextTitle', 'multi.nextHint', 'multi.nextPick', 'multi.nextBtn']) {
+      assert.ok(get(de, `combat.${k}`), k);
     }
   });
 });

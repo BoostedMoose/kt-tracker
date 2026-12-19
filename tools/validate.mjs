@@ -18,6 +18,7 @@
 //   5. every `ref` field ("collection:id" or "pack/collection:id") resolves
 //   6. every UI string key used via t('…') in app/src exists in the default UI locale
 //   7. every JS module under app/src passes `node --check`
+//   8. `glossary` entities: optional `abbr` is { <locale>: "…" } with locales from the manifest
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -127,7 +128,16 @@ function validateData() {
         if (!Array.isArray(ent.src) || ent.src.length === 0) err(`${where}: missing src[] (rules accuracy policy)`);
         else for (const s of ent.src) if (!sourceIds.has(String(s).split('#')[0])) err(`${where}: unknown source "${s}"`);
         if (!CONFIDENCE.has(ent.confidence)) err(`${where}: confidence must be verified|uncertain|unverified`);
-        else if (ent.confidence !== 'verified') warn(`${where}: confidence=${ent.confidence}${ent.note ? ' — ' + ent.note : ''}`);
+        if (coll === 'glossary' && ent.abbr !== undefined) {
+          // 8. abbreviations differ per language (APG / APL), so abbr is keyed by locale
+          const ok = ent.abbr && typeof ent.abbr === 'object' && !Array.isArray(ent.abbr) && Object.keys(ent.abbr).length > 0;
+          if (!ok) err(`${where}: abbr must be an object { <locale>: "…" }`);
+          else for (const [loc, v] of Object.entries(ent.abbr)) {
+            if (!locales.includes(loc)) err(`${where}: abbr locale "${loc}" is not in manifest.locales`);
+            if (typeof v !== 'string' || !v.trim()) err(`${where}: abbr.${loc} must be a non-empty string`);
+          }
+        }
+        if (CONFIDENCE.has(ent.confidence) && ent.confidence !== 'verified') warn(`${where}: confidence=${ent.confidence}${ent.note ? ' — ' + ent.note : ''}`);
       }
     }
   }

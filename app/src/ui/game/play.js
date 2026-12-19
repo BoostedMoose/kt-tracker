@@ -36,6 +36,20 @@ function condLabel(code) {
   return neg ? t('game.cond.negated', { cond: base }) : base;
 }
 
+/** Unique actions from the operative's datacard (roster, on-device): offered like any other action. */
+function uniqueActions(g, op) {
+  const r = g?.rosters?.[op.player]?.operatives?.find((x) => x.id === op.teamOpId);
+  return (r?.actions || []).map((a) => ({ id: `unique:${a.id}`, type: 'unique', ap: a.ap ?? 1, _pack: 'unique', _def: a }));
+}
+/** Every action beyond the core list this operative can take: mission actions and its own unique actions. */
+const extraActionsOf = (g, op) => [...missionActions(g, op.player), ...uniqueActions(g, op)];
+/** Display name of an action id for this operative (core, mission pack or datacard). */
+function actionName(g, op, id) {
+  const x = extraActionsOf(g, op).find((a) => a.id === id);
+  if (x?._def) return x._def.name || id;
+  return actionText(x?._pack || 'core', id) || id;
+}
+
 /** Mission actions available to this player (crit op + own tac op), from the mission pack. */
 function missionActions(g, player) {
   if (!g || g.mission === 'core') return [];
@@ -225,6 +239,37 @@ export function renderPlay({ el, ctx }) {
     });
   }
 
+  /**
+   * approved-ops tacOps: a tac op can have its own STRATEGIC GAMBIT (or is revealed as one) in certain turning points.
+   * The tac op is secret until then, so the offer sits behind the pass-the-phone gate; using it reveals the tac op.
+   */
+  function tacOpGambit(g, player) {
+    const e = g.engine;
+    const pl = e.players[player];
+    if (g.mission === 'core' || !pl.tacOp || e.rules.options?.tacOps === false) return null;
+    const def = (getData()?.catalog.list(g.mission, 'tacOps') || []).find((x) => x.id === pl.tacOp);
+    const inTp = (x) => (x.tps ? x.tps.includes(e.tp) : e.tp >= (x.tpMin ?? 1));
+    const used = pl.gambitsUsed.includes('tac-op');
+    const content = (done) => {
+      const gambits = (def?.gambits || []).filter(inTp);
+      const revealNow = def?.reveal?.when === 'gambit' && inTp(def.reveal) && !pl.tacOpRevealed;
+      const can = !used && (gambits.length > 0 || revealNow);
+      return h(
+        'div',
+        { class: 'stack' },
+        h('p', {}, h('strong', {}, i18n.text(g.mission, 'tacOps', pl.tacOp, 'name')), ' ', ruleButton(`${g.mission}/tacOps:${pl.tacOp}`, { contextPack: g.mission })),
+        h('p', { class: 'muted small' }, t(used ? 'game.prompt.tacGambitUsed' : can ? (pl.tacOpRevealed ? 'game.prompt.tacGambitHint' : 'game.prompt.tacGambitReveals') : 'game.prompt.tacGambitNone')),
+        h(
+          'div',
+          { class: 'btn-row' },
+          can ? button(t(gambits.length ? 'game.prompt.tacGambitUse' : 'game.prompt.tacReveal'), () => act({ type: 'gambit/use', player, gambitId: 'tac-op', cp: 0 }, t('game.undo.tacGambit')), { primary: true }) : null,
+          done ? button(t('game.secret.done'), done, { iconName: 'lock' }) : null,
+        ),
+      );
+    };
+    return h('div', { class: 'stack tac-gambit' }, h('h3', { class: 'section-title' }, t('game.prompt.tacGambit')), pl.tacOpRevealed ? content(null) : secretGate({ engine: e, player, content }));
+  }
+
   function gambitPrompt(g, p) {
     const e = g.engine;
     const roster = g.rosters?.[p.player];
@@ -245,6 +290,8 @@ export function renderPlay({ el, ctx }) {
         }),
       );
     }
+    const tac = tacOpGambit(g, p.player);
+    if (tac) body.push(tac);
     body.push(
       ploys.length
         ? h(
@@ -303,11 +350,11 @@ export function renderPlay({ el, ctx }) {
     const e = g.engine;
     const op = e.operatives[p.opId];
     const run = counteract ? e.firefight.counteract : e.firefight.active;
-    const extra = missionActions(g, op.player);
+    const extra = extraActionsOf(g, op);
     const sit = ui.situation;
     const opts = availableActions(e, engineCtx(), op.id, sit, { counteract, extraActions: extra });
     const packOf = (id) => extra.find((x) => x.id === id)?._pack || 'core';
-    const done = run.actions.map((a) => actionText(packOf(a.id), a.id) || a.id);
+    const done = run.actions.map((a) => actionName(g, op, a.id));
     const crQ = sit['in-enemy-control-range'];
     const allowed = opts.filter((o) => o.allowed);
     const blocked = opts.filter((o) => !o.allowed);
@@ -323,7 +370,7 @@ export function renderPlay({ el, ctx }) {
       ),
       guardOffer(g, op, run),
       counteract && run.actions.length ? null : h('div', { class: 'action-list' }, allowed.map((o) => actionButton(g, op, o, packOf(o.id), counteract))),
-      blocked.length ? h('details', { class: 'blocked-actions' }, h('summary', {}, t('game.prompt.blocked', { n: blocked.length })), h('ul', {}, blocked.map((o) => h('li', {}, h('strong', {}, actionText(packOf(o.id), o.id) || o.id), ': ', o.reasons.map(reasonLabel).join('; '))))) : null,
+      blocked.length ? h('details', { class: 'blocked-actions' }, h('summary', {}, t('game.prompt.blocked', { n: blocked.length })), h('ul', {}, blocked.map((o) => h('li', {}, h('strong', {}, actionName(g, op, o.id)), ': ', o.reasons.map(reasonLabel).join('; '))))) : null,
     ];
     return stepPanel({
       title: counteract ? t('game.prompt.counteracting', { name: op.name }) : t('game.prompt.activating', { name: op.name }),
@@ -367,8 +414,8 @@ export function renderPlay({ el, ctx }) {
   }
 
   function actionButton(g, op, o, pack, counteract) {
-    const name = actionText(pack, o.id) || o.id;
-    const short = i18n.text(pack, 'actions', o.id, 'short');
+    const name = actionName(g, op, o.id);
+    const short = pack === 'unique' ? null : i18n.text(pack, 'actions', o.id, 'short');
     return h(
       'div',
       { class: 'action-row' },
@@ -380,7 +427,9 @@ export function renderPlay({ el, ctx }) {
         short && short !== 'short' ? h('span', { class: 'action-btn__short muted small' }, short) : null,
         o.confirm.length ? h('span', { class: 'action-btn__confirm small' }, icon('alert'), t('game.prompt.needsConfirm')) : null,
       ),
-      ruleButton(`${pack}/actions:${o.id}`, { contextPack: pack }),
+      pack === 'unique'
+        ? button(t('rules.ruleSheet'), () => { const d = uniqueActions(g, op).find((a) => a.id === o.id)?._def; openSheet({ title: d?.name || o.id, content: h('div', { class: 'prose', html: renderMarkdown(d?.text || '') }) }); }, { small: true })
+        : ruleButton(`${pack}/actions:${o.id}`, { contextPack: pack }),
     );
   }
 
@@ -396,9 +445,14 @@ export function renderPlay({ el, ctx }) {
       ap = await askAp(o);
       if (ap == null) return;
     }
+    let reduced = false;
+    if (counteract && o.needsReduction) {
+      reduced = await askReduction(o);
+      if (!reduced) return;
+    }
     const type = counteract ? 'counteract/action' : 'activation/action';
-    const base = { type, actionId: o.id, situation: { ...ui.situation }, extraActions: missionActions(g, op.player), ...(ap != null ? { ap } : {}) };
-    const name = actionText(pack, o.id) || o.id;
+    const base = { type, actionId: o.id, situation: { ...ui.situation }, extraActions: extraActionsOf(g, op), ...(ap != null ? { ap } : {}), ...(reduced ? { reduced } : {}) };
+    const name = actionName(g, op, o.id);
     // 3. shooting / fighting → combat assistant, then apply its outcome in the same undo step
     if (SHOOT_LIKE.has(o.id) || FIGHT_LIKE.has(o.id)) {
       const outcome = await runCombat(g, op, FIGHT_LIKE.has(o.id) ? 'fight' : 'shoot');
@@ -453,6 +507,24 @@ export function renderPlay({ el, ctx }) {
     });
   }
 
+  /** Counteract with an action that only fits when its cost is reduced: the player confirms a reducer applies. */
+  function askReduction(o) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (v) => { settled = true; s.close?.(); resolve(v); };
+      const s = openSheet({
+        title: t('game.prompt.counteractReduce'),
+        onClose: () => !settled && resolve(false),
+        content: (body) =>
+          add(body,
+            h('p', {}, t('game.prompt.counteractReduceHint')),
+            h('ul', { class: 'muted small' }, (o.needsReduction || []).map((r) => h('li', {}, t(`game.reduce.${r.replace(/[:]/g, '-')}`)))),
+            h('div', { class: 'btn-row' }, button(t('common.yes'), () => done(true), { primary: true }), button(t('common.no'), () => done(false))),
+          ),
+      });
+    });
+  }
+
   function askAp(o) {
     return new Promise((resolve) => {
       let settled = false;
@@ -480,11 +552,11 @@ export function renderPlay({ el, ctx }) {
       toast(t('game.prompt.combatMissing'), { tone: 'warn' });
       return null; // the player applies damage on the operative cards
     }
-    const args = { ctx, cp: { A: e.players.A.cp, B: e.players.B.cp }, players: { A: playerName(e, 'A'), B: playerName(e, 'B') }, initiative: e.initiative };
+    const args = { ctx, cp: { A: e.players.A.cp, B: e.players.B.cp }, players: { A: playerName(e, 'A'), B: playerName(e, 'B') }, initiative: e.initiative, lite: !!e.rules.lite };
     const outcome =
       kind === 'fight'
         ? await api.openFightAssistant({ ...args, attacker: op, defender: target, injured: { attacker: isInjured(op), defender: isInjured(target) } })
-        : await api.openShootAssistant({ ...args, attacker: op, target, injured: { attacker: isInjured(op), target: isInjured(target) } });
+        : await api.openShootAssistant({ ...args, attacker: op, target, injured: { attacker: isInjured(op), target: isInjured(target) }, others: Object.values(e.operatives).filter((o) => !o.incapacitated) }); // Blast/Torrent secondary targets: the players tick who is in range
     return outcome === null ? undefined : outcome;
   }
 
@@ -521,7 +593,8 @@ export function renderPlay({ el, ctx }) {
    * the distance of the operative the damage came from. Returns extra damage actions (possibly none).
    */
   async function askSplash(e, outcome, follow) {
-    const entries = [outcome?.devastatingSplash].flat().filter(Boolean);
+    // several sequences (Blast/Torrent) can each produce splash damage
+    const entries = (outcome?.devastatingSplashes ?? [outcome?.devastatingSplash].flat()).filter(Boolean);
     const out = [];
     const taken = {};
     for (const a of follow) if (a.type === 'operative/damage') taken[a.opId] = (taken[a.opId] || 0) + a.amount;
@@ -565,6 +638,7 @@ export function renderPlay({ el, ctx }) {
       e.phase === 'firefight' ? button(t('game.tools.ploys'), () => ploySheet(g), { small: true, iconName: 'book' }) : null,
       button(t('game.tools.score'), () => liveSheet(t('game.tools.score'), (e2) => [scoreboard(e2), h('h3', { class: 'section-title' }, t('game.tools.adjustVp')), scoringPanel(e2)]), { small: true, iconName: 'skull' }),
       button(t('game.tools.cp'), () => cpSheet(g), { small: true }),
+      g.rosters ? button(t('game.tools.teams'), () => teamSheet(g), { small: true, iconName: 'book' }) : null,
       button(t('game.tools.log'), () => liveSheet(t('game.tools.log'), (e2) => logView(e2)), { small: true, iconName: 'data' }),
     );
   }
@@ -580,6 +654,37 @@ export function renderPlay({ el, ctx }) {
         draw2();
         unsub = ctx.store.subscribe(draw2);
       },
+    });
+  }
+
+  /** Kill team reference: faction rules, chosen equipment and all ploys of both teams (from the on-device roster). */
+  function teamSheet(g) {
+    const e = g.engine;
+    const entry = (x, extra) => h('details', { class: 'ability' }, h('summary', {}, x.name, extra || ''), h('div', { class: 'prose', html: renderMarkdown(x.text || '') }));
+    const group = (title, list, extra) => (list?.length ? [h('h4', { class: 'team-ref__head' }, title), list.map((x) => entry(x, extra?.(x)))] : null);
+    openSheet({
+      title: t('game.tools.teams'),
+      content: (body) =>
+        add(body, ['A', 'B'].map((p) => {
+          const r = g.rosters?.[p];
+          if (!r) return null;
+          const chosen = e.players[p].equipment || [];
+          const teamEq = (r.equipment || []).filter((x) => !chosen.length || chosen.includes(`team:${x.id}`));
+          const coreEq = chosen.filter((id) => !id.startsWith('team:'));
+          const cp = (x) => ` · ${t('badge.cp', { n: x.cp ?? 1 })}`;
+          return h(
+            'div',
+            { class: ['team-ref', p === 'A' ? 'player-a' : 'player-b'] },
+            h('h3', { class: 'section-title' }, playerTag(e, p), ' · ', r.name),
+            group(t('game.tools.factionRules'), r.factionRules),
+            group(t('game.tools.strategyPloys'), r.ploys?.strategy, cp),
+            group(t('game.tools.firefightPloys'), r.ploys?.firefight, cp),
+            group(t('game.tools.equipment'), teamEq),
+            coreEq.length ? h('p', { class: 'team-ref__core-eq' }, coreEq.map((id) => h('span', { class: 'badges badges--compact' }, i18n.text('core', 'equipment', id, 'name'), ' ', ruleButton(`core/equipment:${id}`)))) : null,
+            group(t('game.tools.teamRules'), r.teamRules),
+            !(r.factionRules?.length || r.ploys?.strategy?.length || r.ploys?.firefight?.length || teamEq.length || coreEq.length || r.teamRules?.length) ? h('p', { class: 'muted' }, t('game.tools.teamEmpty')) : null,
+          );
+        })),
     });
   }
 
@@ -634,7 +739,7 @@ export function renderPlay({ el, ctx }) {
   }
 
   // The required TP1 primary op is logged as a gambit; show it as the secret choice it is.
-  const logKey = (x) => (x.type === 'gambit' && x.gambitId === 'primary-op' ? 'primary-op' : x.type);
+  const logKey = (x) => (x.type === 'gambit' && x.gambitId === 'primary-op' ? 'primary-op' : x.type === 'gambit' && x.gambitId === 'tac-op' ? 'tac-op-gambit' : x.type);
 
   function logView(e) {
     const items = [...e.log].reverse().slice(0, 200);

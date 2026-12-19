@@ -1,11 +1,17 @@
 {
   "game": {
     "player": "Player {p}",
+    "a11y": {
+      "decrease": "Decrease",
+      "increase": "Increase"
+    },
     "mission": {
       "approved-ops-2026": "Approved Ops 2026",
       "approved-ops-2026Hint": "Matched play: initiative cards, crit op, tac op, kill op, primary op.",
       "core": "Core rules only",
-      "coreHint": "Simplest mode: only the general game sequence, no mission pack. You enter victory points yourself."
+      "coreHint": "Simplest mode: only the general game sequence, no mission pack. You enter victory points yourself.",
+      "lite": "Lite Rules",
+      "liteHint": "Official Lite Rules: six basic actions only, no equipment, Guard, Obscured or mission pack."
     },
     "stats": {
       "line": "APL {apl} · M {move}\" · SV {save}+ · W {wounds}"
@@ -46,6 +52,8 @@
       "randomPicked": "Randomly picked: {name}",
       "tieReroll": "Tie: roll again.",
       "reroll": "Roll again",
+      "liteInitiative": "Lite Rules: initiative is determined randomly. Each roll one D6 – the higher roll has initiative.",
+      "hasInitiative": "{name} has initiative",
       "winnerDecides": "wins and decides who has the initiative.",
       "takeInitiative": "{name} takes the initiative",
       "giveInitiative": "{name} gets the initiative",
@@ -60,6 +68,8 @@
       "incompleteTeams": "{n} incomplete teams hidden. Complete them under Teams."
     },
     "undo": {
+      "tacGambit": "Tac op gambit",
+      "tacReveal": "Tac op revealed",
       "generic": "Game action",
       "newGame": "New game",
       "abandon": "Game discarded",
@@ -190,6 +200,13 @@
       "used": "Used",
       "use": "Use",
       "noPloys": "No strategy ploys stored for this kill team.",
+      "tacGambit": "Tac op",
+      "tacGambitUse": "Use the tac op's strategic gambit",
+      "tacReveal": "Reveal the tac op now",
+      "tacGambitReveals": "This op has a strategic gambit in this turning point. Using it reveals the tac op.",
+      "tacGambitHint": "This op has a strategic gambit in this turning point (once per turning point).",
+      "tacGambitNone": "This op has no strategic gambit in this turning point.",
+      "tacGambitUsed": "Already used in this turning point.",
       "otherGambit": "Used another strategic gambit",
       "gambit": "{name}: use a strategic gambit or pass",
       "orderFor": "Order for {name}",
@@ -213,6 +230,8 @@
       "confirmHint": "The app does not know the table. Answer for the current situation.",
       "answerAll": "Answer all questions.",
       "notAllowed": "This action is not allowed in this situation.",
+      "counteractReduce": "Cost reduction?",
+      "counteractReduceHint": "As a counteract this action is only possible if its cost is reduced to 1AP. Does one of these apply?",
       "apChoice": "Choose AP cost",
       "apChoiceHint": "The action costs 1 AP less if one of these conditions is met:",
       "combatMissing": "The combat assistant is not available. Enter the damage on the operative cards.",
@@ -233,6 +252,8 @@
       "requires": "only if “Yes”: {cond}",
       "already-performed": "already performed this activation",
       "order-conceal": "not with a Conceal order",
+      "limit-per-tp": "limit per turning point reached",
+      "limit-per-battle": "limit per battle reached",
       "not-enough-ap": "not enough AP",
       "counteract-ap": "as a counteract, base cost of at most 1 AP",
       "counteract-excluded": "not as a counteract",
@@ -267,6 +288,7 @@
     },
     "score": {
       "op": {
+        "plain": "Victory points",
         "crit": "Crit op",
         "tac": "Tac op",
         "kill": "Kill op"
@@ -275,6 +297,8 @@
       "opTotal": "{n}/{cap}",
       "critOp": "Crit op",
       "tpVp": "VP in turning point {tp}",
+      "revealTacOp": "Reveal",
+      "revealTacOpHint": "Reveal the tac op as soon as its reveal condition is met (see the rule text).",
       "showTacOp": "Show tac op",
       "hint": "Enter victory points as they are scored. The app applies the cap per op.",
       "tpShort": "TP{n}",
@@ -288,6 +312,13 @@
     "tools": {
       "ploys": "Ploys",
       "score": "Score",
+      "teams": "Kill teams",
+      "factionRules": "Faction rules",
+      "strategyPloys": "Strategy ploys",
+      "firefightPloys": "Firefight ploys",
+      "equipment": "Faction equipment",
+      "teamRules": "Team rules (weapon rules)",
+      "teamEmpty": "No rules, ploys or equipment are stored for this kill team.",
       "adjustVp": "Correct victory points",
       "cp": "Command points",
       "cpHint": "For corrections only. Ploys and Command Re-rolls deduct CP automatically.",
@@ -319,6 +350,8 @@
       "heal": "{name} regains {amount} wounds",
       "apl-mod": "{name}: APL {value}",
       "marker-placed": "{name} drops the marker",
+      "tac-op-revealed": "{who} reveals their tac op",
+      "tac-op-gambit": "{who} uses the tac op's strategic gambit",
       "guard-interrupt": "{name} interrupts from guard",
       "ploy": "{who} uses a ploy ({cp} CP)",
       "vp": "{who}: {vp} VP",

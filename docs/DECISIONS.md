@@ -96,3 +96,28 @@ Decision: `applyGameOptions(rules, options)` removes whole mission-pack componen
 cards, equipment, tac ops, primary op); kept rules are never altered. "Nur Grundregeln" stays the simplest mode. The UI
 labels this as a simplification, not an official mode.
 Why: accuracy (rule 1): removing a component is honest; inventing a reduced rule set is not.
+
+## D13: Lite Rules are their own mode (2026-12-19)
+Context: the user wants a light mode; the official Lite Rules (Kurzregeln, Jul 2025) are not part of Approved Ops.
+Decision: three choices at game start: Approved Ops 2026 (with the D12 component switches), core only, Lite Rules. Lite is
+data-driven by `core/procedures:lite-rules` (action list, omitted setup steps, random initiative) and built by
+`liteRules(core)`; the reducer enforces `rules.actions`. Lite loads no mission pack: no ops, one plain VP row. The combat
+assistant hides Obscured and vantage in Lite. D12's switches stay a simplification of Approved Ops, not "Lite".
+Why: accuracy (rule 1): Lite is an official rule set with its own scope; mixing it into the mission pack would invent rules.
+
+## D14: Limits, tac op reveal and datacard actions (2026-12-19)
+Context: mission actions carry per-TP/per-battle limits; tac ops are secret until a reveal condition; operatives have
+unique actions on their datacards.
+Decision: limits are counted from the action log per player (`actionUses`). `players[p].tacOpRevealed` is set by the tac
+op's strategic gambit (`gambit/use` id `tac-op`, behind the pass-the-phone gate), by performing one of its actions, or by
+hand (`tac-op/reveal`) for conditions the app cannot see. Datacard actions enter `availableActions` as extra actions of
+type `unique` (AP, once per activation, counteract if 1 AP); their effect text is shown, not resolved.
+Why: rule 3 (exact flow) without pretending to know positions or faction mechanics.
+
+## D15: Browser smoke harness in the repo (2026-12-19)
+Context: a missing `return` in a UI component passed every unit test and broke all radio lists.
+Decision: `tools/smoke/` holds a dependency-free CDP driver and three scripts (screens, full game, combat);
+`.\kt.ps1 smoke` runs them against the dev server. It starts its own headless browser with a temp profile and stops only
+that process. Run it after UI changes.
+Why: unit tests cover the engine, not the DOM.
+

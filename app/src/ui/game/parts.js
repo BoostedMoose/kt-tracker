@@ -25,8 +25,10 @@ export function stepPanel({ title, kicker, ruleRef, rulePack = 'core', body = []
   );
 }
 
-export const button = (label, onClick, { primary = false, danger = false, small = false, disabled = false, iconName } = {}) =>
-  h('button', { type: 'button', class: ['btn', { 'btn--primary': primary, 'btn--danger': danger, 'btn--small': small }], onClick, disabled }, iconName && icon(iconName), label);
+// Stepper buttons show only a sign: screen readers get a spoken label instead.
+const SIGN_LABEL = { '−': 'game.a11y.decrease', '+': 'game.a11y.increase' };
+export const button = (label, onClick, { primary = false, danger = false, small = false, disabled = false, iconName, ariaLabel } = {}) =>
+  h('button', { type: 'button', class: ['btn', { 'btn--primary': primary, 'btn--danger': danger, 'btn--small': small }], onClick, disabled, 'aria-label': ariaLabel || (SIGN_LABEL[label] ? t(SIGN_LABEL[label]) : null) }, iconName && icon(iconName), label);
 
 /**
  * One D6 per entry in `labels` (e.g. one per player for a roll-off).
@@ -135,4 +137,5 @@ export function radioList({ name, items, value, onChange }) {
       ),
     ),
   );
+  return wrap;
 }

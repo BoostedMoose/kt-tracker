@@ -337,7 +337,10 @@ export function applyFight(state, action, { rng } = {}) {
   }
 }
 
-/** Ids of the opponent's unresolved successes that die `dieId` of `side` may block (ignores Brutal). */
+/**
+ * Ids of the opponent's unresolved successes that die `dieId` of `side` may block.
+ * Brutal on the opponent's weapon is respected: only a critical success can block then (core/weaponRules:brutal).
+ */
 export function legalBlockTargets(state, side, dieId) {
   const die = state.sides[side].dice.find((d) => d.id === dieId);
   if (!die || !die.kind) return [];

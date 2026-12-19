@@ -4,6 +4,7 @@
 //   ruleButton('core/concepts:cover')             // small "Regel" button that opens the sheet
 //   renderRule(resolved, { sheet })               // full rule body (resolved = catalog.resolve(ref))
 //   collectionLabel('weaponRules'), packLabel(pack), ruleHref(packId, collection, id)
+//   glossaryTermsView(resolved)                   // term in every locale + abbreviation, side by side
 
 import { h, icon } from './dom.js';
 import { t, i18n } from '../core/i18n.js';
@@ -17,6 +18,52 @@ export const collectionLabel = (key) => (i18n.has(`rules.collections.${key}`) ? 
 export const packLabel = (pack) => (i18n.has(`packs.${pack.id}`) ? i18n.t(`packs.${pack.id}`) : pack.title || pack.id);
 export const ruleHref = (packId, collection, id) => `/rules/${encodeURIComponent(packId)}/${encodeURIComponent(collection)}${id ? `/${encodeURIComponent(id)}` : ''}`;
 export const ruleName = (r) => i18n.text(r.packId, r.collection, r.id, 'name');
+
+export const isGlossary = (r) => r?.collection === 'glossary';
+
+/** Fetch the pack texts of every locale (cached), so glossary terms can be shown and searched in all languages. */
+let localesReady = null;
+let localesFor = null;
+export function loadAllLocales() {
+  const data = getData();
+  if (!data) return Promise.resolve();
+  if (localesFor !== data) {
+    localesFor = data;
+    localesReady = Promise.all((data.locales || []).map((l) => data.loadLocale(l).catch(() => {})));
+  }
+  return localesReady;
+}
+
+/** Glossary entry → [{ loc, name, abbr }], current locale first. `name` is undefined while that locale is not loaded. */
+export function glossaryTerms(r) {
+  const data = getData();
+  const cur = i18n.locale;
+  return [cur, ...(data?.locales || []).filter((l) => l !== cur)].map((loc) => ({
+    loc,
+    name: loc === cur ? ruleName(r) : data?.texts?.[loc]?.[r.packId]?.[r.collection]?.[r.id]?.name,
+    abbr: r.entity?.abbr?.[loc],
+  }));
+}
+
+/** The term in every locale with its abbreviation, side by side. Fills in other locales once their texts are loaded. */
+export function glossaryTermsView(r) {
+  const root = h('span', { class: 'gloss' });
+  const draw = (loaded) =>
+    root.replaceChildren(
+      ...glossaryTerms(r).map(({ loc, name, abbr }) =>
+        h(
+          'span',
+          { class: 'gloss__term' },
+          h('span', { class: 'gloss__lang' }, loc.toUpperCase()),
+          h('span', { class: 'gloss__name', lang: loc }, name || (loaded ? '–' : '…'), abbr && h('span', { class: 'gloss__abbr', 'aria-label': t('rules.glossaryAbbr', { abbr }) }, abbr)),
+        ),
+      ),
+    );
+  const complete = glossaryTerms(r).every((x) => x.name);
+  draw(complete);
+  if (!complete) loadAllLocales().then(() => draw(true));
+  return root;
+}
 
 const md = (s, cls = 'prose') => h('div', { class: cls, html: renderMarkdown(s) });
 
@@ -51,6 +98,7 @@ function relatedRefs(r) {
   if (typeof e.equipment === 'string') add(`equipment:${e.equipment}`);
   const self = `${r.packId}/${r.collection}:${r.id}`;
   for (const other of catalog.entries()) {
+    if (other.collection === 'glossary') continue; // glossary entries point at rules, not the other way round
     for (const ref of [].concat(other.entity.ref || [], other.entity.refs || [])) {
       const res = catalog.resolve(ref, other.packId);
       if (res && `${res.packId}/${res.collection}:${res.id}` === self) out.set(`${other.packId}/${other.collection}:${other.id}`, { ...other, pack: catalog.pack(other.packId) });
@@ -166,6 +214,7 @@ export function renderRule(r, { sheet, showTitle = !sheet } = {}) {
     { class: 'rule' },
     showTitle && h('h2', { class: 'rule__title' }, ruleName(r)),
     short && h('p', { class: 'rule__short' }, short),
+    isGlossary(r) && glossaryTermsView(r),
     ruleBadges(r),
     (unconfirmed || e.note) &&
       h(

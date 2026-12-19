@@ -5,6 +5,8 @@
     "role": {
       "attacker": "Attackierender",
       "defender": "Verteidiger",
+      "primary": "Primärziel",
+      "secondary": "Sekundärziel",
       "retaliates": "Schlägt zurück"
     },
     "stepOf": "Schritt {n}/{total}",
@@ -118,6 +120,33 @@
     "blast": {
       "title": "Explosiv / Schwall: Sekundärziele",
       "text": "Dieser Assistent handelt nur das Primärziel ab. Für jedes Sekundärziel führt ihr eine weitere Abfolge aus (in dieser Version noch nicht im Assistenten). Heiß wird pro Aktion nur einmal gewürfelt."
+    },
+    "multi": {
+      "sub": "Sekundärziele",
+      "seq": "Abfolge {n} von {total}",
+      "toTargets": "Weiter zu den Sekundärzielen",
+      "whoTargets": "bestimmt die Sekundärziele",
+      "whoNext": "wählt das nächste Sekundärziel",
+      "listLabel": "Mögliche Sekundärziele",
+      "friendly": "Befreundet",
+      "blastTitle": "Explosiv {distance}: Sekundärziele",
+      "blastAsk": "Welche anderen Kämpfer sind für das Primärziel {name} sichtbar und innerhalb von {distance} um es? Hake alle an: Jeder davon ist ein Sekundärziel.",
+      "blastNote": "Das gilt unabhängig vom Defensivbefehl und auch für befreundete Kämpfer. Sekundärziele sind in Deckung bzw. verdeckt, wenn das Primärziel es war.",
+      "torrentTitle": "Schwall {distance}: Sekundärziele",
+      "torrentAsk": "Wähle beliebig viele andere gültige Ziele innerhalb von {distance} um das Primärziel {name}, die nicht in Kontrollreichweite befreundeter Kämpfer sind.",
+      "torrentNote": "Anders als bei Explosiv muss jedes Sekundärziel ein gültiges Ziel sein. Deckung und Umstände bestimmt ihr für jedes Sekundärziel einzeln.",
+      "orderNote": "Zuerst wird auf das Primärziel geschossen, danach auf jedes Sekundärziel in der Reihenfolge, die der Attackierende wählt. Jede Abfolge wird separat gewürfelt.",
+      "hotOnce": "Heiß wird pro Aktion nur einmal gewürfelt: nach der letzten Abfolge.",
+      "limitedOnce": "Beschränkt: Alle Abfolgen dieser Aktion zählen zusammen als ein Einsatz.",
+      "confirm": { "one": "Mit {n} Sekundärziel schießen", "other": "Mit {n} Sekundärzielen schießen" },
+      "confirmNone": "Ohne Sekundärziele schießen",
+      "ctxHint": "Bestimmt die Umstände für das Sekundärziel {name}.",
+      "inheritTitle": "Explosiv: Deckung und Verdeckung wie beim Primärziel",
+      "inheritText": "Dieses Sekundärziel ist in Deckung bzw. verdeckt, wenn das Primärziel es war. Das wird automatisch übernommen.",
+      "nextTitle": { "one": "Nächstes Sekundärziel (noch {n})", "other": "Nächstes Sekundärziel (noch {n})" },
+      "nextHint": "LP {w}/{max}",
+      "nextPick": "Nächstes Sekundärziel wählen",
+      "nextBtn": "Weiter: {name}"
     },
     "attack": {
       "lead": "Wirf {n} Attackenwürfel. Erfolg ab {hit}+, eine 6 ist immer ein krit. Erfolg, eine 1 misslingt immer.",

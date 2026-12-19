@@ -48,6 +48,19 @@ An imported pack with a new `id` is added as a separate pack.
 
 Collections are defined as the packs are written (M2). Document each collection's mechanics fields here when introduced.
 
+### Collection `glossary` (core pack)
+One entity per game term: the canonical German term ↔ the English term (source: `docs/research/german-terms.md`).
+```jsonc
+{ "id": "apl",                              // kebab-case English
+  "src": ["gw-lite-de"], "confidence": "uncertain", "note": "why uncertain",
+  "abbr": { "de": "APG", "en": "APL" },     // optional, keyed by locale (abbreviations differ per language)
+  "ref": "core/stats:apl" }                 // optional, the rule entity the term names (may point into another pack)
+```
+Texts: `glossary.<id>.name` = the term in that language, `short` = one-line explanation. No `text`.
+`confidence: verified` means the German term was seen in an official GW German source; anything inferred is `uncertain` with a `note`.
+The rules browser shows the term in every locale plus abbreviations side by side, and finds entries by either language
+or abbreviation. The validator checks the `abbr` shape (locales must be listed in the manifest).
+
 ## Official-text overlay (D6), local only
 An overlay replaces **display text only** with official text from material the user owns. It never changes mechanics,
 is stored on-device (IndexedDB, falling back to localStorage), is never exported, and is never committed.

@@ -67,3 +67,14 @@ Append one dated entry per work session: what changed, what's next, any blockers
   (`keepOthers` keeps a source's other teams). 380 tests green.
 - Not yet re-verified in the browser (user stopped the click-through): Guard interrupt UI, options UI, team picker.
 - Open: a real Lite-rules mode needs research of the Lite rules' differences first.
+
+## 2026-12-19 (third pass: open tasks)
+- Fixed: radio lists rendered nothing (missing `return` in `radioList`, in the previous commit); found by the browser run.
+- Audit strategy phase / counteract against research: one gap fixed (a cost-reduced 2 AP action may be used to counteract).
+- New: Lite Rules mode (D13); plain VP row and no op rows for games without a mission pack.
+- New: mission action limits, tac op gambit + reveal, datacard actions in the activation, kill team reference sheet (D14).
+- New: Blast/Torrent secondary targets in the shoot assistant; glossary collection (204 terms, 11 uncertain) in the rules browser.
+- New: scripted full games as engine tests (80 seeded battles over 4 modes); browser smoke harness `.\kt.ps1 smoke` (D15).
+- a11y: contrast measured (all text tokens ≥ 5.6:1), 44 px small buttons, spoken labels on stepper buttons.
+- Still open: official-text overlay (D6), tournament tiebreak (needs an event mode), strategy tips, performance on a real phone.
+

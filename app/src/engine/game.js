@@ -47,6 +47,7 @@ export function createGame({ players, operatives, rules = null, skipSetup = fals
     vp: { crit: Array(turningPoints).fill(0), tac: Array(turningPoints).fill(0), kill: Array(turningPoints).fill(0), bonus: 0 },
     primaryOp: null,
     tacOp: null,
+    tacOpRevealed: false, // approved-ops tacOps reveal: first gambit use / first op action / manual
     initiativeCards: [], // approved-ops initiativeCards held (ids)
     killGradeReached: 0,
     gambitsUsed: [], // ids used this TP
@@ -188,6 +189,22 @@ export function turnKind(s) {
 const weaponTokens = (w) => [...(w.wr || []), ...(w.profiles || []).flatMap((p) => p.wr || [])];
 const hasSilentWeapon = (op) => op.weapons.some((w) => weaponTokens(w).some((t) => String(t).split(':')[0] === 'silent'));
 
+/** How often a player's operatives performed an action: { tp: this turning point, battle: whole battle }. */
+export function actionUses(s, player, actionId) {
+  const mine = s.log.filter((x) => x.type === 'action' && x.actionId === actionId && s.operatives[x.opId]?.player === player);
+  return { tp: mine.filter((x) => x.tp === s.tp).length, battle: mine.length };
+}
+
+/** approved-ops tacOps reveal first-action: performing an action of the own tac op reveals it. */
+function revealTacOpByAction(s, op, a) {
+  const pl = s.players[op.player];
+  const def = (a.extraActions || []).find((x) => x.id === a.actionId);
+  if (def?.op && pl.tacOp && !pl.tacOpRevealed && def.op === `tacOps:${pl.tacOp}`) {
+    pl.tacOpRevealed = true;
+    log(s, 'tac-op-revealed', { player: op.player, tacOp: pl.tacOp });
+  }
+}
+
 /**
  * Evaluate every action the given operative could take now.
  * @param situation  answers to positional questions, keys = condition codes from core/actions (e.g. 'in-enemy-control-range').
@@ -210,6 +227,8 @@ export function availableActions(s, ctx, opId, situation = {}, { counteract = fa
   const out = [];
   for (const a of list) {
     if (a.retired) continue;
+    // core/procedures:lite-rules action list; an operative's own datacard actions (type 'unique') are not core actions
+    if (s.rules?.actions && a.type !== 'unique' && !s.rules.actions.includes(a.id)) continue;
     if (a.scope && !a.scope.some((t) => s.killzoneTags.includes(t))) continue;
     if (a.equipment && !s.players[op.player].equipment.includes(a.equipment)) continue;
     const reasons = [];
@@ -244,14 +263,23 @@ export function availableActions(s, ctx, opId, situation = {}, { counteract = fa
       if (situation[cond] === false) reasons.push(`requires:${cond}`);
       else if (situation[cond] === undefined) confirm.push(cond);
     }
+    // mission action limits (approved-ops actions limit {perTp|perBattle, scope:'player'}), counted from the log
+    if (a.limit) {
+      const used = actionUses(s, op.player, a.id);
+      if (a.limit.perTp != null && used.tp >= a.limit.perTp) reasons.push('limit-per-tp');
+      if (a.limit.perBattle != null && used.battle >= a.limit.perBattle) reasons.push('limit-per-battle');
+    }
     if (counteract) {
       // core/procedures:counteract — action of at most maxBaseCost AP, free, not an excluded action (Guard)
       const ca = proc(ctx, 'counteract')?.action || { maxBaseCost: 1, excluded: ['guard'] };
-      if (ap > ca.maxBaseCost) reasons.push('counteract-ap');
+      // a cost reduction counts: an action reduced to maxBaseCost may be used (the player confirms the reducer)
+      const least = a.reducedBy1For ? Math.max(a.minAp ?? 1, ap - 1) : ap;
+      if (least > ca.maxBaseCost) reasons.push('counteract-ap');
       if ((ca.excluded || []).includes(a.id)) reasons.push('counteract-excluded');
     } else if ((a.reducedBy1For && !fullCostOnly ? Math.max(a.minAp ?? 1, ap - 1) : ap) > apLeft) reasons.push('not-enough-ap');
     const entry = { id: a.id, ap: counteract ? 0 : ap, allowed: reasons.length === 0, reasons, confirm };
     if (fullCostOnly) entry.fullCostOnly = true;
+    if (counteract && entry.allowed && ap > (proc(ctx, 'counteract')?.action?.maxBaseCost ?? 1)) entry.needsReduction = a.reducedBy1For;
     // cost can be reduced (e.g. breach-marker on the datacard) — player confirms; reducer checks the real AP spent
     if (a.reducedBy1For && !fullCostOnly && !counteract) { entry.reducedAp = Math.max(a.minAp ?? 1, ap - 1); entry.reducedBy = a.reducedBy1For; }
     out.push(entry);
@@ -655,6 +683,11 @@ export function reduce(state, action, ctx) {
         if (s.rules.primaryOp?.options && !s.rules.primaryOp.options.includes(`${opt}-op`)) fail('this op is not a primary op choice in this game');
         pl.primaryOp = opt;
       }
+      if (a.gambitId === 'tac-op') {
+        // approved-ops tacOps reveal first-gambit-use / gambit: the tac op's STRATEGIC GAMBIT reveals it
+        if (!pl.tacOp) fail('no tac op selected');
+        if (!pl.tacOpRevealed) { pl.tacOpRevealed = true; log(s, 'tac-op-revealed', { player: a.player, tacOp: pl.tacOp }); }
+      }
       pl.cp -= cost;
       pl.gambitsUsed.push(a.gambitId);
       s.gambit.passesInRow = 0;
@@ -712,6 +745,7 @@ export function reduce(state, action, ctx) {
       if (a.actionId === 'guard') op.onGuard = true;
       else if (op.onGuard) op.onGuard = false; // Guard ends when it performs any action
       log(s, 'action', { opId: op.id, actionId: a.actionId, ap, free: !!a.free });
+      revealTacOpByAction(s, op, a);
       return s;
     }
     case 'activation/end': {
@@ -747,10 +781,12 @@ export function reduce(state, action, ctx) {
         if (!opt) fail(`unknown action ${a.actionId}`);
         if (!opt.allowed) fail(`action not allowed: ${opt.reasons.join(', ')}`);
       }
+      if (opt?.needsReduction && !a.reduced) fail('action only allowed as a counteract with its cost reduction');
       run.actions.push({ id: a.actionId, ap: 0, free: true, maxMove: 2, meta: a.meta || null });
       const op = s.operatives[run.opId];
       if (op.onGuard) op.onGuard = false; // counteracting ends guard
       log(s, 'action', { opId: run.opId, actionId: a.actionId, counteract: true });
+      revealTacOpByAction(s, op, a);
       return s;
     }
     case 'counteract/end': {
@@ -906,6 +942,13 @@ export function reduce(state, action, ctx) {
       if (!OP_KEYS.includes(a.op)) fail('op must be crit|tac|kill');
       pl.primaryOp = a.op;
       log(s, 'primary-op', { player: a.player, secret: true });
+      return s;
+    }
+    case 'tac-op/reveal': {
+      // reveal conditions the app cannot see (e.g. first marker placed): the player reveals by hand
+      const pl = s.players[a.player] || fail('unknown player');
+      if (!pl.tacOp) fail('no tac op selected');
+      if (!pl.tacOpRevealed) { pl.tacOpRevealed = true; log(s, 'tac-op-revealed', { player: a.player, tacOp: pl.tacOp }); }
       return s;
     }
     case 'vp/set-tac-op': {

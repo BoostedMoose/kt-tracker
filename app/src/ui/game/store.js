@@ -3,13 +3,14 @@
 //   dispatch(newGame({...}))               start a game (engine createGame)
 //   act(engineAction, label)               run one engine action; engine errors become a toast, state unchanged
 import { createGame, reduce } from '../../engine/game.js';
-import { missionRulesFromPack, coreRules, applyGameOptions } from '../../engine/game-rules.js';
+import { missionRulesFromPack, coreRules, liteRules, applyGameOptions } from '../../engine/game-rules.js';
 import { getData } from '../../core/data-service.js';
 import { app } from '../app.js';
 import { t, i18n } from '../../core/i18n.js';
 import { toast } from '../components/toast.js';
 
-export const MISSIONS = ['approved-ops-2026', 'core'];
+/** Choices of the new-game wizard. 'lite' = core flow restricted to the official Lite Rules (slice.mission stays 'core'). */
+export const MISSIONS = ['approved-ops-2026', 'core', 'lite'];
 
 const collections = (packId) => getData()?.catalog.pack(packId)?.collections || {};
 /** Engine ctx: the merged core collections (imported packs included). */
@@ -47,6 +48,7 @@ export function ensureGameSlice() {
 
 /** Build the game's rules snapshot from the loaded packs. */
 export function rulesFor(mission, options) {
+  if (mission === 'lite') return liteRules(collections('core'));
   if (mission === 'core') return coreRules(collections('core'));
   return applyGameOptions(missionRulesFromPack(collections(mission), collections('core')), options);
 }
@@ -54,7 +56,7 @@ export function rulesFor(mission, options) {
 export function newGame({ mission = 'approved-ops-2026', players, options }) {
   const engine = createGame({ players, operatives: [], rules: rulesFor(mission, options) });
   const id = `g-${Date.now().toString(36)}`; // UI layer may use the clock; the engine never does
-  return { type: 'game/new', payload: { id, createdAt: new Date().toISOString(), mission, engine }, meta: { label: t('game.undo.newGame') } };
+  return { type: 'game/new', payload: { id, createdAt: new Date().toISOString(), mission: mission === 'lite' ? 'core' : mission, engine }, meta: { label: t('game.undo.newGame') } };
 }
 
 export const gameState = () => app.store.getState().game || null;

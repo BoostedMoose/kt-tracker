@@ -29,6 +29,18 @@ export function coreRules(coreCollections) {
 }
 
 /**
+ * core/procedures:lite-rules — the official Lite Rules: core flow without a mission pack, only the six
+ * basic actions, no equipment / objective set-up. `rules.actions` is the action whitelist the reducer enforces.
+ */
+export function liteRules(coreCollections) {
+  const lite = byId(coreCollections?.procedures, 'lite-rules');
+  const base = coreRules(coreCollections);
+  if (!lite) return base;
+  const omit = new Set(lite.omitSetupSteps || []);
+  return { ...base, source: 'lite', lite: true, actions: [...(lite.actions || [])], sequence: base.sequence.filter((s) => !omit.has(s.id)) };
+}
+
+/**
  * @param {object} mission  `collections` of a mission pack (e.g. approved-ops-2026)
  * @param {object} [core]   `collections` of core (fallbacks)
  */
