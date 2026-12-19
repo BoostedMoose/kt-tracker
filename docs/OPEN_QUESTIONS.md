@@ -45,5 +45,24 @@ Remove an entry when the entity is set to `verified`, and mention it in PROGRESS
 | G3 | Firefight phase steps | Step names | "Befehl festlegen", "Aktionen ausführen", "Eingesetzt" (inferred) |
 | G4 | Shoot/Fight sub-steps | Headings never appear | Worded from the Lite rules |
 | G5 | Category names | "Universal actions", "Team rules" | "Allgemeine Aktionen", "Teamregeln" (guess) |
-| G7 | UI collection labels | "Initiative-Karten" (retailer listing only), "Einsatzarten" (opTypes, own wording), "Universalaktion" (action type) | As listed, flagged |
 | G6 | GW inconsistencies | "Marker aufsammeln" vs "aufheben"; "Geheimeinsatz" vs "Geheimoperation"; "Durchbruch" vs "Bresche" | Majority form, per glossary recommendation |
+| G7 | UI collection labels | "Initiative-Karten" (retailer listing only), "Einsatzarten" (opTypes, own wording), "Universalaktion" (action type) | As listed, flagged |
+| G8 | "composition" (team selection rules) | Not in the glossary | "Zusammenstellung" / "Auswahlregeln des Teams" (own wording) |
+
+## Kill team data: roster editor and KTDash import
+| # | Question | Evidence | Current handling |
+|---|---|---|---|
+| R1 | Heavy (x only) | DATA_FORMAT names only Dash and Reposition | Picker offers those two; other move actions unconfirmed |
+| R2 | Stat input limits | Not a rule; editor sanity checks only | RW/TW 2–6, APG/LP ≥ 1, SW ≥ 0 |
+| R3 | KTDash weapon type `E` (granted by equipment) | KTDash data model | Kept as ranged weapon with `fromEquipment` and a warning; combat treats it as ranged |
+| R4 | Same team id in two packs | Import behaviour | Later import replaces the earlier team ("replaced") |
+| K2 | `Torrent 0"` on some KTDash weapons | 5 teams; core parser requires x > 0 | Imported as team-rule token `*torrent:0` (shown, not applied). Decide whether Torrent 0" is real Torrent |
+| K3 | KTDash ploy CP | KTDash has no CP field | Every imported ploy gets `cp: 1`; user can edit |
+| K4 | KTDash team rules without text | 14 entries undefined in the seed | Listed in `diagnostics.undefinedTeamRules`; UI shows "no text" |
+
+## Combat assistant (agent H)
+| # | Question | Evidence | Current handling |
+|---|---|---|---|
+| C15 | Devastating x with distance: splash per crit? | Rule: each retained crit inflicts x; the splash sentence follows it | Splash = x × retained crits to each chosen operative (players choose who is visible and in range) |
+| C16 | Blast/Torrent secondary targets | Not built yet | Only the primary target is resolved; callout tells the player. Hot rolled once per action |
+| C17 | Weapon rules from imported packs in combat | `known` only has core rules | Imported/custom rules show as chips, not resolved |

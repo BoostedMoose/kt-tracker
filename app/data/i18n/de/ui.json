@@ -24,7 +24,9 @@
     "prev": "Zurück",
     "remove": "Entfernen",
     "loading": "Lädt …",
-    "comingSoon": "kommt bald"
+    "comingSoon": "kommt bald",
+    "yes": "Ja",
+    "no": "Nein"
   },
   "toast": {
     "undone": "Rückgängig: {label}",
@@ -70,9 +72,15 @@
     "searchLabel": "Regeln durchsuchen",
     "searchPlaceholder": "Suchen, z. B. Deckung, Sprinten …",
     "clearSearch": "Suche leeren",
-    "results": { "one": "{count} Treffer", "other": "{count} Treffer" },
+    "results": {
+      "one": "{count} Treffer",
+      "other": "{count} Treffer"
+    },
     "noResults": "Keine Treffer für „{q}“.",
-    "entries": { "one": "{count} Eintrag", "other": "{count} Einträge" },
+    "entries": {
+      "one": "{count} Eintrag",
+      "other": "{count} Einträge"
+    },
     "empty": "Keine Einträge.",
     "notFound": "Diese Regel gibt es nicht (mehr): {ref}",
     "steps": "Ablauf",
@@ -164,7 +172,10 @@
     "packImported": "Paket „{id}“ importiert.",
     "packReplaced": "Paket „{id}“ aktualisiert.",
     "importFailed": "Import fehlgeschlagen: {reason}",
-    "importWarnings": { "one": "{count} Hinweis beim Import", "other": "{count} Hinweise beim Import" },
+    "importWarnings": {
+      "one": "{count} Hinweis beim Import",
+      "other": "{count} Hinweise beim Import"
+    },
     "invalidJson": "Die Datei ist kein gültiges JSON.",
     "state": "Spielstand & Einstellungen",
     "stateHint": "Sicherung als Datei. Eigene offizielle Texte sind nicht enthalten.",

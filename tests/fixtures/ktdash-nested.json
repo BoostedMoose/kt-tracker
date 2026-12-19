@@ -1,0 +1,54 @@
+[
+  {
+    "factionId": "FIK",
+    "killteamId": "FIK-NEB",
+    "killteamName": "Nebelwacht (fiktiv)",
+    "description": "Erfunden.\rZweite Zeile.",
+    "composition": "Eine NEBELWACHT besteht aus:\r  \r - 1 NEBELMEISTER",
+    "archetypes": "Infiltration/Recon",
+    "defaultRosterId": "FIK-NEB",
+    "defaultRoster": { "rosterId": "FIK-NEB", "userId": "u1" },
+    "userId": null,
+    "isPublished": true,
+    "isHomebrew": false,
+    "rosterCount": 0,
+    "opTypes": [
+      {
+        "opTypeId": "FIK-NEB-MST", "killteamId": "FIK-NEB", "seq": 0, "opTypeName": "Nebelmeister",
+        "MOVE": "7\"", "APL": 3, "SAVE": "3+", "WOUNDS": 12,
+        "keywords": "NEBELWACHT, FIKTIVA, LEADER", "basesize": 40, "nameType": "X",
+        "isOpType": true, "isActivated": false, "currWOUNDS": 12, "opName": "Nebelmeister", "opType": null, "opId": null,
+        "weapons": [
+          { "wepId": "FIK-NEB-MST-NG", "opTypeId": "FIK-NEB-MST", "seq": 0, "wepName": "Nebelgewehr", "wepType": "R", "isDefault": true,
+            "profiles": [
+              { "wepprofileId": "FIK-NEB-MST-NG-0", "wepId": "FIK-NEB-MST-NG", "seq": 0, "profileName": "",
+                "ATK": "4", "HIT": "2+", "DMG": "3/4", "WR": "Rng 12\", Sil, Acc1, PrcCrit1, Hvy (Dash only), Seek Light, 2\" Dev2" }
+            ] },
+          { "wepId": "FIK-NEB-MST-DO", "opTypeId": "FIK-NEB-MST", "seq": 1, "wepName": "Dolch", "wepType": "M", "isDefault": true,
+            "profiles": [
+              { "wepprofileId": "FIK-NEB-MST-DO-0", "wepId": "FIK-NEB-MST-DO", "seq": 0, "profileName": "",
+                "ATK": "3", "HIT": "3+", "DMG": "2/3", "WR": "-" }
+            ] }
+        ],
+        "abilities": [
+          { "abilityId": "FIK-NEB-MST-A-SC", "opTypeId": "FIK-NEB-MST", "abilityName": "Schleier", "AP": null,
+            "description": "Erfundene Fähigkeit.\r\nZweite Zeile.", "isFactionRule": false },
+          { "abilityId": "FIK-NEB-MST-A-NV", "opTypeId": "FIK-NEB-MST", "abilityName": "Nebelvorhang", "AP": 2,
+            "description": "Erfundene Aktion.", "isFactionRule": false }
+        ],
+        "options": []
+      }
+    ],
+    "ploys": [
+      { "ployId": "FIK-NEB-S-DN", "killteamId": "FIK-NEB", "ployType": "S", "seq": 1, "ployName": "Dichter Nebel", "description": "Erfunden." },
+      { "ployId": "FIK-NEB-T-AU", "killteamId": "FIK-NEB", "ployType": "T", "seq": 1, "ployName": "Auflösen", "description": "Erfunden." },
+      { "ployId": "FIK-NEB-F-VS", "killteamId": "FIK-NEB", "ployType": "F", "seq": 2, "ployName": "Verschwinden", "description": "Erfunden." }
+    ],
+    "spotlightRosters": [ { "rosterId": "r1", "userId": "u1", "user": { "userName": "jemand-fiktiv" } } ],
+    "equipments": [
+      { "eqId": "FIK-NEB-NB", "killteamId": "FIK-NEB", "seq": 1, "eqName": "Nebelbombe", "description": "Erfunden.", "effects": "" },
+      { "eqId": "UNIVERSAL-UE-AA", "killteamId": null, "seq": 601, "eqName": "Universal A (x1)", "description": "Überspringen.", "effects": "" },
+      { "eqId": "UNIVERSAL-UE-BB", "killteamId": null, "seq": 602, "eqName": "Universal B", "description": "Überspringen.", "effects": "" }
+    ]
+  }
+]

@@ -48,6 +48,16 @@ export function clear(el) {
   return el;
 }
 
+/** Like el.replaceChildren(), but flattens arrays and skips null/false (native replaceChildren stringifies them). */
+export function fill(el, ...children) {
+  return append(clear(el), children);
+}
+
+/** Like el.append(), but flattens arrays and skips null/false. */
+export function add(el, ...children) {
+  return append(el, children);
+}
+
 /** Inline SVG icon (decorative: aria-hidden). */
 export function icon(name, cls = '') {
   const span = document.createElement('span');

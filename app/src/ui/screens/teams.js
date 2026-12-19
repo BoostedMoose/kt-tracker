@@ -1,3 +1,7 @@
-// Kill teams area (roster list, editor, import). Owner: roster workstream.
-// Export every screen of this area here; registering the id/path 'teams' replaces the placeholder.
-export const teamsScreens = [];
+// Kill teams area (roster list, team editor, operative editor, import/export). Owner: roster workstream.
+// Teams are user data on this device only (decision D5); storage and validation live in core/roster.js.
+import { teamListScreen } from '../roster/list-view.js';
+import { teamEditorScreen } from '../roster/team-editor.js';
+import { operativeEditorScreen } from '../roster/operative-editor.js';
+
+export const teamsScreens = [teamListScreen, teamEditorScreen, operativeEditorScreen];

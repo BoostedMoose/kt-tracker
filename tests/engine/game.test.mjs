@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   createGame, reduce, availableActions, effectiveApl, effectiveMove, isInjured, hitWorsening,
-  counteractCandidates, turnKind, opTotal, primaryBonus, totalVp, killGrade, initiativeDecider,
+  counteractCandidates, turnKind, opTotal, primaryBonus, totalVp, killGrade, initiativeDecider, readyCpGains,
 } from '../../app/src/engine/game.js';
 
 const core = JSON.parse(readFileSync(new URL('../../app/data/packs/core.json', import.meta.url), 'utf8')).collections;
@@ -84,6 +84,14 @@ describe('strategy phase', () => {
     s = run(s, { type: 'initiative/set', player: 'B' }, { type: 'strategy/ready' });
     assert.equal(s.players.B.cp, 3 + 1);
     assert.equal(s.players.A.cp, 3 + 2);
+  });
+  it('readyCpGains previews exactly what the Ready step grants (UI shows it before the tap)', () => {
+    let s = run(newGame(), { type: 'game/begin' }, { type: 'initiative/set', player: 'B' });
+    assert.deepEqual(readyCpGains(s, ctx), { A: 1, B: 1 });
+    s = run(s, { type: 'strategy/ready' }, { type: 'gambit/pass', player: 'B' }, { type: 'gambit/pass', player: 'A' });
+    s = activate(s, 'b1'); s = activate(s, 'a1'); s = activate(s, 'b2'); s = activate(s, 'a2');
+    s = run(s, { type: 'tp/end' }, { type: 'initiative/set', player: 'A' });
+    assert.deepEqual(readyCpGains(s, ctx), { A: 1, B: 2 });
   });
   it('readies all non-incapacitated operatives', () => {
     let s = toFirefight(newGame());

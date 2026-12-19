@@ -75,3 +75,17 @@ Things only the players can do or know (rolls, the roll-off winner's choice, whi
 Kill Op) are always explicit actions or fields. Automatic bookkeeping (CP gain, initiative cards gained, Kill Op VP per new
 grade, primary op bonus, VP caps) is applied by the engine and logged.
 Why: rule 3 (no silent decisions) and safe saves/undo across pack updates.
+
+## D10: Kill teams live in IndexedDB, outside the undo store (2026-12-19)
+Context: a full KTDash import is several MB; the store persists its undo history.
+Decision: teams are records in the kv `teams` store (`core/roster.js`). Roster edits have their own per-team undo for the
+session (in-page bar, 50 steps); deleting a team/operative offers "Rückgängig" in a toast; replacing an imported pack asks
+first. A started game copies both teams into the game slice (`rosters`), so later roster edits never change a running game.
+Why: keeps the global undo history small and fast, and saved games stable.
+
+## D11: Situation answers are valid until the next action (2026-12-19)
+Context: D9 has the player answer positional questions. A move can change them (e.g. now within enemy control range).
+Decision: the game screen keeps the answers only until the next action of the activation, then asks again. Negated
+conditions are asked as the plain question ("In Kontrollreichweite eines Feindes?") and the action is allowed only for the
+required answer. Only complete teams (no roster errors) can be picked in the new-game wizard.
+Why: accuracy beats convenience (golden rule 1); a stale answer could allow an illegal action.

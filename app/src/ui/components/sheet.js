@@ -12,10 +12,19 @@ import { t } from '../../core/i18n.js';
 const stack = [];
 let ignorePops = 0;
 let popListening = false;
+// history.back() is async and Chrome fixes its target entry when it is called. A sheet opened while such a back is
+// still pending must not push its entry yet, or the pending back lands below it and the sheet's own close later
+// goes one entry too far (e.g. out of the game screen). Such sheets wait here and push once the back has landed.
+const awaitingPush = [];
+const pushEntry = (sheet) => {
+  history.pushState({ ktSheet: true }, '', location.href);
+  sheet.pushed = true;
+};
 
 function onPop() {
   if (ignorePops > 0) {
     ignorePops--;
+    if (ignorePops === 0) for (const s of awaitingPush.splice(0)) pushEntry(s);
     return;
   }
   const top = stack[stack.length - 1];
@@ -82,7 +91,9 @@ export function openSheet({ title, content, footer, onClose, className } = {}) {
       const remove = () => root.remove();
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) remove();
       else setTimeout(remove, 180);
-      if (reason !== 'popstate' && reason !== 'navigate') {
+      const waiting = awaitingPush.indexOf(sheet);
+      if (waiting >= 0) awaitingPush.splice(waiting, 1); // never pushed: nothing to pop
+      else if (sheet.pushed && reason !== 'popstate' && reason !== 'navigate') {
         ignorePops++;
         history.back();
       }
@@ -97,7 +108,8 @@ export function openSheet({ title, content, footer, onClose, className } = {}) {
   if (typeof content === 'function') content(body, sheet);
   else if (content) body.append(content);
 
-  history.pushState({ ktSheet: true }, '', location.href);
+  if (ignorePops > 0) awaitingPush.push(sheet);
+  else pushEntry(sheet);
   stack.push(sheet);
   document.body.append(root);
   document.documentElement.classList.add('has-sheet');

@@ -1,0 +1,598 @@
+// Game screen: status strip, the current prompt (driven by engine nextPrompt), operatives, tools.
+// No rules logic here: availability, CP gain, alternation etc. all come from the engine.
+import { h, icon, fill, add, clear } from '../dom.js';
+import { t, i18n } from '../../core/i18n.js';
+import { renderMarkdown } from '../../core/markdown.js';
+import { getData } from '../../core/data-service.js';
+import { navigate, href } from '../router.js';
+import { ruleButton } from '../rule-view.js';
+import { openSheet } from '../components/sheet.js';
+import { toast } from '../components/toast.js';
+import { nextPrompt, availableActions, effectiveApl, effectiveMove, isInjured, initiativeDecider, other, requiredGambitsMissing, scoreOf, opsOf, readyCpGains } from '../../engine/game.js';
+import { ensureGameSlice, gameState, act, playerName, engineCtx } from './store.js';
+import { stepPanel, button, diceInput, secretGate, playerTag, radioList, checkList } from './parts.js';
+import { opsOverview, opCard, orderLabel, openOperativeSheet } from './ops.js';
+import { scoringPanel, scoreboard, resultView } from './score.js';
+
+const actionText = (pack, id, field = 'name') => i18n.text(pack, 'actions', id, field);
+const SHOOT_LIKE = new Set(['shoot', 'guard']);
+const FIGHT_LIKE = new Set(['fight', 'hatchway-fight', 'door-fight', 'bunker-fight']);
+
+/** Label for an engine availability reason / condition code; falls back to the raw code. */
+function reasonLabel(code) {
+  const [k, ...rest] = String(code).split(':');
+  const arg = rest.join(':');
+  if (k === 'exclusive-with') return t('game.reason.exclusiveWith', { action: actionText('core', arg) || arg });
+  if (k === 'not-before-tp') return t('game.reason.notBeforeTp', { n: arg });
+  if (k === 'requires') return t('game.reason.requires', { cond: condLabel(arg) });
+  const key = `game.reason.${k}`;
+  return i18n.has(key) ? t(key) : t('game.reason.forbiddenIf', { cond: condLabel(k) });
+}
+function condLabel(code) {
+  const neg = code.startsWith('not:');
+  const c = neg ? code.slice(4) : code;
+  const key = `game.cond.${c}`;
+  const base = i18n.has(key) ? t(key) : c.replace(/-/g, ' ');
+  return neg ? t('game.cond.negated', { cond: base }) : base;
+}
+
+/** Mission actions available to this player (crit op + own tac op), from the mission pack. */
+function missionActions(g, player) {
+  if (!g || g.mission === 'core') return [];
+  const list = getData()?.catalog.list(g.mission, 'actions') || [];
+  const e = g.engine;
+  return list.filter((a) => a.op === `critOps:${e.critOp}` || (e.players[player].tacOp && a.op === `tacOps:${e.players[player].tacOp}`)).map((a) => ({ ...a, _pack: g.mission }));
+}
+
+async function combatApi() {
+  try {
+    const m = await import('../combat/index.js');
+    return typeof m.openShootAssistant === 'function' ? m : null;
+  } catch {
+    return null;
+  }
+}
+
+export function renderPlay({ el, ctx }) {
+  ensureGameSlice();
+  // Situation answers (e.g. in enemy control range) are only valid until the next action: a move can change them.
+  const ui = { key: null, situation: {}, pickOp: null, pickOrder: null, adjust: {} };
+
+  const draw = () => {
+    const g = gameState();
+    if (!g) {
+      ctx.shell.setHeader({ title: t('game.play.title'), back: '/' });
+      return fill(el, h('div', { class: 'callout callout--info' }, h('p', {}, t('game.play.noGame')), h('a', { class: 'btn btn--primary', href: href('/game/new') }, icon('play'), t('home.newGame'))));
+    }
+    if (g.status === 'setup') return navigate('/game/new', { replace: true });
+    const e = g.engine;
+    const p = nextPrompt(e);
+    const key = `${e.tp}:${e.firefight?.active?.opId || e.firefight?.counteract?.opId || ''}:${e.firefight?.active?.actions.length ?? ''}`;
+    if (key !== ui.key) ui.situation = {};
+    ui.key = key;
+    ctx.shell.setHeader({ title: headerTitle(e), subtitle: [e.phase !== 'ended' ? t(`game.phase.${e.phase}`) : null, p.player ? t('game.play.turnOf', { name: playerName(e, p.player) }) : null].filter(Boolean).join(' · ') || null, back: '/', context: statusStrip(e) });
+    fill(el, 
+      h(
+        'div',
+        { class: 'stack game-screen' },
+        promptView(g, p),
+        toolsRow(g),
+        opsOverview(e),
+      ),
+    );
+  };
+
+  const headerTitle = (e) => {
+    if (e.phase === 'ended') return t('game.play.ended');
+    return t('game.play.header', { tp: e.tp, total: e.tpCount });
+  };
+
+  const statusStrip = (e) =>
+    h(
+      'div',
+      { class: 'status-strip' },
+      ['A', 'B'].map((p) =>
+        h(
+          'span',
+          { class: ['status-chip', p === 'A' ? 'player-a' : 'player-b', { 'has-initiative': e.initiative === p }] },
+          h('span', { class: 'status-chip__name' }, playerName(e, p)),
+          h('span', { class: 'status-chip__val', title: t('badge.cpLong', { n: e.players[p].cp }) }, t('game.play.cp', { n: e.players[p].cp })),
+          h('span', { class: 'status-chip__val' }, t('game.play.vp', { n: scoreOf(e, p, { includeBonus: e.phase === 'ended' }) })),
+          e.initiative === p ? h('span', { class: 'status-chip__init', title: t('game.play.initiative') }, '★') : null,
+        ),
+      ),
+    );
+
+  // ---------------------------------------------------------------------------------------------
+  function promptView(g, p) {
+    const e = g.engine;
+    switch (p.kind) {
+      case 'initiative-roll-off':
+        return coreInitiative(e);
+      case 'initiative-roll':
+        return stepPanel({
+          title: t('game.prompt.initiativeRoll'),
+          ruleRef: `${g.mission}/procedures:ao-initiative`,
+          rulePack: g.mission,
+          body: [diceInput({ labels: ['A', 'B'].map((x) => playerName(e, x)), onChange: ([A, B]) => act({ type: 'initiative/roll', rolls: { A, B } }, t('game.undo.initiativeRoll')) })],
+        });
+      case 'initiative-cards':
+        return initiativeCards(g, p);
+      case 'initiative-decide':
+        return stepPanel({
+          title: t('game.prompt.initiativeDecide', { name: playerName(e, p.player) }),
+          body: [h('p', {}, t('game.prompt.initiativeResult', { a: e.initRoll?.results.A, b: e.initRoll?.results.B }))],
+          actions: [
+            button(t('game.wizard.takeInitiative', { name: playerName(e, p.player) }), () => act({ type: 'initiative/set', player: p.player }, t('game.undo.initiative')), { primary: true }),
+            button(t('game.wizard.giveInitiative', { name: playerName(e, other(p.player)) }), () => act({ type: 'initiative/set', player: other(p.player) }, t('game.undo.initiative'))),
+          ],
+        });
+      case 'ready':
+        return readyPrompt(e);
+      case 'gambit':
+        return gambitPrompt(g, p);
+      case 'choose-operative':
+        return chooseOperative(e, p);
+      case 'activation':
+        return activationPrompt(g, p, false);
+      case 'counteract-offer':
+        return counteractOffer(e, p);
+      case 'counteract-action':
+        return activationPrompt(g, p, true);
+      case 'end-turning-point':
+        return stepPanel({
+          title: t('game.prompt.endTp', { tp: e.tp }),
+          ruleRef: 'core/procedures:turning-point',
+          body: [scoringPanel(e)],
+          actions: [button(p.last ? t('game.prompt.endGame') : t('game.prompt.endTpButton'), () => act({ type: 'tp/end' }, t('game.undo.tpEnd')), { primary: true })],
+        });
+      case 'game-over':
+        return resultView(e);
+      default:
+        return h('p', { class: 'muted' }, t('game.prompt.none'));
+    }
+  }
+
+  function coreInitiative(e) {
+    const panel = h('div');
+    const draw2 = (vals) => {
+      const body = [diceInput({ labels: ['A', 'B'].map((x) => playerName(e, x)), values: vals || [], onChange: (v) => draw2(v) })];
+      if (vals) {
+        const decider = initiativeDecider(vals[0], vals[1], e.initiative);
+        if (!decider) body.push(h('p', {}, t('game.wizard.tieReroll')));
+        else {
+          body.push(
+            h('p', {}, playerTag(e, decider), ' ', t('game.wizard.winnerDecides')),
+            h('div', { class: 'btn-row' }, button(t('game.wizard.takeInitiative', { name: playerName(e, decider) }), () => act({ type: 'initiative/set', player: decider, decidedBy: decider }, t('game.undo.initiative')), { primary: true }), button(t('game.wizard.giveInitiative', { name: playerName(e, other(decider)) }), () => act({ type: 'initiative/set', player: other(decider), decidedBy: decider }, t('game.undo.initiative')))),
+          );
+        }
+      }
+      fill(panel, stepPanel({ title: t('game.prompt.initiativeRoll'), ruleRef: 'core/procedures:strategy-phase', body }));
+    };
+    draw2(null);
+    return panel;
+  }
+
+  function initiativeCards(g, p) {
+    const e = g.engine;
+    const pl = e.players[p.player];
+    const cards = pl.initiativeCards;
+    const res = p.results;
+    const cardBtns = cards.map((c) => {
+      const eff = e.rules.initiative.cards[c] || {};
+      if (eff.reRollOwnDie) {
+        return button(t('game.prompt.cardReroll'), () => {
+          const s = openSheet({
+            title: t('game.prompt.cardReroll'),
+            content: (body) => add(body, diceInput({ labels: [playerName(e, p.player)], onChange: ([v]) => { s.close?.(); act({ type: 'initiative/card', player: p.player, cardId: c, roll: v }, t('game.undo.card')); } })),
+          });
+        });
+      }
+      const n = eff.modifyOwnResult;
+      return h('span', { class: 'btn-row' }, button(`+${n}`, () => act({ type: 'initiative/card', player: p.player, cardId: c, delta: n }, t('game.undo.card'))), button(`−${n}`, () => act({ type: 'initiative/card', player: p.player, cardId: c, delta: -n }, t('game.undo.card'))), h('span', { class: 'muted small' }, t('game.prompt.cardPm', { n })));
+    });
+    const adjust = p.canAdjust
+      ? h(
+          'details',
+          { class: 'adjust' },
+          h('summary', {}, t('game.prompt.teamRuleAdjust')),
+          ['A', 'B'].map((x) => {
+            const inp = h('input', { class: 'input input--num', type: 'number', value: res[x], 'aria-label': playerName(e, x) });
+            return h('div', { class: 'btn-row' }, playerTag(e, x), inp, button(t('common.confirm'), () => act({ type: 'initiative/adjust', player: x, result: Math.floor(Number(inp.value)), reason: 'team-rule' }, t('game.undo.initiativeAdjust')), { small: true }));
+          }),
+        )
+      : null;
+    return stepPanel({
+      title: t('game.prompt.initiativeCards', { name: playerName(e, p.player) }),
+      ruleRef: `${g.mission}/procedures:ao-initiative`,
+      rulePack: g.mission,
+      body: [
+        h('p', { class: 'initiative-standing' }, playerTag(e, 'A'), ` ${res.A} : ${res.B} `, playerTag(e, 'B'), p.standing.tie ? h('span', { class: 'muted small' }, ` · ${t('game.prompt.tieWinner', { name: playerName(e, p.standing.winner) })}`) : null),
+        cards.length ? h('div', { class: 'stack' }, cardBtns) : h('p', { class: 'muted' }, t('game.prompt.noCards')),
+        adjust,
+      ],
+      actions: [button(t('game.prompt.pass'), () => act({ type: 'initiative/pass', player: p.player }, t('game.undo.pass')))],
+    });
+  }
+
+  function readyPrompt(e) {
+    const gains = readyCpGains(e, engineCtx());
+    return stepPanel({
+      title: t('game.prompt.ready'),
+      ruleRef: 'core/procedures:strategy-phase',
+      body: [h('p', {}, t('game.prompt.readyHint')), h('ul', {}, ['A', 'B'].map((x) => h('li', {}, playerTag(e, x), ` +${t('badge.cp', { n: gains[x] })}`)))],
+      actions: [button(t('game.prompt.readyButton'), () => act({ type: 'strategy/ready' }, t('game.undo.ready')), { primary: true })],
+    });
+  }
+
+  function gambitPrompt(g, p) {
+    const e = g.engine;
+    const roster = g.rosters?.[p.player];
+    const pl = e.players[p.player];
+    const ploys = roster?.ploys?.strategy || [];
+    const req = p.required || [];
+    const body = [];
+    if (req.includes('primary-op')) {
+      body.push(
+        h('div', { class: 'callout callout--warn' }, h('p', {}, t('game.prompt.primaryRequired')), ruleButton(`${g.mission}/opTypes:primary-op`, { contextPack: g.mission })),
+        secretGate({
+          engine: e,
+          player: p.player,
+          content: (done) => {
+            let choice = null;
+            return h('div', { class: 'stack' }, radioList({ name: 'primary', value: null, onChange: (v) => (choice = v), items: ['crit', 'tac', 'kill'].map((k) => ({ value: k, label: t(`game.score.op.${k}`) })) }), button(t('game.secret.done'), () => (choice ? (done(), act({ type: 'gambit/use', player: p.player, gambitId: 'primary-op', op: choice, cp: 0 }, t('game.undo.primary'))) : toast(t('game.err.pickPrimary'), { tone: 'warn' })), { primary: true, iconName: 'lock' }));
+          },
+        }),
+      );
+    }
+    body.push(
+      ploys.length
+        ? h(
+            'div',
+            { class: 'ploy-list' },
+            ploys.map((pl2) => {
+              const used = pl.gambitsUsed.includes(pl2.id);
+              return h(
+                'div',
+                { class: ['ploy', { 'is-used': used }] },
+                h('details', {}, h('summary', {}, h('strong', {}, pl2.name), ` · ${t('badge.cp', { n: pl2.cp ?? 1 })}`), h('div', { class: 'prose', html: renderMarkdown(pl2.text || '') })),
+                button(used ? t('game.prompt.used') : t('game.prompt.use'), () => act({ type: 'gambit/use', player: p.player, gambitId: pl2.id, cp: pl2.cp ?? 1 }, t('game.undo.gambit', { name: pl2.name })), { small: true, disabled: used || pl.cp < (pl2.cp ?? 1) }),
+              );
+            }),
+          )
+        : h('p', { class: 'muted' }, t('game.prompt.noPloys')),
+      button(t('game.prompt.otherGambit'), () => act({ type: 'gambit/use', player: p.player, gambitId: `other-${e.log.length}`, cp: 0 }, t('game.undo.gambitOther')), { small: true }),
+    );
+    return stepPanel({
+      title: t('game.prompt.gambit', { name: playerName(e, p.player) }),
+      ruleRef: 'core/procedures:strategy-phase',
+      body,
+      actions: [button(t('game.prompt.pass'), () => act({ type: 'gambit/pass', player: p.player }, t('game.undo.pass')), { disabled: req.length > 0 })],
+    });
+  }
+
+  function chooseOperative(e, p) {
+    const ops = p.ready.map((id) => e.operatives[id]);
+    const picked = ui.pickOp && p.ready.includes(ui.pickOp) ? e.operatives[ui.pickOp] : null;
+    const body = [h('div', { class: 'ops-grid' }, ops.map((o) => opCard(e, o, { highlight: picked?.id === o.id, onClick: () => { ui.pickOp = o.id; ui.pickOrder = o.order; draw(); } })))];
+    if (picked) {
+      body.push(
+        h('h3', { class: 'section-title' }, t('game.prompt.orderFor', { name: picked.name })),
+        radioList({ name: 'order', value: ui.pickOrder, onChange: (v) => (ui.pickOrder = v), items: ['engage', 'conceal'].map((o) => ({ value: o, label: orderLabel(o), hint: i18n.text('core', 'orders', o, 'short'), extra: ruleButton(`core/orders:${o}`) })) }),
+      );
+    }
+    return stepPanel({
+      title: t('game.prompt.chooseOperative', { name: playerName(e, p.player) }),
+      ruleRef: 'core/procedures:activation',
+      body,
+      actions: picked ? [button(t('game.prompt.activate'), () => { act({ type: 'activation/start', opId: picked.id, order: ui.pickOrder }, t('game.undo.activate', { name: picked.name })); ui.pickOp = null; }, { primary: true })] : [],
+    });
+  }
+
+  function counteractOffer(e, p) {
+    return stepPanel({
+      title: t('game.prompt.counteract', { name: playerName(e, p.player) }),
+      ruleRef: 'core/procedures:counteract',
+      body: [h('p', {}, t('game.prompt.counteractHint')), h('div', { class: 'ops-grid' }, p.candidates.map((id) => opCard(e, e.operatives[id], { onClick: () => act({ type: 'counteract/start', opId: id }, t('game.undo.counteract')) })))],
+      actions: [button(t('game.prompt.noCounteract'), () => act({ type: 'counteract/pass' }, t('game.undo.pass')))],
+    });
+  }
+
+  // --- activation / counteract ------------------------------------------------------------------
+  function activationPrompt(g, p, counteract) {
+    const e = g.engine;
+    const op = e.operatives[p.opId];
+    const run = counteract ? e.firefight.counteract : e.firefight.active;
+    const extra = missionActions(g, op.player);
+    const sit = ui.situation;
+    const opts = availableActions(e, engineCtx(), op.id, sit, { counteract, extraActions: extra });
+    const packOf = (id) => extra.find((x) => x.id === id)?._pack || 'core';
+    const done = run.actions.map((a) => actionText(packOf(a.id), a.id) || a.id);
+    const crQ = sit['in-enemy-control-range'];
+    const allowed = opts.filter((o) => o.allowed);
+    const blocked = opts.filter((o) => !o.allowed);
+    const body = [
+      opCard(e, op, {}),
+      h('p', { class: 'activation-meta' }, counteract ? t('game.prompt.counteractLimits') : t('game.prompt.apLeft', { n: p.apLeft, apl: effectiveApl(op) }), ' · ', t('game.prompt.move', { n: effectiveMove(op) }), isInjured(op) ? h('span', { class: 'badge badge--danger' }, t('game.op.injured')) : null),
+      done.length ? h('p', { class: 'muted small' }, t('game.prompt.done', { list: done.join(', ') })) : null,
+      h(
+        'div',
+        { class: 'situation' },
+        h('span', {}, t('game.cond.in-enemy-control-range'), ' ', ruleButton('core/concepts:control-range')),
+        h('span', { class: 'btn-row' }, button(t('common.yes'), () => { sit['in-enemy-control-range'] = true; draw(); }, { small: true, primary: crQ === true }), button(t('common.no'), () => { sit['in-enemy-control-range'] = false; draw(); }, { small: true, primary: crQ === false })),
+      ),
+      counteract && run.actions.length ? null : h('div', { class: 'action-list' }, allowed.map((o) => actionButton(g, op, o, packOf(o.id), counteract))),
+      blocked.length ? h('details', { class: 'blocked-actions' }, h('summary', {}, t('game.prompt.blocked', { n: blocked.length })), h('ul', {}, blocked.map((o) => h('li', {}, h('strong', {}, actionText(packOf(o.id), o.id) || o.id), ': ', o.reasons.map(reasonLabel).join('; '))))) : null,
+    ];
+    return stepPanel({
+      title: counteract ? t('game.prompt.counteracting', { name: op.name }) : t('game.prompt.activating', { name: op.name }),
+      ruleRef: counteract ? 'core/procedures:counteract' : 'core/procedures:activation',
+      body,
+      actions: [button(counteract ? t('game.prompt.endCounteract') : t('game.prompt.endActivation'), () => act({ type: counteract ? 'counteract/end' : 'activation/end' }, t('game.undo.endActivation', { name: op.name })), { primary: true })],
+    });
+  }
+
+  function actionButton(g, op, o, pack, counteract) {
+    const name = actionText(pack, o.id) || o.id;
+    const short = i18n.text(pack, 'actions', o.id, 'short');
+    return h(
+      'div',
+      { class: 'action-row' },
+      h(
+        'button',
+        { type: 'button', class: 'btn action-btn', onClick: () => performAction(g, op, o, pack, counteract) },
+        h('span', { class: 'action-btn__name' }, name),
+        h('span', { class: 'badge badge--brass' }, counteract ? t('game.prompt.free') : t('badge.ap', { n: o.reducedAp != null ? `${o.reducedAp}–${o.ap}` : o.ap })),
+        short && short !== 'short' ? h('span', { class: 'action-btn__short muted small' }, short) : null,
+        o.confirm.length ? h('span', { class: 'action-btn__confirm small' }, icon('alert'), t('game.prompt.needsConfirm')) : null,
+      ),
+      ruleButton(`${pack}/actions:${o.id}`, { contextPack: pack }),
+    );
+  }
+
+  async function performAction(g, op, o, pack, counteract) {
+    // 1. unanswered conditions → ask (never assumed)
+    if (o.confirm.length) {
+      const ok = await askConditions(o.confirm);
+      if (!ok) return;
+    }
+    // 2. AP cost choice for reducible actions (e.g. Breach with a breach marker)
+    let ap;
+    if (!counteract && o.reducedAp != null) {
+      ap = await askAp(o);
+      if (ap == null) return;
+    }
+    const type = counteract ? 'counteract/action' : 'activation/action';
+    const base = { type, actionId: o.id, situation: { ...ui.situation }, extraActions: missionActions(g, op.player), ...(ap != null ? { ap } : {}) };
+    const name = actionText(pack, o.id) || o.id;
+    // 3. shooting / fighting → combat assistant, then apply its outcome in the same undo step
+    if (SHOOT_LIKE.has(o.id) || FIGHT_LIKE.has(o.id)) {
+      const outcome = await runCombat(g, op, FIGHT_LIKE.has(o.id) ? 'fight' : 'shoot');
+      if (outcome === undefined) return; // cancelled
+      const follow = outcomeActions(g.engine, outcome);
+      const splash = await askSplash(g.engine, outcome, follow);
+      act([base, ...follow, ...splash], t('game.undo.action', { name }));
+      return;
+    }
+    act(base, t('game.undo.action', { name }));
+  }
+
+  /**
+   * Ask the player about table facts the engine cannot know. Each code is a condition, or 'not:<condition>' when the
+   * condition must be false. The plain question is always asked; answers go into ui.situation (valid until the next
+   * action) and the promise resolves true only if every answer allows the action.
+   */
+  function askConditions(codes) {
+    const items = codes.map((c) => (c.startsWith('not:') ? { cond: c.slice(4), need: false } : { cond: c, need: true }));
+    return new Promise((resolve) => {
+      const answers = {};
+      for (const it of items) if (ui.situation[it.cond] !== undefined) answers[it.cond] = ui.situation[it.cond];
+      let settled = false;
+      const s = openSheet({
+        title: t('game.prompt.confirmTitle'),
+        onClose: () => !settled && resolve(false),
+        content: (body) => {
+          const draw2 = () =>
+            fill(body,
+              h('p', { class: 'muted small' }, t('game.prompt.confirmHint')),
+              items.map(({ cond }) => h('div', { class: 'situation' }, h('span', {}, condLabel(cond)), h('span', { class: 'btn-row' }, button(t('common.yes'), () => { answers[cond] = true; draw2(); }, { small: true, primary: answers[cond] === true }), button(t('common.no'), () => { answers[cond] = false; draw2(); }, { small: true, primary: answers[cond] === false })))),
+              h(
+                'div',
+                { class: 'btn-row btn-row--end' },
+                button(t('common.confirm'), () => {
+                  if (items.some((it) => answers[it.cond] === undefined)) return toast(t('game.prompt.answerAll'), { tone: 'warn' });
+                  settled = true;
+                  s.close?.();
+                  Object.assign(ui.situation, answers);
+                  if (items.every((it) => answers[it.cond] === it.need)) resolve(true);
+                  else {
+                    toast(t('game.prompt.notAllowed'), { tone: 'warn' });
+                    resolve(false);
+                    draw(); // the action list now reflects the answers (blocked with its reason)
+                  }
+                }, { primary: true }),
+              ),
+            );
+          draw2();
+        },
+      });
+    });
+  }
+
+  function askAp(o) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const s = openSheet({
+        title: t('game.prompt.apChoice'),
+        onClose: () => !settled && resolve(null),
+        content: (body) =>
+          add(body, 
+            h('p', {}, t('game.prompt.apChoiceHint')),
+            h('ul', { class: 'muted small' }, (o.reducedBy || []).map((r) => h('li', {}, t(`game.reduce.${r.replace(/[:]/g, '-')}`)))),
+            h('div', { class: 'btn-row' }, button(t('badge.ap', { n: o.reducedAp }), () => { settled = true; s.close?.(); resolve(o.reducedAp); }, { primary: true }), button(t('badge.ap', { n: o.ap }), () => { settled = true; s.close?.(); resolve(o.ap); })),
+          ),
+      });
+    });
+  }
+
+  /** Returns the outcome (null = resolved manually without combat), or undefined when cancelled. */
+  async function runCombat(g, op, kind) {
+    const e = g.engine;
+    const enemies = opsOf(e, other(op.player));
+    const target = await pickTarget(e, enemies, kind);
+    if (!target) return undefined;
+    const api = await combatApi();
+    if (!api) {
+      toast(t('game.prompt.combatMissing'), { tone: 'warn' });
+      return null; // the player applies damage on the operative cards
+    }
+    const args = { ctx, cp: { A: e.players.A.cp, B: e.players.B.cp }, players: { A: playerName(e, 'A'), B: playerName(e, 'B') }, initiative: e.initiative };
+    const outcome =
+      kind === 'fight'
+        ? await api.openFightAssistant({ ...args, attacker: op, defender: target, injured: { attacker: isInjured(op), defender: isInjured(target) } })
+        : await api.openShootAssistant({ ...args, attacker: op, target, injured: { attacker: isInjured(op), target: isInjured(target) } });
+    return outcome === null ? undefined : outcome;
+  }
+
+  function pickTarget(e, enemies, kind) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const s = openSheet({
+        title: t(kind === 'fight' ? 'game.prompt.pickFightTarget' : 'game.prompt.pickShootTarget'),
+        onClose: () => !settled && resolve(null),
+        content: (body) => add(body, h('div', { class: 'ops-grid' }, enemies.map((o) => opCard(e, o, { onClick: () => { settled = true; s.close?.(); resolve(o); } })))),
+      });
+    });
+  }
+
+  /** Map a combat outcome to engine actions (damage, stun, Command Re-roll CP). */
+  /** Map a combat outcome to engine actions. Damage already includes Hot; the engine clamps wounds at 0. */
+  function outcomeActions(e, outcome) {
+    if (!outcome) return [];
+    const out = [];
+    const down = new Set();
+    for (const [opId, n] of Object.entries(outcome.damage || {})) {
+      if (!(n > 0) || !e.operatives[opId] || e.operatives[opId].incapacitated) continue;
+      out.push({ type: 'operative/damage', opId, amount: n, source: outcome.kind });
+      if (e.operatives[opId].wounds - n <= 0) down.add(opId);
+    }
+    // core/weaponRules:stun — an incapacitated operative gets no APL change
+    for (const opId of outcome.stunned || []) if (!down.has(opId)) out.push({ type: 'operative/apl-mod', opId, value: -1, expires: 'end-of-next-activation', source: 'stun' });
+    for (const [player, n] of Object.entries(outcome.commandRerolls || {})) for (let i = 0; i < n; i++) out.push({ type: 'ploy/firefight', player, ployId: 'command-re-roll', cp: 1 });
+    return out;
+  }
+
+  /**
+   * core/weaponRules:devastating with a distance: the players decide which other operatives are visible to and within
+   * the distance of the operative the damage came from. Returns extra damage actions (possibly none).
+   */
+  async function askSplash(e, outcome, follow) {
+    const entries = [outcome?.devastatingSplash].flat().filter(Boolean);
+    const out = [];
+    const taken = {};
+    for (const a of follow) if (a.type === 'operative/damage') taken[a.opId] = (taken[a.opId] || 0) + a.amount;
+    for (const sp of entries) {
+      const from = e.operatives[sp.from];
+      const candidates = Object.values(e.operatives).filter((o) => o.id !== sp.from && !o.incapacitated && o.wounds - (taken[o.id] || 0) > 0);
+      if (!candidates.length) continue;
+      const picked = await new Promise((resolve) => {
+        const sel = new Set();
+        let settled = false;
+        const s = openSheet({
+          title: t('game.prompt.splashTitle'),
+          onClose: () => !settled && resolve([]),
+          content: (body) => {
+            const draw2 = () =>
+              fill(body,
+                h('p', {}, t('game.prompt.splashHint', { n: sp.damage, distance: i18n.distance(sp.distance), name: from?.name || '' })),
+                ruleButton('core/weaponRules:devastating'),
+                checkList({ items: candidates.map((o) => ({ value: o.id, label: o.name, hint: playerName(e, o.player) })), selected: sel, onToggle: (v) => { sel.has(v) ? sel.delete(v) : sel.add(v); draw2(); } }),
+                h('div', { class: 'btn-row btn-row--end' }, button(sel.size ? t('game.prompt.splashApply', { n: sel.size }) : t('game.prompt.splashNone'), () => { settled = true; s.close?.(); resolve([...sel]); }, { primary: true })),
+              );
+            draw2();
+          },
+        });
+      });
+      for (const opId of picked) {
+        out.push({ type: 'operative/damage', opId, amount: sp.damage, source: 'devastating' });
+        taken[opId] = (taken[opId] || 0) + sp.damage;
+      }
+    }
+    return out;
+  }
+
+
+  // --- tools ------------------------------------------------------------------------------------
+  function toolsRow(g) {
+    const e = g.engine;
+    return h(
+      'div',
+      { class: 'btn-row game-tools' },
+      e.phase === 'firefight' ? button(t('game.tools.ploys'), () => ploySheet(g), { small: true, iconName: 'book' }) : null,
+      button(t('game.tools.score'), () => openSheet({ title: t('game.tools.score'), content: (b) => add(b, scoreboard(gameState().engine), h('h3', { class: 'section-title' }, t('game.tools.adjustVp')), scoringPanel(gameState().engine)) }), { small: true, iconName: 'skull' }),
+      button(t('game.tools.cp'), () => cpSheet(g), { small: true }),
+      button(t('game.tools.log'), () => openSheet({ title: t('game.tools.log'), content: (b) => add(b, logView(gameState().engine)) }), { small: true, iconName: 'data' }),
+    );
+  }
+
+  function ploySheet(g) {
+    const s = openSheet({
+      title: t('game.tools.ploys'),
+      content: (body) => {
+        const draw2 = () => {
+          const gg = gameState();
+          const e = gg.engine;
+          fill(body, 
+            ...['A', 'B'].map((p) => {
+              const used = e.players[p].firefightPloysUsed;
+              const ploys = gg.rosters?.[p]?.ploys?.firefight || [];
+              return h(
+                'div',
+                { class: ['ploy-group', p === 'A' ? 'player-a' : 'player-b'] },
+                h('h3', { class: 'section-title' }, playerTag(e, p), ` · ${t('game.play.cp', { n: e.players[p].cp })}`),
+                h('div', { class: 'ploy' }, h('span', {}, h('strong', {}, i18n.text('core', 'ploys', 'command-re-roll', 'name')), ` · ${t('badge.cp', { n: 1 })}`), ruleButton('core/ploys:command-re-roll'), button(t('game.prompt.use'), () => { act({ type: 'ploy/firefight', player: p, ployId: 'command-re-roll', cp: 1 }, t('game.undo.ploy')); draw2(); }, { small: true, disabled: e.players[p].cp < 1 })),
+                ploys.map((pl) =>
+                  h(
+                    'div',
+                    { class: ['ploy', { 'is-used': used.includes(pl.id) }] },
+                    h('details', {}, h('summary', {}, h('strong', {}, pl.name), ` · ${t('badge.cp', { n: pl.cp ?? 1 })}`), h('div', { class: 'prose', html: renderMarkdown(pl.text || '') })),
+                    button(used.includes(pl.id) ? t('game.prompt.used') : t('game.prompt.use'), () => { act({ type: 'ploy/firefight', player: p, ployId: pl.id, cp: pl.cp ?? 1 }, t('game.undo.ploy')); draw2(); }, { small: true, disabled: used.includes(pl.id) || e.players[p].cp < (pl.cp ?? 1) }),
+                  ),
+                ),
+              );
+            }),
+          );
+        };
+        draw2();
+      },
+    });
+    return s;
+  }
+
+  function cpSheet() {
+    openSheet({
+      title: t('game.tools.cp'),
+      content: (body) => {
+        const draw2 = () => {
+          const e = gameState().engine;
+          fill(body, 
+            h('p', { class: 'muted small' }, t('game.tools.cpHint')),
+            ...['A', 'B'].map((p) => h('div', { class: 'score-row' }, playerTag(e, p), h('span', { class: 'stepper' }, button('−', () => { act({ type: 'cp/adjust', player: p, amount: -1, reason: 'manual' }, t('game.undo.cp')); draw2(); }, { small: true }), h('span', { class: 'stepper__value' }, String(e.players[p].cp)), button('+', () => { act({ type: 'cp/adjust', player: p, amount: 1, reason: 'manual' }, t('game.undo.cp')); draw2(); }, { small: true })))),
+          );
+        };
+        draw2();
+      },
+    });
+  }
+
+  // The required TP1 primary op is logged as a gambit; show it as the secret choice it is.
+  const logKey = (x) => (x.type === 'gambit' && x.gambitId === 'primary-op' ? 'primary-op' : x.type);
+
+  function logView(e) {
+    const items = [...e.log].reverse().slice(0, 200);
+    return h('ol', { class: 'game-log', reversed: true }, items.map((x) => h('li', {}, h('span', { class: 'muted small' }, x.tp ? t('game.score.tpShort', { n: x.tp }) : t('game.phase.setup'), ' '), i18n.has(`game.log.${logKey(x)}`) ? t(`game.log.${logKey(x)}`, { ...x, name: x.opId ? e.operatives[x.opId]?.name : '', who: x.player ? playerName(e, x.player) : '' }) : x.type)));
+  }
+
+  draw();
+  ctx.onCleanup(ctx.store.subscribe(draw));
+}

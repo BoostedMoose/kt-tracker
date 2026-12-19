@@ -24,7 +24,9 @@
     "prev": "Back",
     "remove": "Remove",
     "loading": "Loading …",
-    "comingSoon": "coming soon"
+    "comingSoon": "coming soon",
+    "yes": "Yes",
+    "no": "No"
   },
   "toast": {
     "undone": "Undone: {label}",
@@ -70,9 +72,15 @@
     "searchLabel": "Search rules",
     "searchPlaceholder": "Search, e.g. cover, dash …",
     "clearSearch": "Clear search",
-    "results": { "one": "{count} result", "other": "{count} results" },
+    "results": {
+      "one": "{count} result",
+      "other": "{count} results"
+    },
     "noResults": "No results for “{q}”.",
-    "entries": { "one": "{count} entry", "other": "{count} entries" },
+    "entries": {
+      "one": "{count} entry",
+      "other": "{count} entries"
+    },
     "empty": "No entries.",
     "notFound": "This rule does not exist (any more): {ref}",
     "steps": "Sequence",
@@ -164,7 +172,10 @@
     "packImported": "Pack “{id}” imported.",
     "packReplaced": "Pack “{id}” updated.",
     "importFailed": "Import failed: {reason}",
-    "importWarnings": { "one": "{count} import notice", "other": "{count} import notices" },
+    "importWarnings": {
+      "one": "{count} import notice",
+      "other": "{count} import notices"
+    },
     "invalidJson": "The file is not valid JSON.",
     "state": "Game & settings",
     "stateHint": "Backup as a file. Your official texts are not included.",

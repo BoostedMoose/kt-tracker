@@ -38,3 +38,22 @@ Append one dated entry per work session: what changed, what's next, any blockers
   G7 (UI collection labels) added. My smoke check: dev server serves all files, all 95 relative imports resolve. 218 tests green.
 - Next (M4): new-game wizard driven by `nextPrompt()`, game screen (header strip, operative cards, action picker with
   situation questions), combat assistant on top of `combat.js`, scoreboard. Roster editor in parallel.
+
+## 2026-12-19 (M4: playable game, agents F/G/H integrated)
+- Lead: game UI in `app/src/ui/game/` (store slice with one-step undo per engine batch, new-game wizard driven by the pack's
+  setup sequence with secret pass-the-phone steps, game screen driven by `nextPrompt()`, operative cards and sheet,
+  scoring panel, scoreboard, result), `css/game.css`, `ui-game.json` (de complete, en complete).
+  Engine: `readyCpGains()` so the UI shows CP gains from pack data (no rules in UI). Decisions D10 (teams in IndexedDB),
+  D11 (situation answers valid until the next action; plain questions for negated conditions; only complete teams playable).
+- Agent F: roster editor (`/teams`, team/operative editors, weapon-rule picker, ktpack import/export, per-team undo).
+- Agent G: KTDash → ktpack adapter; full real data converts with 0 unknown weapon rules (local test, skipped without data).
+- Agent H: shoot/fight assistants (`app/src/ui/combat/`), physical + virtual dice, re-rolls, cover, allocation, Hot, Stun.
+  Game screen applies its outcome in the same undo step; Devastating splash asks which other operatives are affected.
+- Fixes found by a headless-Edge click-through (setup → 4 TPs → result, plus a full shot): native `replaceChildren`
+  stringified arrays (new `fill`/`add` helpers in dom.js); a sheet opened while a history.back() was pending left the game
+  screen on close (sheet.js now defers the push); weapon-rule chips showed "x" placeholders (reuse roster formatter);
+  double primary-op star; score table overflow at 390 px; untranslated setup log entries.
+- New test `tests/core/sw-shell.test.mjs`: every module and stylesheet must be precached (offline guard). SW version bumped.
+- OPEN_QUESTIONS: G8, R1–R4, K2–K4, C15–C17. Check: 370 tests green, validator 0 errors.
+- Next: Blast/Torrent secondary targets in the assistant; mission action limits (perTp/perBattle); tac op gambits;
+  commit the headless smoke driver as a harness tool; a11y/contrast pass; glossary collection.

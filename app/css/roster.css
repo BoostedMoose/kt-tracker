@@ -1,1 +1,693 @@
-/* roster area styles. Owner: roster workstream. Uses the tokens from app.css. */
+/* roster area styles (team list, team editor, operative editor). Owner: roster workstream. Uses the tokens from app.css. */
+
+.roster {
+  display: grid;
+  gap: var(--gap);
+}
+.roster-intro {
+  margin: 0;
+}
+.roster-report:empty,
+.roster-issues-box:empty {
+  display: none;
+}
+.roster-count {
+  margin-left: auto;
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+
+/* ---------- team list ---------- */
+.team-list,
+.op-list,
+.weapon-list,
+.rf-items,
+.wr-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.team-card {
+  display: flex;
+  align-items: stretch;
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--line), inset 3px 0 0 var(--brass);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+.team-card__main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 12px 8px 12px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+.team-card__main:active {
+  background: var(--surface-2);
+}
+.team-card__main:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--brass-strong);
+}
+.team-card__name {
+  font-size: 1.15rem;
+  color: var(--bone);
+}
+.team-card__meta {
+  margin: 0;
+  color: var(--bone-dim);
+  font-size: 0.9rem;
+}
+.team-card__credit {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.team-card__actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px;
+  border-left: 1px solid var(--line);
+}
+.roster-empty {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+}
+.roster-empty .panel__title {
+  justify-content: center;
+}
+.roster-empty__icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+  color: var(--brass);
+  background: var(--brass-tint);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.roster-empty__icon .icon {
+  width: 28px;
+  height: 28px;
+}
+
+/* primary actions stay in the bottom third, above the bottom nav */
+.roster-actions,
+.roster-undo {
+  position: sticky;
+  bottom: calc(var(--nav-h) + var(--safe-b) + 8px);
+  z-index: 5;
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px;
+  background: rgba(17, 17, 20, 0.96);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 -8px 20px rgba(0, 0, 0, 0.45);
+  clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+}
+.roster-actions__main {
+  width: 100%;
+}
+.roster-actions__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.roster-actions__row > * {
+  flex: 1 1 auto;
+}
+.roster-actions__row .btn {
+  width: 100%;
+  min-height: var(--tap);
+}
+.roster-undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+}
+.roster-undo .btn {
+  min-height: var(--tap);
+}
+
+/* ---------- issues ---------- */
+.roster-issues {
+  margin: 0;
+}
+.roster-issues__summary {
+  cursor: pointer;
+  list-style: none;
+  flex-wrap: wrap;
+  min-height: var(--tap);
+  margin: 0;
+}
+.roster-issues__summary::-webkit-details-marker {
+  display: none;
+}
+.roster-issues[open] .roster-issues__summary {
+  margin-bottom: 6px;
+}
+.roster-issues__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.issue {
+  display: grid;
+  gap: 1px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line-strong);
+  font-size: 0.9rem;
+}
+.issue--err {
+  border-left-color: var(--warn);
+}
+.issue__path {
+  font: 0.72rem/1.3 var(--font-mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- form fields ---------- */
+.rf {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  min-width: 0;
+}
+.rf-fieldset {
+  border: 0;
+  padding: 0;
+}
+.rf__label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0;
+  font: 700 0.78rem/1.2 var(--font-display);
+  font-stretch: condensed;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--bone-dim);
+}
+.rf__abbr {
+  font-size: 1rem;
+  color: var(--brass-strong);
+  letter-spacing: 0.04em;
+}
+.rf__long {
+  font-family: var(--font-body);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rf__input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--bone);
+  font-size: 1rem;
+}
+.rf__input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--brass-strong);
+}
+.rf__input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--warn), inset 3px 0 0 var(--warn);
+}
+.rf__input--num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  text-align: center;
+  padding: 8px 4px;
+  -moz-appearance: textfield;
+}
+.rf__input--num::-webkit-inner-spin-button,
+.rf__input--num::-webkit-outer-spin-button {
+  opacity: 0.6;
+}
+select.rf__input {
+  appearance: auto;
+}
+.rf__textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.45;
+}
+.rf__hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.rf__error {
+  margin: 0 0 8px;
+  color: var(--danger-text);
+  font-size: 0.9rem;
+}
+.rf-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+.rf-grid > .rf {
+  margin-bottom: 8px;
+}
+.rf-grid--2 {
+  grid-template-columns: 1fr 1fr;
+}
+.rf-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end; /* labels may wrap to two lines; inputs stay on one baseline */
+}
+.rf-grid--4 .rf__label {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.rf-grid--4 .rf__long {
+  display: block;
+  max-width: 100%;
+  font-size: 0.68rem;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.op-stats .rf__input--num {
+  font-size: 1.2rem;
+  min-height: 52px;
+}
+
+/* toggle switch */
+.rf-toggle__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  cursor: pointer;
+}
+.rf-toggle__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.rf-toggle__track {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: background var(--dur) var(--ease);
+}
+.rf-toggle__track::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  background: var(--bone-dim);
+  transition: transform var(--dur) var(--ease);
+}
+.rf-toggle__input:checked + .rf-toggle__track {
+  background: var(--brass);
+}
+.rf-toggle__input:checked + .rf-toggle__track::after {
+  transform: translateX(20px);
+  background: var(--brass-ink);
+}
+.rf-toggle__input:focus-visible + .rf-toggle__track {
+  box-shadow: inset 0 0 0 2px var(--bone);
+}
+.rf-toggle__label {
+  font-weight: 600;
+}
+
+/* archetype chips */
+.rf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.rf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 6px 12px;
+  border: 0;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--bone-dim);
+  font-weight: 600;
+  clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+}
+.rf-chip.is-on {
+  background: var(--brass-tint);
+  box-shadow: inset 0 0 0 1px var(--brass);
+  color: var(--brass-strong);
+}
+.rf-chip:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--brass-strong);
+}
+
+/* segmented control (weapon type) */
+.rf-seg {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.rf-seg__btn {
+  flex: 1;
+  min-height: var(--tap);
+  border: 0;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--bone-dim);
+  font: 700 0.9rem/1 var(--font-display);
+  font-stretch: condensed;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.rf-seg__btn.is-on {
+  background: var(--brass);
+  color: var(--brass-ink);
+  box-shadow: none;
+}
+.rf-seg__btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--bone);
+}
+.rf-seg .badge {
+  margin-left: 8px;
+}
+
+/* ---------- collapsible sections ---------- */
+.roster-fold > .roster-fold__summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  cursor: pointer;
+  list-style: none;
+}
+.roster-fold > .roster-fold__summary::-webkit-details-marker {
+  display: none;
+}
+.roster-fold > .roster-fold__summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: 4px;
+  border-right: 2px solid var(--brass);
+  border-bottom: 2px solid var(--brass);
+  transform: rotate(45deg);
+  transition: transform var(--dur) var(--ease);
+}
+.roster-fold[open] > .roster-fold__summary::after {
+  transform: rotate(-135deg);
+}
+.roster-fold__summary .panel__title {
+  margin: 0;
+  flex: 1;
+}
+.roster-fold[open] > .roster-fold__summary {
+  margin-bottom: 8px;
+}
+
+/* ---------- item lists (abilities, actions, rules, ploys) ---------- */
+.rf-item {
+  padding: 10px 10px 4px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rf-item__head {
+  display: flex;
+  gap: 8px;
+}
+.rf-item__name {
+  flex: 1;
+}
+.rf-item__cost {
+  flex: 0 0 72px;
+}
+.rf-item__foot,
+.weapon__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rf-item__actions {
+  display: flex;
+  margin-left: auto;
+}
+.rf-items-wrap .btn-row {
+  margin-top: 8px;
+}
+
+/* ---------- operative rows ---------- */
+.op-row {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.op-row__main {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 10px 40px 8px 12px;
+  color: inherit;
+  text-decoration: none;
+  min-height: var(--tap);
+}
+.op-row__main:active {
+  background: var(--surface-3);
+}
+.op-row__main:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--brass-strong);
+}
+.op-row__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.op-row__stats {
+  font: 650 0.9rem/1.3 var(--font-display);
+  font-stretch: condensed;
+  letter-spacing: 0.03em;
+  color: var(--brass-strong);
+  font-variant-numeric: tabular-nums;
+}
+.op-row__meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.op-row__warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  color: var(--warn);
+}
+.op-row__warn .icon {
+  width: 1em;
+  height: 1em;
+}
+.op-row__chev {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.op-row__actions {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- weapons ---------- */
+.weapon {
+  padding: 10px 10px 4px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line), inset 3px 0 0 var(--line-strong);
+}
+.weapon--ranged {
+  box-shadow: inset 0 0 0 1px var(--line), inset 3px 0 0 var(--info);
+}
+.weapon--melee {
+  box-shadow: inset 0 0 0 1px var(--line), inset 3px 0 0 var(--brass);
+}
+.weapon__type {
+  margin-bottom: 10px;
+}
+.profile {
+  padding: 8px 0 4px;
+  border-top: 1px dashed var(--line-strong);
+}
+.profile__head {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.profile__name {
+  flex: 1;
+}
+
+/* weapon rule chips */
+.wr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.wr-chip {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 36px;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+}
+.wr-chip__main {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 4px 6px 4px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--bone);
+  font: 700 0.85rem/1.1 var(--font-display);
+  font-stretch: condensed;
+  letter-spacing: 0.03em;
+  text-align: left;
+}
+.wr-chip__main code {
+  font: 0.8rem var(--font-mono);
+}
+.wr-chip__main .icon {
+  width: 1em;
+  height: 1em;
+}
+button.wr-chip__main {
+  text-decoration: underline dotted var(--brass);
+  text-underline-offset: 3px;
+}
+button.wr-chip__main:focus-visible,
+.wr-chip__remove:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--brass-strong);
+}
+.wr-chip__remove {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 44px;
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+}
+.wr-chip__remove .icon {
+  width: 16px;
+  height: 16px;
+}
+.wr-chip--warn {
+  background: var(--warn-tint);
+  box-shadow: inset 0 0 0 1px var(--warn);
+}
+.wr-chip--warn .wr-chip__main {
+  color: var(--warn);
+}
+.wr-chip--custom {
+  box-shadow: inset 0 0 0 1px var(--info);
+}
+.wr-add {
+  min-height: var(--tap);
+}
+
+/* weapon rule picker sheet */
+.wr-list__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.wr-list__pick {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--bone);
+  text-align: left;
+}
+.wr-list__pick:active {
+  background: var(--surface-3);
+}
+.wr-list__pick:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--brass-strong);
+}
+.wr-list__name {
+  font-weight: 700;
+}
+.wr-list__item .rule-btn {
+  margin-right: 6px;
+  min-height: var(--tap);
+}
+.wr-params .btn-row {
+  justify-content: space-between;
+}
+
+@media (max-width: 359px) {
+  .rf-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .roster-actions__row .btn {
+    font-size: 0.78rem;
+    padding: 6px 8px;
+  }
+}
+@media (min-width: 560px) {
+  .roster-actions__row > * {
+    flex: 1 1 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-toggle__track,
+  .rf-toggle__track::after,
+  .roster-fold > .roster-fold__summary::after {
+    transition: none;
+  }
+}

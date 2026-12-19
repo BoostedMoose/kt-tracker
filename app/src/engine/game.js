@@ -36,29 +36,9 @@ export function createGame({ players, operatives, rules = null, skipSetup = fals
   const turningPoints = tpCount ?? r.tpCount ?? 4;
   const useSetup = !skipSetup && (r.sequence || []).length > 0;
   const ops = {};
-  for (const o of operatives) {
-    if (!PLAYERS.includes(o.player)) throw new Error(`operative ${o.id}: player must be A|B`);
+  for (const o of operatives || []) {
     if (ops[o.id]) throw new Error(`duplicate operative id ${o.id}`);
-    ops[o.id] = {
-      id: o.id,
-      player: o.player,
-      name: o.name,
-      stats: { ...o.stats },
-      weapons: clone(o.weapons || []),
-      keywords: [...(o.keywords || [])],
-      wounds: o.stats.wounds,
-      order: 'conceal', // core/procedures:game-sequence set-up-operatives → Conceal
-      ready: true,
-      incapacitated: false,
-      activations: 0,
-      counteractedTp: null,
-      guardInterruptTp: null,
-      onGuard: false,
-      carrying: null,
-      aplMods: [], // {value, expires:'end-of-next-activation'|'end-of-tp'|'manual', setAtActivation}
-      weaponUses: {},
-      killOpIgnore: !!o.killOpIgnore, // approved-ops killGrade excludeIgnoredForKillOp (team rules say which)
-    };
+    ops[o.id] = makeOperative(o);
   }
   const mk = (p) => ({
     name: players?.[p]?.name || '', // UI shows a localized fallback
@@ -88,6 +68,7 @@ export function createGame({ players, operatives, rules = null, skipSetup = fals
     killzoneTags: [...killzoneTags],
     critOp: null,
     dropZones: { A: null, B: null },
+    teams: { A: null, B: null }, // {id, name, faction, archetypes} from setup/team
     players: { A: mk('A'), B: mk('B') },
     operatives: ops,
     gambit: null, // {turn, passesInRow}
@@ -95,6 +76,56 @@ export function createGame({ players, operatives, rules = null, skipSetup = fals
     result: null,
     log: [],
   };
+}
+
+/** Operative state from roster data: { id, player, name, stats:{apl,move,save,wounds}, weapons, keywords, killOpIgnore? } */
+export function makeOperative(o) {
+  if (!PLAYERS.includes(o.player)) throw new Error(`operative ${o.id}: player must be A|B`);
+  const st = o.stats || {};
+  for (const k of ['apl', 'move', 'save', 'wounds']) if (!Number.isFinite(st[k])) throw new Error(`operative ${o.id}: stats.${k} must be a number`);
+  return {
+    id: o.id,
+    player: o.player,
+    name: o.name,
+    teamOpId: o.teamOpId ?? null, // id of the roster operative it came from
+    stats: { apl: st.apl, move: st.move, save: st.save, wounds: st.wounds },
+    weapons: clone(o.weapons || []),
+    keywords: [...(o.keywords || [])],
+    wounds: st.wounds,
+    order: 'conceal', // core/procedures:game-sequence set-up-operatives → Conceal
+    ready: true,
+    incapacitated: false,
+    activations: 0,
+    counteractedTp: null,
+    guardInterruptTp: null,
+    onGuard: false,
+    carrying: null,
+    aplMods: [], // {value, expires:'end-of-next-activation'|'end-of-tp'|'manual', setAtActivation}
+    weaponUses: {},
+    killOpIgnore: !!o.killOpIgnore, // approved-ops killGrade excludeIgnoredForKillOp (team rules say which)
+  };
+}
+
+/**
+ * core/procedures:game-sequence set-up-operatives (alternate "third-rounded-up", initiative first):
+ * players alternate setting up a third of their kill team (rounded up) until all are set up.
+ * @returns [{player, count}] in order
+ */
+export function deploymentPlan(s) {
+  const first = s.setupInitiative || s.initiative || 'A';
+  const left = { A: opsOf(s, 'A').length, B: opsOf(s, 'B').length };
+  const chunk = { A: Math.ceil(left.A / 3), B: Math.ceil(left.B / 3) };
+  const plan = [];
+  let p = first;
+  while (left.A + left.B > 0) {
+    if (left[p] > 0) {
+      const n = Math.min(chunk[p], left[p]);
+      plan.push({ player: p, count: n });
+      left[p] -= n;
+    }
+    p = other(p);
+  }
+  return plan;
 }
 
 /** Current setup step definition (from rules.sequence), or null. */
@@ -178,6 +209,8 @@ export function availableActions(s, ctx, opId, situation = {}, { counteract = fa
     const reasons = [];
     const confirm = [];
     const ap = a.ap ?? 1;
+    // approved-ops actions: tpMin (e.g. 2 = not in the first turning point)
+    if (a.tpMin && s.tp < a.tpMin) reasons.push(`not-before-tp:${a.tpMin}`);
     // core/concepts:action-restriction — same action once per activation (counteract is not an activation)
     if (!counteract && done.has(a.id)) reasons.push('already-performed');
     for (const ex of a.exclusiveWith || []) if (done.has(ex)) reasons.push(`exclusive-with:${ex}`);
@@ -341,6 +374,14 @@ function updateKillGrade(s, scorer) {
  * What the click-through UI should ask next. Pure; derived only from state.
  * @returns {{kind:string, player?:'A'|'B'|null, step?:object, [k:string]:any}}
  */
+/** CP each player gains in the Ready step of the current TP (core/procedures:strategy-phase, step ready). */
+export function readyCpGains(s, ctx) {
+  const cpRule = procStep(ctx, 'strategy-phase', 'ready')?.cp || { firstTp: { all: 1 }, laterTps: { initiative: 1, other: 2 } };
+  const out = {};
+  for (const p of PLAYERS) out[p] = s.tp === 1 ? cpRule.firstTp.all : p === s.initiative ? cpRule.laterTps.initiative : cpRule.laterTps.other;
+  return out;
+}
+
 export function nextPrompt(s) {
   if (s.phase === 'ended') return { kind: 'game-over', result: s.result };
   if (s.phase === 'setup') {
@@ -400,6 +441,28 @@ export function reduce(state, action, ctx) {
   switch (a.type) {
     // --- turning point flow -------------------------------------------------------------
     // --- setup sequence (rules.sequence: core/procedures:game-sequence or a mission replacement) ---
+    case 'setup/team': {
+      // select-kill-teams: team metadata only (the roster lives on-device, D5)
+      setupStep(s) || fail('not in setup');
+      if (!PLAYERS.includes(a.player)) fail('player must be A|B');
+      const tm = a.team || fail('team required');
+      s.teams[a.player] = { id: tm.id, name: tm.name, faction: tm.faction ?? null, archetypes: [...(tm.archetypes || [])] };
+      if (a.name !== undefined) s.players[a.player].name = a.name;
+      log(s, 'team', { player: a.player, team: tm.id });
+      return s;
+    }
+    case 'setup/operatives': {
+      // select-operatives (secret, revealed simultaneously): replaces that player's operatives
+      setupStep(s) || fail('not in setup');
+      if (!PLAYERS.includes(a.player)) fail('player must be A|B');
+      for (const id of Object.keys(s.operatives)) if (s.operatives[id].player === a.player) delete s.operatives[id];
+      for (const o of a.operatives || []) {
+        if (s.operatives[o.id]) fail(`duplicate operative id ${o.id}`);
+        s.operatives[o.id] = makeOperative({ ...o, player: a.player });
+      }
+      log(s, 'operatives', { player: a.player, count: (a.operatives || []).length, secret: true });
+      return s;
+    }
     case 'setup/killzone': {
       setupStep(s) || fail('not in setup');
       s.killzone = a.killzoneId;
@@ -453,6 +516,8 @@ export function reduce(state, action, ctx) {
       // completes the current setup step: checks what the step needs, applies its automatic effects
       const st = setupStep(s) || fail('not in setup');
       if (st.rollOff && !s.setupInitiative) fail('initiative must be decided first');
+      if (st.id === 'select-kill-teams' && PLAYERS.some((p) => !s.teams[p])) fail('both players must select a kill team');
+      if (st.id === 'select-operatives' && PLAYERS.some((p) => opsOf(s, p).length === 0)) fail('both players must select operatives');
       if (st.id === 'determine-crit-op' && !s.critOp) fail('crit op must be determined first');
       if (st.id === 'select-tac-op' && PLAYERS.some((p) => !s.players[p].tacOp)) fail('both players must select a tac op');
       if (st.choose === 'drop-zone' && PLAYERS.some((p) => s.dropZones[p] == null)) fail('drop zones must be selected first');
@@ -558,9 +623,9 @@ export function reduce(state, action, ctx) {
     case 'strategy/ready': {
       // core/procedures:strategy-phase ready — CP: TP1 all +1; later: initiative +1, other +2. Ready all.
       if (s.phase !== 'strategy' || s.step !== 'ready') fail('not in ready step');
-      const cpRule = procStep(ctx, 'strategy-phase', 'ready')?.cp || { firstTp: { all: 1 }, laterTps: { initiative: 1, other: 2 } };
+      const gains = readyCpGains(s, ctx);
       for (const p of PLAYERS) {
-        const gain = s.tp === 1 ? cpRule.firstTp.all : p === s.initiative ? cpRule.laterTps.initiative : cpRule.laterTps.other;
+        const gain = gains[p];
         s.players[p].cp += gain;
         log(s, 'cp-gain', { player: p, amount: gain });
       }

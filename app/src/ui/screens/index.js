@@ -5,12 +5,12 @@ import { registerScreen } from '../router.js';
 import { homeScreen } from './home.js';
 import { rulesIndexScreen, rulesListScreen, rulesDetailScreen } from './rules.js';
 import { settingsScreen } from './settings.js';
-import { newGamePlaceholder, gamePlaceholder, teamsPlaceholder, notFoundScreen } from './placeholder.js';
+import { notFoundScreen } from './placeholder.js';
 import { teamsScreens } from './teams.js';
 import { gameScreens } from './game.js';
 import { combatScreens } from './combat.js';
 
 export function registerAllScreens() {
-  const base = [homeScreen, rulesIndexScreen, rulesListScreen, rulesDetailScreen, settingsScreen, newGamePlaceholder, gamePlaceholder, teamsPlaceholder];
+  const base = [homeScreen, rulesIndexScreen, rulesListScreen, rulesDetailScreen, settingsScreen];
   for (const s of [...base, ...teamsScreens, ...gameScreens, ...combatScreens, notFoundScreen]) registerScreen(s);
 }

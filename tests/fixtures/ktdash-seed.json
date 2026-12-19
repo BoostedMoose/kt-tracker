@@ -1,0 +1,82 @@
+{
+  "factions": [
+    { "factionId": "FIK", "factionName": "Fiktiva", "description": "Erfundene Fraktion für Tests.", "seq": 1 }
+  ],
+  "killteams": [
+    {
+      "killteamId": "FIK-ROS", "factionId": "FIK", "seq": 1, "killteamName": "Rostgarde (fiktiv)",
+      "description": "Eine erfundene Truppe.\r\nNur für Tests.",
+      "composition": "Ein ROSTGARDE-Kill-Team besteht aus:\r\n\r\n- 1 ROSTHAUPTMANN\r\n- 5 ROSTGARDISTEN",
+      "archetypes": "Security/Seek And Destroy/Bogus", "userId": null, "isPublished": true, "defaultRosterId": null
+    },
+    {
+      "killteamId": "FIK-ENT", "factionId": "FIK", "seq": 2, "killteamName": "Entwurf (fiktiv)",
+      "description": "", "composition": "", "archetypes": "", "userId": null, "isPublished": false, "defaultRosterId": null
+    }
+  ],
+  "optypes": [
+    { "opTypeId": "FIK-ROS-HPT", "killteamId": "FIK-ROS", "seq": 1, "opTypeName": "Rosthauptmann",
+      "MOVE": "6\"", "APL": 3, "SAVE": "4+", "WOUNDS": 9, "keywords": "ROSTGARDE, FIKTIVA, LEADER, HAUPTMANN", "basesize": 32, "nameType": "X" },
+    { "opTypeId": "FIK-ROS-GRD", "killteamId": "FIK-ROS", "seq": 2, "opTypeName": "Rostgardist",
+      "MOVE": "5\"", "APL": 2, "SAVE": "5+", "WOUNDS": 7, "keywords": "ROSTGARDE,FIKTIVA, GARDIST", "basesize": 28, "nameType": "X" }
+  ],
+  "weapons": [
+    { "wepId": "FIK-ROS-HPT-SP", "opTypeId": "FIK-ROS-HPT", "seq": 2, "wepName": "Splitterpistole", "wepType": "R", "isDefault": true },
+    { "wepId": "FIK-ROS-HPT-KL", "opTypeId": "FIK-ROS-HPT", "seq": 1, "wepName": "Kettenklinge", "wepType": "M", "isDefault": false },
+    { "wepId": "FIK-ROS-HPT-DB", "opTypeId": "FIK-ROS-HPT", "seq": 3, "wepName": "Doppelbewaffnung", "wepType": "M", "isDefault": false },
+    { "wepId": "FIK-ROS-GRD-RW", "opTypeId": "FIK-ROS-GRD", "seq": 1, "wepName": "Rostwerfer", "wepType": "R", "isDefault": true },
+    { "wepId": "FIK-ROS-GRD-GR", "opTypeId": "FIK-ROS-GRD", "seq": 2, "wepName": "Rostgranate", "wepType": "E", "isDefault": false }
+  ],
+  "weaponprofiles": [
+    { "wepprofileId": "FIK-ROS-HPT-SP-1", "wepId": "FIK-ROS-HPT-SP", "seq": 1, "profileName": "Überladen",
+      "ATK": "4", "HIT": "3+", "DMG": "4/5", "WR": "Rng 8\", Hot, Lethal 5+, Prc1" },
+    { "wepprofileId": "FIK-ROS-HPT-SP-0", "wepId": "FIK-ROS-HPT-SP", "seq": 0, "profileName": "Standard",
+      "ATK": "4", "HIT": "3+", "DMG": "3/5", "WR": "Rng 8\", Prc1, Prc 1" },
+    { "wepprofileId": "FIK-ROS-HPT-KL-0", "wepId": "FIK-ROS-HPT-KL", "seq": 0, "profileName": "",
+      "ATK": "5", "HIT": "3+", "DMG": "4/6", "WR": "Rnd, Bal, *Rostfrass, Sev" },
+    { "wepprofileId": "FIK-ROS-HPT-DB-0", "wepId": "FIK-ROS-HPT-DB", "seq": 0, "profileName": "",
+      "ATK": "-", "HIT": "-", "DMG": "-", "WR": "Doppelt: Wähle eine andere Nahkampfwaffe, sie erhält Ceaseless, falls sie keine hat." },
+    { "wepprofileId": "FIK-ROS-GRD-RW-0", "wepId": "FIK-ROS-GRD-RW", "seq": 0, "profileName": "",
+      "ATK": "4", "HIT": "2+", "DMG": "3/3", "WR": "Rng 6\", Sat, Tor1\", 1\" Dev3, Hvy(Dash), *Rostfrass, Tor 0\", Psychic, Glut *, Wackelig 3" },
+    { "wepprofileId": "FIK-ROS-GRD-GR-0", "wepId": "FIK-ROS-GRD-GR", "seq": 0, "profileName": "",
+      "ATK": "4", "HIT": "3+", "DMG": "-", "WR": "Rng 6\", Blast 2\", Lim1, Sat" }
+  ],
+  "abilities": [
+    { "abilityId": "FIK-ROS-HPT-FR-RZ", "opTypeId": "FIK-ROS-HPT", "abilityName": "Rostzorn", "AP": null,
+      "description": "Einmal pro Wendepunkt darfst du einen Würfel neu werfen.", "isFactionRule": true },
+    { "abilityId": "FIK-ROS-GRD-FR-RZ", "opTypeId": "FIK-ROS-GRD", "abilityName": "Rostzorn", "AP": null,
+      "description": "Einmal pro Wendepunkt darfst du einen Würfel neu werfen.", "isFactionRule": true },
+    { "abilityId": "FIK-ROS-HPT-FR-SA", "opTypeId": "FIK-ROS-HPT", "abilityName": "Schrottsammeln", "AP": 1,
+      "description": "Lege einen Schrottmarker.", "isFactionRule": true },
+    { "abilityId": "FIK-ROS-GRD-FR-SA", "opTypeId": "FIK-ROS-GRD", "abilityName": "Schrottsammeln", "AP": 1,
+      "description": "Lege einen Schrottmarker.", "isFactionRule": true },
+    { "abilityId": "FIK-ROS-HPT-A-BF", "opTypeId": "FIK-ROS-HPT", "abilityName": "Befehl", "AP": 0,
+      "description": "Wähle einen <b>Befehl</b>:<ul><li>Vorwärts</li><li>Halten</li></ul>", "isFactionRule": false },
+    { "abilityId": "FIK-ROS-HPT-A-ZH", "opTypeId": "FIK-ROS-HPT", "abilityName": "Zäh", "AP": null,
+      "description": "Ignoriere den ersten Schaden.\r\n\r\n\r\nImmer.", "isFactionRule": false },
+    { "abilityId": "FIK-ROS-HPT-A-RF", "opTypeId": "FIK-ROS-HPT", "abilityName": "*Rostfrass", "AP": null,
+      "description": "Kritische Treffer verursachen 1 zusätzlichen Schaden.", "isFactionRule": false },
+    { "abilityId": "FIK-ROS-GRD-A-RF", "opTypeId": "FIK-ROS-GRD", "abilityName": "*Rostfrass", "AP": null,
+      "description": "Kritische Treffer verursachen 2 zusätzliche Schaden.", "isFactionRule": false },
+    { "abilityId": "FIK-ROS-GRD-A-BZ", "opTypeId": "FIK-ROS-GRD", "abilityName": "*Glut", "AP": null,
+      "description": "Das Ziel erhält einen Brandmarker.", "isFactionRule": false }
+  ],
+  "options": [
+    { "optionId": "FIK-ROS-GRD-O-1", "opTypeId": "FIK-ROS-GRD", "seq": 0, "optionName": "Zäher Gardist",
+      "description": "Plus 1 Lebenspunkt.", "effects": "W|+1" }
+  ],
+  "ploys": [
+    { "ployId": "FIK-ROS-F-RS", "killteamId": "FIK-ROS", "seq": 2, "ployType": "F", "ployName": "Rostschild", "description": "Ein erfundener Feuergefechtsploy.", "effects": "" },
+    { "ployId": "FIK-ROS-S-VO", "killteamId": "FIK-ROS", "seq": 1, "ployType": "S", "ployName": "Vorrücken", "description": "Ein erfundener Strategieploy.", "effects": "" }
+  ],
+  "equipments": [
+    { "eqId": "FIK-ROS-RK", "killteamId": "FIK-ROS", "seq": 1, "eqName": "Rostkette", "description": "Erfundene Ausrüstung.", "effects": "" },
+    { "eqId": "UNIVERSAL-UE-XX", "killteamId": "FIK-ROS", "seq": 2, "eqName": "Universalding (x1)", "description": "Sollte übersprungen werden.", "effects": "" }
+  ],
+  "weaponrules": [
+    { "code": "PRC_", "ruleName": "Piercing _", "description": "Glossartext." }
+  ],
+  "users": [ { "userId": "u1", "userName": "jemand-fiktiv" } ],
+  "rosters": [],
+  "ops": []
+}

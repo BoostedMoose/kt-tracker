@@ -28,7 +28,7 @@ Each item should be finishable in one focused work session. Split it if it isn't
 - [x] `en` texts for everything (may trail German)
 
 ## M3 Engine (pure, tested)
-- [ ] Game state model + serialization + undo stack
+- [x] Game state model + serialization + undo stack
 - [x] Setup sequence state machine driven by the mission pack's step list
 - [x] Turning point machine: initiative, ready, CP gain, strategic gambit alternation/passing, firefight alternation, counteract, end of TP
 - [x] Activation: order, AP budget with APL modifiers (cap rules), available actions filtered by conditions, action log
@@ -40,11 +40,11 @@ Each item should be finishable in one focused work session. Split it if it isn't
 ## M4 UI
 - [x] Shell: theme, layout, bottom nav, sheets/modals, store wiring, i18n loading, error boundary
 - [x] Home: new game / continue / rules / teams / settings (game/teams screens are placeholders until built)
-- [ ] Roster editor: kill team + operatives + weapons (manual entry with weapon-rule pickers) + JSON import
-- [ ] New-game wizard (click-through Approved Ops setup incl. secret selections)
-- [ ] Game screen: TP/phase header, both teams' operative cards, activation flow, action picker with rule hints
-- [ ] Combat assistant (shoot/fight) with step-by-step guidance
-- [ ] Scoreboard + end-of-game summary
+- [x] Roster editor: kill team + operatives + weapons (manual entry with weapon-rule pickers) + JSON import
+- [x] New-game wizard (click-through Approved Ops setup incl. secret selections)
+- [x] Game screen: TP/phase header, both teams' operative cards, activation flow, action picker with rule hints
+- [x] Combat assistant (shoot/fight) with step-by-step guidance
+- [x] Scoreboard + end-of-game summary
 - [x] Rules browser: search, categories, glossary, "unbestätigt" badges, source links
 - [x] Settings: language, dice mode (physical/virtual), import/export packs and saves, reset
 
@@ -54,7 +54,7 @@ Each item should be finishable in one focused work session. Split it if it isn't
 - [ ] Scripted playtest scenarios as engine tests (full game smoke)
 
 ## M6 Kill team data
-- [ ] Importer for the best community data format (see `docs/research/data-sources.md`)
+- [x] Importer for the best community data format (see `docs/research/data-sources.md`)
 - [ ] Faction rules / ploys / equipment per kill team surfaced in-game
 
 - [ ] Official-text overlay (D6): `kind: "overlay"` local-only packs, display swap + badge, excluded from exports

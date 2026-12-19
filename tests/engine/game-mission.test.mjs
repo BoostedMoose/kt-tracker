@@ -3,7 +3,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createGame, reduce, setupStep, initiativeStanding, killGradeOf, scoreOf, requiredGambitsMissing, nextPrompt } from '../../app/src/engine/game.js';
+import { createGame, reduce, setupStep, initiativeStanding, killGradeOf, scoreOf, requiredGambitsMissing, nextPrompt, deploymentPlan, availableActions } from '../../app/src/engine/game.js';
 import { missionRulesFromPack, coreRules, killGradeRow, killzoneTags } from '../../app/src/engine/game-rules.js';
 
 const load = (p) => JSON.parse(readFileSync(new URL(`../../app/data/packs/${p}.json`, import.meta.url), 'utf8')).collections;
@@ -20,6 +20,7 @@ const run = (s, ...actions) => actions.reduce((st, a) => reduce(st, a, ctx), s);
 function completeSetup(s, init = 'A') {
   while (setupStep(s)) {
     const st = setupStep(s);
+    if (st.id === 'select-kill-teams') s = run(s, { type: 'setup/team', player: 'A', team: { id: 'ta', name: 'Rostgarde (fiktiv)' } }, { type: 'setup/team', player: 'B', team: { id: 'tb', name: 'Knochenbande (fiktiv)' } });
     if (st.id === 'determine-killzone') s = run(s, { type: 'setup/killzone', killzoneId: 'volkus', map: 1 });
     if (st.id === 'determine-crit-op') s = run(s, { type: 'setup/crit-op', critOpId: 'secure' });
     if (st.rollOff) s = run(s, { type: 'setup/initiative', player: init });
@@ -104,6 +105,32 @@ describe('setup sequence (approved-ops procedures:ao-game-sequence)', () => {
     s = run(s, { type: 'setup/tac-op', player: 'A', tacOpId: 'scout-ahead' });
     assert.throws(() => run(s, { type: 'setup/next' }), /tac op/);
   });
+  it('kill teams must be chosen; operatives are selected during setup (secret) and replace earlier picks', () => {
+    let s = createGame({ players: {}, operatives: [], rules });
+    assert.throws(() => run(s, { type: 'setup/next' }), /kill team/);
+    s = run(s, { type: 'setup/team', player: 'A', team: { id: 'ta', name: 'Rostgarde (fiktiv)', archetypes: ['recon'] }, name: 'Alpha' },
+      { type: 'setup/team', player: 'B', team: { id: 'tb', name: 'Knochenbande (fiktiv)' } });
+    assert.equal(s.players.A.name, 'Alpha');
+    assert.deepEqual(s.teams.A.archetypes, ['recon']);
+    while (setupStep(s).id !== 'select-operatives') s = completeSetupStep(s);
+    assert.throws(() => run(s, { type: 'setup/next' }), /operatives/);
+    s = run(s, { type: 'setup/operatives', player: 'A', operatives: team('A', 3) }, { type: 'setup/operatives', player: 'B', operatives: team('B', 2) });
+    s = run(s, { type: 'setup/operatives', player: 'A', operatives: team('A', 4) });
+    assert.equal(Object.values(s.operatives).filter((o) => o.player === 'A').length, 4);
+    assert.throws(() => run(s, { type: 'setup/operatives', player: 'B', operatives: [op('a1', 'B')] }), /duplicate/);
+    assert.throws(() => run(s, { type: 'setup/operatives', player: 'B', operatives: [{ id: 'x', name: 'x', stats: { apl: 2 } }] }), /stats/);
+    s = run(s, { type: 'setup/next' });
+    assert.notEqual(setupStep(s).id, 'select-operatives');
+  });
+  it('deployment alternates thirds rounded up, initiative first (core set-up-operatives)', () => {
+    let s = createGame({ players: {}, operatives: [...team('A', 10), ...team('B', 6)], rules });
+    s = { ...s, setupInitiative: 'B' };
+    // A: ceil(10/3)=4 → 4,4,2 ; B: ceil(6/3)=2 → 2,2,2
+    assert.deepEqual(deploymentPlan(s), [
+      { player: 'B', count: 2 }, { player: 'A', count: 4 }, { player: 'B', count: 2 }, { player: 'A', count: 4 },
+      { player: 'B', count: 2 }, { player: 'A', count: 2 },
+    ]);
+  });
   it('killzone selection sets tags for killzone-scoped actions', () => {
     const s = completeSetup(newAoGame());
     assert.equal(s.killzone, 'volkus');
@@ -116,6 +143,7 @@ function completeSetupStep(s) {
   const st = setupStep(s);
   const idx = s.setup.index;
   let t = s;
+  if (st.id === 'select-kill-teams') t = run(t, { type: 'setup/team', player: 'A', team: { id: 'ta', name: 'x' } }, { type: 'setup/team', player: 'B', team: { id: 'tb', name: 'y' } });
   if (st.id === 'determine-killzone') t = run(t, { type: 'setup/killzone', killzoneId: 'volkus' });
   if (st.id === 'determine-crit-op') t = run(t, { type: 'setup/crit-op', critOpId: 'secure' });
   if (st.rollOff) t = run(t, { type: 'setup/initiative', player: 'A' });
@@ -220,6 +248,19 @@ describe('nextPrompt (click-through driver)', () => {
     assert.deepEqual(nextPrompt(s), { kind: 'activation', player: 'B', opId: 'b1', apLeft: 2 });
     s = run(s, { type: 'activation/end' }, { type: 'activation/start', opId: 'a1', order: 'engage' }, { type: 'activation/end' });
     assert.deepEqual(nextPrompt(s), { kind: 'end-turning-point', last: false });
+  });
+});
+
+describe('mission actions (approved-ops actions)', () => {
+  it('crit op actions are offered via extraActions and respect tpMin (not in TP1)', () => {
+    let s = quickInitiative(run(completeSetup(newAoGame()), { type: 'game/begin' }), { A: 6, B: 1 }, 'A');
+    s = run(s, { type: 'strategy/ready' }, { type: 'gambit/use', player: 'A', gambitId: 'primary-op', op: 'crit' },
+      { type: 'gambit/use', player: 'B', gambitId: 'primary-op', op: 'crit' }, { type: 'gambit/pass', player: 'A' }, { type: 'gambit/pass', player: 'B' },
+      { type: 'activation/start', opId: 'a1', order: 'engage' });
+    const extra = ao.actions.filter((a) => a.op === `critOps:${s.critOp}`);
+    assert.ok(extra.length > 0);
+    const opt = availableActions(s, ctx, 'a1', { 'in-enemy-control-range': false }, { extraActions: extra }).find((o) => o.id === extra[0].id);
+    assert.ok(opt.reasons.includes('not-before-tp:2'));
   });
 });
 

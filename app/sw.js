@@ -2,7 +2,7 @@
 //   shell (html/css/js/icons): cache-first, refreshed in the background (stale-while-revalidate)
 //   data (data/**/*.json):     network-first, cache fallback
 // Bump VERSION on release to drop old caches; the page then shows the "new version" toast.
-const VERSION = 'kt-2026-12-19.1';
+const VERSION = 'kt-2026-12-19.2';
 const SHELL_CACHE = `kt-shell-${VERSION}`;
 const DATA_CACHE = `kt-data-${VERSION}`;
 
@@ -50,6 +50,41 @@ const SHELL = [
   'src/core/settings.js',
   'src/core/store.js',
   'src/core/util.js',
+  'src/core/ktdash-rules.js',
+  'src/core/roster.js',
+  'src/engine/combat-allocation.js',
+  'src/engine/combat-fight.js',
+  'src/engine/combat-hot.js',
+  'src/engine/combat-pool.js',
+  'src/engine/combat-shoot.js',
+  'src/engine/combat.js',
+  'src/engine/dice.js',
+  'src/engine/game-rules.js',
+  'src/engine/game.js',
+  'src/engine/weapon-rules.js',
+  'src/ui/combat/fight.js',
+  'src/ui/combat/frame.js',
+  'src/ui/combat/icons.js',
+  'src/ui/combat/index.js',
+  'src/ui/combat/logic.js',
+  'src/ui/combat/shoot.js',
+  'src/ui/combat/steps.js',
+  'src/ui/combat/widgets.js',
+  'src/ui/game/ops.js',
+  'src/ui/game/parts.js',
+  'src/ui/game/play.js',
+  'src/ui/game/score.js',
+  'src/ui/game/store.js',
+  'src/ui/game/wizard.js',
+  'src/ui/roster/fields.js',
+  'src/ui/roster/icons.js',
+  'src/ui/roster/issues.js',
+  'src/ui/roster/items.js',
+  'src/ui/roster/list-view.js',
+  'src/ui/roster/operative-editor.js',
+  'src/ui/roster/session.js',
+  'src/ui/roster/team-editor.js',
+  'src/ui/roster/wr.js',
 ];
 
 const scopeUrl = (p) => new URL(p, self.registration.scope).href;
