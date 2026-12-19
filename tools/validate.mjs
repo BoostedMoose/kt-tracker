@@ -144,6 +144,20 @@ function validateData() {
             const m = `${rel(file)} ${coll}:${ent.id}: no ${loc} text (expected ${rel(locFile)} → ${coll}.${ent.id}.name)`;
             loc === defLocale ? err(m) : warn(m);
           }
+          // Sub-steps of procedures need their own texts: texts[coll][id].steps[stepId].name
+          if (Array.isArray(ent.steps)) {
+            const seenSteps = new Set();
+            for (const st of ent.steps) {
+              if (!st || typeof st.id !== 'string') { err(`${rel(file)} ${coll}:${ent.id}: step without id`); continue; }
+              if (seenSteps.has(st.id)) err(`${rel(file)} ${coll}:${ent.id}: duplicate step id "${st.id}"`);
+              seenSteps.add(st.id);
+              const stt = t?.steps?.[st.id];
+              if (!stt || typeof stt.name !== 'string' || !stt.name.trim()) {
+                const m = `${rel(file)} ${coll}:${ent.id}: step "${st.id}" has no ${loc} text (${coll}.${ent.id}.steps.${st.id}.name)`;
+                loc === defLocale ? err(m) : warn(m);
+              }
+            }
+          }
         }
       }
       if (texts) {

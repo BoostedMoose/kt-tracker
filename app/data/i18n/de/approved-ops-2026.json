@@ -1,0 +1,339 @@
+{
+  "procedures": {
+    "ao-game-sequence": {
+      "name": "Spielabfolge (Genehmigte Einsätze 2026)",
+      "short": "Gefecht vorbereiten → Kämpfer wählen → Kämpfer aufstellen → 4 Wendepunkte → Ende des Gefechts",
+      "text": "Die Spielabfolge von **Genehmigte Einsätze 2026** hat fünf Abschnitte: **Gefecht vorbereiten**, **Kämpfer wählen**, **Kämpfer aufstellen**, **Gefecht spielen** und **Ende des Gefechts**. Sie entspricht der Spielabfolge der Grundregeln, ergänzt um den gemeinsamen kritischen Einsatz, die Initiativekarten, den geheimen Geheimeinsatz und den Primäreinsatz.",
+      "steps": {
+        "select-kill-teams": { "name": "Kill Teams wählen", "text": "Jeder Spieler wählt sein Kill Team für das Gefecht." },
+        "determine-killzone": { "name": "Killzone und Missionskarte bestimmen", "text": "Legt die Killzone fest (Armageddon, Volkus, Gruftwelt oder – laut Turnierleitfaden – Makropolweite) und wählt eine ihrer **6 Missionskarten**, zufällig oder nach Absprache. Galgenschwärze und Bheta-Decima sind nicht mehr im Kartenset 2026, können aber mit älteren Karten weiter gespielt werden." },
+        "set-up-terrain": { "name": "Gelände aufbauen", "text": "Baut das Gelände wie auf der Missionskarte gezeigt auf. Legt für jedes Geländestück fest, welche Geländearten es hat (leicht, schwer, Aussichtspunkt usw.)." },
+        "determine-crit-op": { "name": "Kritischen Einsatz bestimmen", "text": "Bestimmt **einen gemeinsamen kritischen Einsatz** für beide Spieler – zufällig (1–9) oder nach Absprache. Bei Turnieren legt ihn die Turnierleitung pro Runde fest." },
+        "set-up-objectives": { "name": "Missionszielmarker aufstellen", "text": "Stellt die **3 Missionszielmarker** wie auf der Missionskarte gezeigt auf: Der Marker vollständig im Territorium eines Spielers ist **dessen Missionszielmarker**, der Marker auf der Mittellinie ist der **zentrale Missionszielmarker**. Alle Missionszielmarker stehen auf dem Killzone-Boden (Ausnahme: Killzone: Bheta-Decima). Führt danach die Aufstellungsregeln des kritischen Einsatzes aus (z. B. Freischaltmarker bei „Archäotech erschließen“)." },
+        "initiative": { "name": "Initiative bestimmen", "text": "Würfelt gegeneinander; **bei Gleichstand wird wiederholt**. Wer gewinnt, entscheidet, wer die Initiative hat." },
+        "select-drop-zone": { "name": "Landezone wählen", "text": "Der Spieler **mit der Initiative** wählt eine Landezone. Sein Gegner erhält die andere Landezone **und die Initiativekarte „Wiederholungswurf“**." },
+        "select-operatives": { "name": "Kämpfer wählen", "text": "Jeder Spieler wählt **geheim** seine Kämpfer gemäß den Auswahlregeln seines Kill Teams. Danach deckt ihr **gleichzeitig** auf." },
+        "select-equipment": { "name": "Ausrüstung wählen", "text": "Jeder Spieler wählt **geheim bis zu 4 Ausrüstungsoptionen**, jede Option höchstens einmal. Danach deckt ihr **gleichzeitig** auf." },
+        "gain-starting-cp": { "name": "Befehlspunkte erhalten", "text": "Jeder Spieler beginnt mit **2 BP**." },
+        "select-tac-op": { "name": "Geheimeinsatz wählen", "text": "Jeder Spieler wählt **geheim einen Geheimeinsatz** aus einem der **Archetypen seines Kill Teams** (Infiltration, Aufklärung, Sicherheit, Suchen & Zerstören). Er bleibt verdeckt, bis die Offenbaren-Bedingung auf der Karte eintritt." },
+        "set-up-equipment": { "name": "Ausrüstung aufstellen", "text": "Beginnend mit dem Spieler **mit der Initiative** stellt ihr abwechselnd Ausrüstung auf, die vor dem Gefecht aufgestellt wird – **Stück für Stück**, nicht Option für Option." },
+        "set-up-operatives": { "name": "Kämpfer aufstellen", "text": "Beginnend mit dem Spieler **mit der Initiative** stellt ihr abwechselnd **ein Drittel eures Kill Teams (aufgerundet)** auf. Jeder Kämpfer muss **vollständig innerhalb deiner Landezone** stehen und erhält den **Defensivbefehl**. Denkt an Teamregeln, die in diesem Schritt oder vor dem Gefecht wirken." },
+        "play-battle": { "name": "Gefecht spielen", "text": "Spielt **4 Wendepunkte**. Hat ein Spieler keine Kämpfer mehr in der Killzone, spielt ihr die restlichen Wendepunkte trotzdem zu Ende (Wertungen am Ende jedes Wendepunkts gelten weiter)." },
+        "end-battle-scoring": { "name": "Wertung am Ende des Gefechts", "text": "Das Gefecht endet nach dem vierten Wendepunkt. Handelt jetzt alle Wertungen „am Ende des Gefechts“ ab (kritischer Einsatz, Geheimeinsatz, Tötungseinsatz)." },
+        "reveal-primary-op": { "name": "Primäreinsatz aufdecken", "text": "Beide Spieler decken **gleichzeitig** ihren Primäreinsatz auf. Jeder erhält zusätzlich SP in Höhe der **Hälfte der SP aus diesem Einsatz, aufgerundet**." },
+        "determine-winner": { "name": "Sieger bestimmen", "text": "Wer die meisten SP hat, gewinnt. Bei Gleichstand endet das Gefecht **unentschieden**." }
+      }
+    },
+    "ao-turning-point": {
+      "name": "Wendepunkt (Genehmigte Einsätze)",
+      "short": "Initiative mit Karten → Bereit → Manöver → Gefechtsphase → Wertung",
+      "text": "Ein Wendepunkt läuft wie in den Grundregeln ab. Genehmigte Einsätze ersetzt den Schritt **Initiative** (in **jedem** Wendepunkt, auch im ersten) und verlangt im ersten Wendepunkt den **Primäreinsatz** als STRATEGISCHES MANÖVER. Im Schritt „Bereit“ und im Schritt „Manöver“ greifen zusätzlich Regeln der Einsätze.",
+      "steps": {
+        "initiative": { "name": "Initiative", "text": "Würfelt um die Initiative wie unter **Initiative (Genehmigte Einsätze)** beschrieben – mit Initiativekarten und ohne Wiederholung bei Gleichstand." },
+        "ready": { "name": "Bereit", "text": "Jeder Spieler erhält **1 BP**; ab dem zweiten Wendepunkt erhält der Spieler **ohne** Initiative stattdessen **2 BP**. Macht alle Kämpfer bereit. Danach greifen Regeln des kritischen Einsatzes für diesen Schritt (z. B. „Datengeister ausrichten“, „Codesequenz“)." },
+        "gambit": { "name": "Manöver", "text": "Beginnend mit dem Spieler mit der Initiative setzt ihr abwechselnd STRATEGISCHE MANÖVER ein oder passt, bis beide nacheinander passen. **Im ersten Wendepunkt muss jeder Spieler geheim seinen Primäreinsatz wählen.** Ab dem zweiten Wendepunkt haben manche Geheimeinsätze eigene STRATEGISCHE MANÖVER." },
+        "firefight": { "name": "Gefechtsphase", "text": "Abwechselnde Aktivierungen und Gegenmaßnahmen wie in den Grundregeln. Missionsspezifische Aktionen der Einsätze stehen hier zur Verfügung." },
+        "end-of-tp": { "name": "Ende des Wendepunkts", "text": "Handelt zuerst Regeln der Einsätze „am Ende des Wendepunkts“ ab (z. B. Weihen bei „Geweihter Boden“, Lahmlegen bei „Sabotage“, Codes einsammeln bei „Codesequenz“), dann die Wertungen. Beachtet die Höchstgrenze von 6 SP je Einsatz." }
+      }
+    },
+    "ao-initiative": {
+      "name": "Initiative (Genehmigte Einsätze)",
+      "short": "Jeden WP würfeln, Karten spielen, Gleichstand → wer die Initiative nicht hat",
+      "text": "In **jedem** Wendepunkt, **auch im ersten**, bestimmt ihr die Initiative so. Gleichstände werden **nicht** wiederholt.",
+      "steps": {
+        "roll": { "name": "Würfeln", "text": "Jeder Spieler wirft **einen W6**. Bei Gleichstand wird **nicht** neu gewürfelt." },
+        "team-rules": { "name": "Teamregeln", "text": "Regeln eurer Kill Teams, die das Würfeln gegeneinander beeinflussen, setzt ihr **vor** den Initiativekarten ein – beginnend mit dem Spieler, der gerade verliert." },
+        "play-cards": { "name": "Initiativekarten spielen", "text": "Beginnend mit dem **Verlierer** des Wurfs spielt ihr abwechselnd **eine Initiativekarte** oder passt, bis **beide nacheinander passen**. Eine Karte verändert nur **dein eigenes** Ergebnis. Wer gepasst hat, darf später noch spielen, wenn der Gegner zwischendurch eine Karte spielt." },
+        "determine-winner": { "name": "Sieger bestimmen", "text": "Das höhere Ergebnis gewinnt. **Gleichstand:** Es gewinnt der Spieler, der **im Moment nicht** die Initiative hat (im ersten Wendepunkt: wer sie nicht aus der Gefechtsvorbereitung hat)." },
+        "winner-decides": { "name": "Initiative festlegen", "text": "Der Gewinner entscheidet, wer in diesem Wendepunkt die Initiative hat." },
+        "gain-card": { "name": "Karte erhalten", "text": "Außer im vierten Wendepunkt erhält der **Verlierer des Wurfs** die Initiativekarte mit der Nummer des Wendepunkts: WP1 → **+1/−1**, WP2 → **+2/−2**, WP3 → **+3/−3**. Es zählt der Verlierer des Wurfs, **nicht** der Spieler ohne Initiative." }
+      }
+    }
+  },
+
+  "initiativeCards": {
+    "re-roll": { "name": "Initiativekarte „Wiederholungswurf“", "short": "Eigenen Initiativewurf wiederholen", "text": "Erhält der Spieler, der die Landezone **nicht** gewählt hat. Wiederhole deinen Initiativewurf. Hast du dein Ergebnis vorher schon verändert, ersetzt der neue Wurf **alle bisherigen Veränderungen**. Nach Gebrauch wohl abgelegt (unbestätigt)." },
+    "plus-minus-1": { "name": "Initiativekarte +1/−1", "short": "Eigenes Ergebnis um 1 erhöhen oder senken", "text": "Erhält der Verlierer des Initiativewurfs im **ersten** Wendepunkt. Erhöhe oder senke dein Ergebnis um 1; es darf über 6 und unter 1 gehen. Nach Gebrauch wohl abgelegt (unbestätigt)." },
+    "plus-minus-2": { "name": "Initiativekarte +2/−2", "short": "Eigenes Ergebnis um 2 erhöhen oder senken", "text": "Erhält der Verlierer des Initiativewurfs im **zweiten** Wendepunkt. Erhöhe oder senke dein Ergebnis um 2; es darf über 6 und unter 1 gehen (z. B. 5 → 3 oder 7). Nach Gebrauch wohl abgelegt (unbestätigt)." },
+    "plus-minus-3": { "name": "Initiativekarte +3/−3", "short": "Eigenes Ergebnis um 3 erhöhen oder senken", "text": "Erhält der Verlierer des Initiativewurfs im **dritten** Wendepunkt. Erhöhe oder senke dein Ergebnis um 3; es darf über 6 und unter 1 gehen. Nach Gebrauch wohl abgelegt (unbestätigt)." }
+  },
+
+  "opTypes": {
+    "crit-op": { "name": "Kritischer Einsatz", "short": "Gemeinsamer Einsatz um die Missionszielmarker, max. 6 SP", "text": "Beide Spieler spielen **denselben** kritischen Einsatz. Er bringt SP durch missionsspezifische Aktionen und die Kontrolle von Missionszielmarkern. Höchstens **6 SP** pro Spieler." },
+    "tac-op": { "name": "Geheimeinsatz", "short": "Geheim gewählt aus den eigenen Archetypen, max. 6 SP", "text": "Jeder Spieler wählt beim Kämpfer wählen **geheim** einen Geheimeinsatz aus einem Archetyp seines Kill Teams. Die Karte sagt, wann du ihn **offenbarst**. Höchstens **6 SP**." },
+    "kill-op": { "name": "Tötungseinsatz", "short": "SP für jede neue Tötungsstufe, max. 6 SP", "text": "Du beginnst ohne Tötungsstufe. Werden feindliche Kämpfer kampfunfähig, steigt deine Tötungsstufe (bis Stufe 5) gemäß der Tabelle; die Zeile richtet sich nach der **anfänglichen Anzahl feindlicher Kämpfer**.\n- Jedes Mal, wenn du eine **neue Tötungsstufe** erreichst: **1 SP**.\n- Am **Ende des Gefechts**: **1 SP**, wenn deine Tötungsstufe **höher** ist als die deines Gegners.\nKämpfer, die „für den Tötungseinsatz ignoriert“ werden (Teamregeln), zählen weder bei der Anfangszahl noch als kampfunfähig. Höchstens **6 SP**." },
+    "primary-op": { "name": "Primäreinsatz", "short": "Geheim in WP1: kritisch, Tötung oder geheim – Bonus = Hälfte aufgerundet", "text": "**Pflicht-STRATEGISCHES MANÖVER im ersten Wendepunkt:** Jeder Spieler wählt **geheim** einen Einsatz – kritischer Einsatz, Tötungseinsatz oder Geheimeinsatz (z. B. verdeckte Karte oder Würfel unter einem Becher). Am **Ende des Gefechts** deckt ihr **gleichzeitig** auf; jeder erhält zusätzlich SP in Höhe der **Hälfte seiner SP aus diesem Einsatz, aufgerundet** (0→0, 1–2→1, 3–4→2, 5–6→3)." }
+  },
+
+  "rules": {
+    "mission-action-defaults": { "name": "Missionsspezifische Aktionen", "short": "1 AP, nicht im ersten WP, nicht in feindlicher Kontrollreichweite", "text": "Sofern nicht anders angegeben, kosten die missionsspezifischen Aktionen der kritischen Einsätze **1 AP**, können **nicht im ersten Wendepunkt** und **nicht in Kontrollreichweite eines feindlichen Kämpfers** ausgeführt werden. Kontrollieren und Beanspruchen richten sich nach den Grundregeln für Marker." },
+    "vp-cap": { "name": "Höchstwert pro Einsatz", "short": "Max. 6 SP je Einsatz, insgesamt max. 21 SP", "text": "Jeder Spieler kann aus **jedem** Einsatz (kritischer Einsatz, Tötungseinsatz, Geheimeinsatz) **höchstens 6 SP** erhalten. Mit dem Primäreinsatz-Bonus (höchstens 3 SP) sind also höchstens **21 SP** möglich." },
+    "battle-length": { "name": "Dauer des Gefechts", "short": "4 Wendepunkte", "text": "Das Gefecht dauert **4 Wendepunkte**. Hat ein Spieler keine Kämpfer mehr in der Killzone, spielt ihr die übrigen Wendepunkte dennoch zu Ende." },
+    "battle-result": { "name": "Ergebnis", "short": "Meiste SP gewinnt, Gleichstand = unentschieden", "text": "Wer am Ende die meisten SP hat, gewinnt. Bei Gleichstand ist das Gefecht **unentschieden**; es gibt keinen Tiebreaker innerhalb eines Spiels." },
+    "crit-op-rotation": { "name": "Auswahl kritischer Einsätze (Turnier)", "short": "Eine Gruppe pro Runde: 1/2/3 · 4/5/7 · 6/8/9", "text": "Der Turnierleitfaden empfiehlt, dass in einer Runde **alle denselben kritischen Einsatz** spielen. Für Abwechslung kann die Turnierleitung pro Runde eine dieser Gruppen ähnlicher Einsätze nutzen:\n- 1 Sichern, 2 Plündern, 3 Übertragung\n- 4 Datengeister ausrichten, 5 Geweihter Boden, 7 Signalimpuls\n- 6 Schlüssel entfernen, 8 Archäotech erschließen, 9 Codesequenz" },
+    "tournament-ranking": { "name": "Paarungen und Rangfolge (Turnier)", "short": "Siegesrate → Gegnerstärke → Primäreinsatz-SP", "text": "**Paarungen:** erst nach Siegesrate (Siege/Niederlagen/Unentschieden), dann nach Siegesreihe (wann gewonnen/verloren wurde), dann zufällig innerhalb gleicher Siegesrate.\n**Rangfolge:** erst Gesamtsiegesrate, dann Siegesrate der Gegner (relative Spielerstärke), dann die gesamten SP aus dem **Primäreinsatz-Bonus** aller Spiele.\nZwei Unentschieden sollten so viel wert sein wie ein Sieg und eine Niederlage." }
+  },
+
+  "killGrade": {
+    "kill-grade-table": { "name": "Tötungsstufen-Tabelle", "short": "Kampfunfähige Feinde je Stufe, nach Anfangszahl", "text": "Die Zeile richtet sich nach der **anfänglichen Anzahl feindlicher Kämpfer** (5–14). Die Werte geben an, wie viele feindliche Kämpfer **insgesamt** kampfunfähig sein müssen, um Stufe 1 bis 5 zu erreichen.\n**Unsicher:** Bei 6 feindlichen Kämpfern braucht Stufe 3 laut Transkription 2026 **3** kampfunfähige Kämpfer, laut älterer GW-Tabelle **4**. Die App verwendet 3." }
+  },
+
+  "archetypes": {
+    "infiltration": { "name": "Infiltration", "short": "Archetyp: Sabotage, Geräte, Pläne", "text": "Geheimeinsätze: Sabotage, Geräte platzieren, Feindpläne abfangen." },
+    "recon": { "name": "Aufklärung", "short": "Archetyp: Kundschaften, Leuchtsignal, Scannen", "text": "Geheimeinsätze: Vorauskundschaften, Leuchtsignal, Feindstellung scannen." },
+    "security": { "name": "Sicherheit", "short": "Archetyp: Sucher, Perimeter, Ritual", "text": "Geheimeinsätze: Sucher, Perimeter sichern, Ritual." },
+    "seek-and-destroy": { "name": "Suchen & Zerstören", "short": "Archetyp: Ziele, Blutriten, Trophäen", "text": "Geheimeinsätze: Zur Eliminierung markiert, Blutriten, Trophäen." }
+  },
+
+  "markers": {
+    "player-objective": { "name": "Missionszielmarker eines Spielers", "short": "Vollständig im Territorium dieses Spielers", "text": "Der Missionszielmarker, der vollständig im Territorium eines Spielers steht, ist **dessen Missionszielmarker** („dein“ bzw. „gegnerischer Missionszielmarker“)." },
+    "centre-objective": { "name": "Zentraler Missionszielmarker", "short": "Auf der Mittellinie", "text": "Der Missionszielmarker auf der Mittellinie." },
+    "key": { "name": "Schlüsselmarker", "short": "Schlüssel entfernen: getragener Missionsmarker", "text": "Missionsmarker aus „Schlüssel entfernen“. Nur befreundete Kämpfer können ihn mit **Marker aufsammeln** aufnehmen. Ein Kämpfer, der deinen Schlüssel trägt, kann **nicht Sprinten** und nicht entfernt und **weiter als 6 Zoll** entfernt wieder aufgestellt werden." },
+    "unlock-token": { "name": "Freischaltmarker", "short": "Archäotech erschließen", "text": "Startet auf dem eigenen Missionszielmarker des Spielers. Wird mit **Code eingeben** auf den zentralen oder den gegnerischen Missionszielmarker versetzt." },
+    "flare-site": { "name": "Leuchtsignal-Marker", "short": "Leuchtsignal: im gegnerischen Territorium", "text": "Missionsmarker aus „Leuchtsignal“. Jeder kann nur **einmal pro Gefecht** abgefeuert werden." },
+    "scanner": { "name": "Scanner-Marker", "short": "Feindstellung scannen: trägt Scanpunkte", "text": "Missionsmarker aus „Feindstellung scannen“. Erhält beim Platzieren Scanpunkte in Höhe der **Summe der unmodifizierten APG** feindlicher Kämpfer innerhalb von 4 Zoll." },
+    "ceremony": { "name": "Zeremonie-Marker", "short": "Blutriten: 3 Marker, geblutet/gesalbt", "text": "Die 3 Missionsmarker aus „Blutriten“. Sie können **geblutet** und danach **gesalbt** werden." },
+    "trophy": { "name": "Trophäenmarker", "short": "Trophäen: bis zu 6 pro Gefecht", "text": "Missionsmarker aus „Trophäen“, platziert bei kampfunfähigen feindlichen Kämpfern." },
+    "ritual-site": { "name": "Ritualstätte-Marker", "short": "Ritual: im gegnerischen Territorium", "text": "Missionsmarker aus „Ritual“, im zweiten Wendepunkt im gegnerischen Territorium platziert." },
+    "sabotage": { "name": "Sabotagemarker", "short": "Sabotage: max. 2, können lahmgelegt werden", "text": "Missionsmarker aus „Sabotage“. Kontrollieren feindliche Kämpfer einen davon am Ende eines Wendepunkts, ist er **lahmgelegt**, bis befreundete Kämpfer ihn wieder kontrollieren." },
+    "device": { "name": "Gerätemarker", "short": "Geräte platzieren: max. 2 im Spiel", "text": "Missionsmarker aus „Geräte platzieren“. **Jeder** Kämpfer kann ihn mit Marker aufsammeln aufnehmen; dadurch wird er **zerstört** (aus dem Gefecht entfernt)." },
+    "plan": { "name": "Planmarker", "short": "Feindpläne abfangen: wird getragen", "text": "Missionsmarker aus „Feindpläne abfangen“. Der aktive Kämpfer trägt ihn nach der Aktion. Am Ende des Wendepunkts werden alle Planmarker entfernt." }
+  },
+
+  "actions": {
+    "secure": { "name": "Sichern", "short": "1 AP · kontrollierten Missionszielmarker sichern", "text": "**Kritischer Einsatz: Sichern.** Ein Missionszielmarker, den der aktive Kämpfer kontrolliert, ist von deinem Kill Team **gesichert**, bis dein Gegner ihn sichert.\n**Nicht erlaubt:** im ersten Wendepunkt; in Kontrollreichweite eines feindlichen Kämpfers." },
+    "loot": { "name": "Plündern", "short": "1 AP · kontrollierten Missionszielmarker plündern", "text": "**Kritischer Einsatz: Plündern.** Ein Missionszielmarker, den der aktive Kämpfer kontrolliert, wird **geplündert**.\n**Nicht erlaubt:** im ersten Wendepunkt; in Kontrollreichweite eines feindlichen Kämpfers; wenn dieser Marker in diesem Wendepunkt schon geplündert wurde (von irgendeinem Spieler)." },
+    "initiate-transmission": { "name": "Übertragung starten", "short": "1 AP · Missionszielmarker sendet bis zum nächsten WP", "text": "**Kritischer Einsatz: Übertragung.** Ein Missionszielmarker, den der aktive Kämpfer kontrolliert, **sendet** bis zum Beginn des nächsten Wendepunkts.\n**Nicht erlaubt:** im ersten Wendepunkt; in Kontrollreichweite eines feindlichen Kämpfers." },
+    "convert-data-spirit": { "name": "Datengeist umwandeln", "short": "1 AP · Ausrichtung entfernen oder übernehmen", "text": "**Kritischer Einsatz: Datengeister ausrichten.** Wähle eins für einen Missionszielmarker, den der aktive Kämpfer kontrolliert:\n- Ist er auf deinen Gegner ausgerichtet, ist er **nicht mehr ausgerichtet**.\n- Ist er nicht ausgerichtet, ist er für diesen Wendepunkt **auf dein Kill Team ausgerichtet**.\n**Nicht erlaubt:** im ersten Wendepunkt; in Kontrollreichweite eines feindlichen Kämpfers." },
+    "desecrate": { "name": "Entweihen", "short": "1 AP · gegnerische Weihe entfernen", "text": "**Kritischer Einsatz: Geweihter Boden.** Ein Missionszielmarker, den der aktive Kämpfer kontrolliert und der **von deinem Gegner geweiht** ist, ist nicht mehr geweiht.\n**Nicht erlaubt:** im ersten Wendepunkt; wenn ein feindlicher Kämpfer diesen Marker beansprucht; in Kontrollreichweite eines feindlichen Kämpfers." },
+    "extract-key": { "name": "Schlüssel entfernen", "short": "1 AP · 1× pro Gefecht · Schlüssel am gegnerischen Marker aufnehmen", "text": "**Kritischer Einsatz: Schlüssel entfernen.** Kontrolliert der aktive Kämpfer den **Missionszielmarker deines Gegners**, trägt er nun **deinen Schlüsselmarker**. Ab dann können befreundete Kämpfer **Marker aufsammeln** an deinem Schlüssel ausführen.\n**Nicht erlaubt:** im ersten Wendepunkt; in Kontrollreichweite eines feindlichen Kämpfers; wenn ein befreundeter Kämpfer diese Aktion in diesem Gefecht schon ausgeführt hat." },
+    "direct-signal": { "name": "Signal lenken", "short": "1 AP · 1× pro WP · Missionszielmarker für diesen WP aktivieren", "text": "**Kritischer Einsatz: Signalimpuls.** Ein Missionszielmarker, den der aktive Kämpfer kontrolliert, ist für diesen Wendepunkt **aktiviert**.\n**Nicht erlaubt:** im ersten Wendepunkt; in Kontrollreichweite eines feindlichen Kämpfers; wenn ein befreundeter Kämpfer die Aktion in diesem Wendepunkt schon ausgeführt hat; wenn der Marker bereits aktiviert ist." },
+    "input-code": { "name": "Code eingeben", "short": "1 AP · Freischaltmarker zur Mitte oder zum Gegner versetzen", "text": "**Kritischer Einsatz: Archäotech erschließen.** Kontrolliert der aktive Kämpfer **deinen eigenen** Missionszielmarker, versetze deinen Freischaltmarker von dort auf den **zentralen** oder den **gegnerischen** Missionszielmarker.\n**Nicht erlaubt:** im ersten Wendepunkt; in Kontrollreichweite eines feindlichen Kämpfers." },
+    "flare": { "name": "Leuchtsignal abfeuern", "short": "1 AP · beanspruchten Leuchtsignal-Marker abfeuern", "text": "**Geheimeinsatz: Leuchtsignal.** Einer deiner Leuchtsignal-Marker, den der aktive Kämpfer **beansprucht**, wird **abgefeuert**.\n**Nicht erlaubt:** in Kontrollreichweite eines feindlichen Kämpfers; an einem Marker, der in diesem Gefecht schon abgefeuert wurde. (Kein WP1-Verbot auf der Karte, Marker gibt es aber erst ab dem zweiten Wendepunkt.)" },
+    "scan-enemies": { "name": "Feinde scannen", "short": "1 AP · max. 2× pro WP · Scanner-Marker platzieren", "text": "**Geheimeinsatz: Feindstellung scannen.** Platziere einen deiner Scanner-Marker in Kontrollreichweite des aktiven Kämpfers. Er erhält **Scanpunkte** in Höhe der **Summe der unmodifizierten APG** aller feindlichen Kämpfer **innerhalb von 4 Zoll** um ihn.\n**Nicht erlaubt:** im ersten Wendepunkt; in Kontrollreichweite eines feindlichen Kämpfers; innerhalb von 6 Zoll um einen anderen deiner Scanner-Marker; wenn befreundete Kämpfer die Aktion in diesem Wendepunkt schon zweimal ausgeführt haben." },
+    "blood-ritual": { "name": "Blutritual", "short": "1 AP · beanspruchten gebluteten Zeremonie-Marker salben", "text": "**Geheimeinsatz: Blutriten.** Einer deiner **gebluteten** Zeremonie-Marker, den der aktive Kämpfer **beansprucht**, ist zusätzlich **gesalbt**.\n**Nicht erlaubt:** in Kontrollreichweite eines feindlichen Kämpfers." },
+    "claim-trophy": { "name": "Trophäe nehmen", "short": "1 AP · kontrollierten Trophäenmarker entfernen", "text": "**Geheimeinsatz: Trophäen.** Entferne einen deiner Trophäenmarker, den der aktive Kämpfer **kontrolliert**.\n**Nicht erlaubt:** im ersten Wendepunkt; in Kontrollreichweite eines feindlichen Kämpfers." },
+    "sabotage": { "name": "Sabotieren", "short": "1 AP · max. 2× pro Gefecht · Sabotagemarker platzieren", "text": "**Geheimeinsatz: Sabotage.** Platziere einen deiner Sabotagemarker in Kontrollreichweite des aktiven Kämpfers, **vollständig im gegnerischen Territorium** und **innerhalb von 1 Zoll um schweres Gelände**. Er darf nicht am selben Geländestück liegen wie ein anderer deiner Sabotagemarker – in Beengter Umgebung (z. B. Gruftwelt) auch nicht im selben Raum.\n**Nicht erlaubt:** im ersten Wendepunkt; in Kontrollreichweite eines feindlichen Kämpfers; wenn befreundete Kämpfer die Aktion in diesem Gefecht schon zweimal ausgeführt haben." },
+    "place-device": { "name": "Gerät platzieren", "short": "1 AP · Gerätemarker platzieren (max. 2 im Spiel)", "text": "**Geheimeinsatz: Geräte platzieren.** Platziere einen deiner Gerätemarker in Kontrollreichweite des aktiven Kämpfers.\n**Nicht erlaubt:** im ersten Wendepunkt; in Kontrollreichweite eines feindlichen Kämpfers; wenn schon zwei deiner Gerätemarker in der Killzone sind oder getragen werden." },
+    "intercept-enemy-plans": { "name": "Feindpläne abfangen", "short": "1 AP · max. 2× pro WP · Feind innerhalb 3 Zoll abfangen", "text": "**Geheimeinsatz: Feindpläne abfangen.** Wähle einen feindlichen Kämpfer, der ein **gültiges Ziel** für den aktiven Kämpfer ist und sich **innerhalb von 3 Zoll** um ihn befindet. Er ist bis zum Ende des Wendepunkts **abgefangen**, und der aktive Kämpfer **trägt** nun einen deiner Planmarker.\n**Nicht erlaubt:** im ersten Wendepunkt; in Kontrollreichweite eines feindlichen Kämpfers; wenn der aktive Kämpfer schon einen Marker trägt; wenn befreundete Kämpfer die Aktion in diesem Wendepunkt schon zweimal ausgeführt haben; gegen einen bereits abgefangenen Kämpfer." }
+  },
+
+  "critOps": {
+    "secure": {
+      "name": "Sichern",
+      "short": "Missionszielmarker sichern – ab WP2 je 1 SP für ‚gesichert‘ und ‚mehr gesichert‘",
+      "text": "**Missionsspezifische Aktion:** Sichern (1 AP).\n**Siegespunkte am Ende jedes Wendepunkts nach dem ersten:**\n- **1 SP**, wenn dein Kill Team mindestens einen Missionszielmarker gesichert hat.\n- **1 SP**, wenn dein Kill Team **mehr** Missionszielmarker gesichert hat als dein Gegner.\nEin Marker bleibt gesichert, bis der Gegner ihn sichert.",
+      "scoring": {
+        "any-secured": { "name": "Mindestens ein Marker gesichert", "text": "Hat dein Kill Team mindestens einen Missionszielmarker gesichert?" },
+        "more-secured": { "name": "Mehr gesichert als der Gegner", "text": "Hat dein Kill Team mehr Missionszielmarker gesichert als dein Gegner?" }
+      }
+    },
+    "loot": {
+      "name": "Plündern",
+      "short": "1 SP pro Plündern, max. 2 SP pro WP",
+      "text": "**Missionsspezifische Aktion:** Plündern (1 AP). Jeder Missionszielmarker kann **pro Wendepunkt nur einmal** geplündert werden, egal von wem.\n**Siegespunkte:** Jedes Mal, wenn ein befreundeter Kämpfer Plündern ausführt: **1 SP**. Höchstens **2 SP pro Wendepunkt** aus diesem Einsatz.",
+      "scoring": {
+        "per-loot": { "name": "Geplündert", "text": "1 SP für jedes Plündern eines befreundeten Kämpfers (max. 2 SP pro Wendepunkt)." }
+      }
+    },
+    "transmission": {
+      "name": "Übertragung",
+      "short": "Sendende Marker kontrollieren – ab WP2 je 1 SP für ‚einen‘ und ‚mehr‘",
+      "text": "**Missionsspezifische Aktion:** Übertragung starten (1 AP). Der Marker sendet bis zum Beginn des nächsten Wendepunkts.\n**Siegespunkte am Ende jedes Wendepunkts nach dem ersten:**\n- **1 SP**, wenn befreundete Kämpfer einen sendenden Missionszielmarker kontrollieren.\n- **1 SP**, wenn sie **mehr** sendende Missionszielmarker kontrollieren als feindliche Kämpfer.",
+      "scoring": {
+        "control-transmitting": { "name": "Sendenden Marker kontrolliert", "text": "Kontrollieren befreundete Kämpfer mindestens einen sendenden Missionszielmarker?" },
+        "more-transmitting": { "name": "Mehr sendende Marker", "text": "Kontrollieren befreundete Kämpfer mehr sendende Missionszielmarker als feindliche Kämpfer?" }
+      }
+    },
+    "align-data-spirits": {
+      "name": "Datengeister ausrichten",
+      "short": "Im Schritt Bereit ausrichten – ab WP2 1 SP pro ausgerichtetem Marker, max. 2",
+      "text": "**Zusätzliche Regel:** Im Schritt „Bereit“ jeder Strategiephase **nach der ersten** ist jeder Missionszielmarker, den befreundete Kämpfer kontrollieren, für diesen Wendepunkt **auf dein Kill Team ausgerichtet**.\n**Missionsspezifische Aktion:** Datengeist umwandeln (1 AP).\n**Siegespunkte am Ende jedes Wendepunkts nach dem ersten:** **1 SP** für jeden Missionszielmarker, der auf dein Kill Team ausgerichtet ist – höchstens **2 SP pro Wendepunkt**.",
+      "scoring": {
+        "per-aligned": { "name": "Ausgerichtete Marker", "text": "1 SP pro Missionszielmarker, der auf dein Kill Team ausgerichtet ist (max. 2 SP)." }
+      }
+    },
+    "sacred-ground": {
+      "name": "Geweihter Boden",
+      "short": "Ab WP2 Marker weihen; SP pro geweihtem Marker und pro Entweihen",
+      "text": "**Zusätzliche Regel:** Am Ende jedes Wendepunkts **nach dem ersten** wird jeder Missionszielmarker, den befreundete Kämpfer kontrollieren und der noch nicht geweiht ist, **von dir geweiht**.\n**Missionsspezifische Aktion:** Entweihen (1 AP).\n**Siegespunkte:**\n- Am Ende jedes Wendepunkts, **nach dem Weihen**: **1 SP** für jeden Missionszielmarker, den befreundete Kämpfer kontrollieren und der von dir geweiht ist.\n- Jedes Mal, wenn ein befreundeter Kämpfer Entweihen ausführt: **1 SP**.",
+      "scoring": {
+        "per-consecrated": { "name": "Geweihte Marker kontrolliert", "text": "1 SP pro Missionszielmarker, den du kontrollierst und der von dir geweiht ist." },
+        "per-desecrate": { "name": "Entweiht", "text": "1 SP für jedes Entweihen eines befreundeten Kämpfers." }
+      }
+    },
+    "key-extraction": {
+      "name": "Schlüssel entfernen",
+      "short": "Schlüssel beim Gegner holen, Marker-Mehrheit ab WP2, Schlüssel am Ende halten",
+      "text": "**Missionsspezifische Aktion:** Schlüssel entfernen (1 AP, einmal pro Gefecht). Ein Kämpfer, der deinen Schlüssel trägt, kann **nicht Sprinten** und nicht entfernt und **weiter als 6 Zoll** entfernt wieder aufgestellt werden.\n**Siegespunkte:**\n- Am Ende jedes Wendepunkts nach dem ersten: **1 SP**, wenn befreundete Kämpfer **mehr** Missionszielmarker kontrollieren als feindliche Kämpfer.\n- Wenn ein befreundeter Kämpfer Schlüssel entfernen ausführt: **1 SP**.\n- Am Ende des Gefechts: Beanspruchen befreundete Kämpfer **deinen Schlüsselmarker** (oder, falls die Aktion nie ausgeführt wurde, den gegnerischen Missionszielmarker): **1 SP**; kontrollieren sie ihn: stattdessen **2 SP**.",
+      "scoring": {
+        "more-objectives": { "name": "Mehr Marker kontrolliert", "text": "Kontrollieren befreundete Kämpfer mehr Missionszielmarker als feindliche Kämpfer?" },
+        "on-extract": { "name": "Schlüssel entfernt", "text": "1 SP, wenn ein befreundeter Kämpfer Schlüssel entfernen ausführt." },
+        "hold-key": { "name": "Schlüssel am Ende", "text": "Kontrollieren befreundete Kämpfer deinen Schlüsselmarker (bzw. den gegnerischen Missionszielmarker, wenn nie entfernt): 2 SP. Beanspruchen sie ihn nur: 1 SP." }
+      }
+    },
+    "signal-pulse": {
+      "name": "Signalimpuls",
+      "short": "Signal lenken: 1–2 SP je nach Kontrolle; ab WP2 1 SP für aktivierten Marker",
+      "text": "**Missionsspezifische Aktion:** Signal lenken (1 AP, einmal pro Wendepunkt).\n**Siegespunkte:**\n- Wenn ein befreundeter Kämpfer Signal lenken ausführt: **1 SP**, wenn befreundete Kämpfer **2** Missionszielmarker kontrollieren; stattdessen **2 SP**, wenn sie **3** kontrollieren.\n- Am Ende jedes Wendepunkts nach dem ersten: **1 SP**, wenn befreundete Kämpfer einen **aktivierten** Missionszielmarker kontrollieren.\n**Offen:** Ob ein aktivierter Marker für beide Spieler gilt, ist nicht eindeutig; die App behandelt ihn als gemeinsamen Zustand.",
+      "scoring": {
+        "on-signal": { "name": "Signal gelenkt", "text": "Beim Signal lenken: 2 Missionszielmarker kontrolliert = 1 SP, 3 kontrolliert = 2 SP." },
+        "control-activated": { "name": "Aktivierten Marker kontrolliert", "text": "Kontrollieren befreundete Kämpfer einen aktivierten Missionszielmarker?" }
+      }
+    },
+    "unlock-archeotech": {
+      "name": "Archäotech erschließen",
+      "short": "Freischaltmarker versetzen und am Ende halten",
+      "text": "**Aufstellung:** Auf dem Missionszielmarker jedes Spielers liegt zu Beginn dessen **Freischaltmarker**.\n**Missionsspezifische Aktion:** Code eingeben (1 AP).\n**Siegespunkte:**\n- Am Ende jedes Wendepunkts nach dem ersten: **1 SP**, wenn befreundete Kämpfer **mehr** Missionszielmarker kontrollieren als feindliche Kämpfer.\n- Beim **ersten** Code eingeben eines befreundeten Kämpfers im Gefecht: **1 SP**, wenn der Marker auf den zentralen Missionszielmarker kam; **2 SP**, wenn auf den gegnerischen.\n- Am Ende des Gefechts: Kontrollieren befreundete Kämpfer den Missionszielmarker mit deinem Freischaltmarker: **2 SP** beim zentralen, **3 SP** beim gegnerischen.",
+      "scoring": {
+        "more-objectives": { "name": "Mehr Marker kontrolliert", "text": "Kontrollieren befreundete Kämpfer mehr Missionszielmarker als feindliche Kämpfer?" },
+        "first-input": { "name": "Erstes Code eingeben", "text": "Erstes Code eingeben im Gefecht: zentral = 1 SP, gegnerisch = 2 SP." },
+        "hold-token": { "name": "Freischaltmarker am Ende", "text": "Kontrollieren befreundete Kämpfer den Missionszielmarker mit deinem Freischaltmarker? Zentral = 2 SP, gegnerisch = 3 SP." }
+      }
+    },
+    "sequence-code": {
+      "name": "Codesequenz",
+      "short": "Codenummern sammeln – am Ende SP = längste lückenlose Folge",
+      "text": "**Zusätzliche Regel:** Im Schritt „Bereit“ jeder Strategiephase **nach der ersten** weist – beginnend mit dem Spieler mit der Initiative – jeder Spieler **seinem eigenen** Missionszielmarker eine **Codenummer (1–6)** zu; danach weist der Spieler **mit der Initiative** dem **zentralen** Missionszielmarker eine zu. Eine in diesem Wendepunkt schon vergebene Nummer kann nicht erneut gewählt werden.\nAm **Ende jedes Wendepunkts** fügst du die Codenummer jedes Missionszielmarkers, den befreundete Kämpfer kontrollieren, deiner **Codesequenz** hinzu; danach werden alle Codenummern von den Markern entfernt.\n**Siegespunkte am Ende des Gefechts:** Streiche doppelte Nummern, sortiere aufsteigend und erhalte SP in Höhe der **längsten lückenlosen Folge** (z. B. 1, 6, 4, 5, 5 → 1, 4, 5, 6 → Folge 4-5-6 = **3 SP**).",
+      "scoring": {
+        "longest-run": { "name": "Längste Folge", "text": "SP = Länge der längsten lückenlosen Zahlenfolge in deiner Codesequenz." }
+      }
+    }
+  },
+
+  "tacOps": {
+    "scout-ahead": {
+      "name": "Vorauskundschaften",
+      "short": "Aufklärung · 2 Späher tief im Feindgebiet, max. 2 SP pro WP",
+      "text": "**Offenbaren:** Wenn du das STRATEGISCHE MANÖVER dieses Einsatzes zum ersten Mal einsetzt.\n**STRATEGISCHES MANÖVER (jeder Wendepunkt nach dem ersten):** Wähle **3** befreundete Kämpfer (keine, die für den Tötungseinsatz ignoriert werden). Dein Gegner wählt **2** davon als deine **Späher** für diesen Wendepunkt. Sind nur noch 1–2 befreundete Kämpfer übrig, sind sie automatisch Späher.\n**Siegespunkte am Ende jedes Wendepunkts nach dem ersten:**\n- **1 SP**, wenn **beide** Späher vollständig im gegnerischen Territorium sind, nicht in Kontrollreichweite feindlicher Kämpfer und nicht innerhalb von 6 Zoll zueinander.\n- **1 SP** für jeden Späher **innerhalb von 4 Zoll um die gegnerische Landezone**, nicht in Kontrollreichweite feindlicher Kämpfer und nicht innerhalb von 6 Zoll um den anderen Späher.\nHöchstens **2 SP pro Wendepunkt**.",
+      "scoring": {
+        "both-scouts-deep": { "name": "Beide Späher im Feindgebiet", "text": "Sind beide Späher vollständig im gegnerischen Territorium, nicht in feindlicher Kontrollreichweite und weiter als 6 Zoll voneinander entfernt?" },
+        "scout-near-drop-zone": { "name": "Späher an der Landezone", "text": "Wie viele Späher sind innerhalb von 4 Zoll um die gegnerische Landezone, nicht in feindlicher Kontrollreichweite und nicht innerhalb von 6 Zoll um den anderen Späher?" }
+      }
+    },
+    "flare-signal": {
+      "name": "Leuchtsignal",
+      "short": "Aufklärung · Leuchtsignale im Feindgebiet abfeuern, max. 2 SP pro WP",
+      "text": "**Offenbaren:** Wenn du das STRATEGISCHE MANÖVER dieses Einsatzes zum ersten Mal einsetzt.\n**STRATEGISCHES MANÖVER (jeder Wendepunkt nach dem ersten):** Platziere **2** deiner Leuchtsignal-Marker, jeweils vollständig im gegnerischen Territorium, **weiter als 2 Zoll** von der Mittellinie und den neutralen Killzone-Kanten und **weiter als 3 Zoll** von deinen anderen Leuchtsignal-Markern.\n**Missionsspezifische Aktion:** Leuchtsignal abfeuern (1 AP).\n**Siegespunkte:** **1 SP** für jeden abgefeuerten Marker, höchstens **2 SP pro Wendepunkt**.",
+      "scoring": {
+        "per-flare": { "name": "Abgefeuert", "text": "1 SP für jeden abgefeuerten Leuchtsignal-Marker (max. 2 SP pro Wendepunkt)." }
+      }
+    },
+    "scan-enemy-position": {
+      "name": "Feindstellung scannen",
+      "short": "Aufklärung · Scanner nahe starker Feinde, 6+/8+ Scanpunkte",
+      "text": "**Offenbaren:** Wenn ein befreundeter Kämpfer zum ersten Mal Feinde scannen ausführt.\n**Missionsspezifische Aktion:** Feinde scannen (1 AP, max. 2× pro Wendepunkt).\n**Siegespunkte am Ende jedes Wendepunkts nach dem ersten:** Du kannst beliebige deiner Scanner-Marker entfernen, die befreundete Kämpfer **kontrollieren**. Haben die entfernten Marker zusammen **mindestens 6** Scanpunkte: **1 SP**; **mindestens 8**: stattdessen **2 SP**.",
+      "scoring": {
+        "remove-scanners": { "name": "Scanner einholen", "text": "Entferne kontrollierte Scanner-Marker. Summe der Scanpunkte: 6+ = 1 SP, 8+ = 2 SP." }
+      }
+    },
+    "targeted-for-elimination": {
+      "name": "Zur Eliminierung markiert",
+      "short": "Suchen & Zerstören · 1 SP pro ausgeschaltetem Ziel",
+      "text": "**Offenbaren:** Wenn du das STRATEGISCHE MANÖVER dieses Einsatzes zum ersten Mal einsetzt.\n**STRATEGISCHES MANÖVER (jeder Wendepunkt nach dem ersten):** Wähle **3** feindliche Kämpfer (keine, die für den Tötungseinsatz ignoriert werden). Dein Gegner wählt **2** davon als deine **Ziele** für diesen Wendepunkt. Sind nur 1–2 übrig, sind sie automatisch Ziele.\n**Siegespunkte:** **1 SP** jedes Mal, wenn ein befreundeter Kämpfer eines deiner Ziele dieses Wendepunkts kampfunfähig macht.",
+      "scoring": {
+        "per-target": { "name": "Ziel ausgeschaltet", "text": "1 SP, wenn ein befreundeter Kämpfer eines deiner Ziele dieses Wendepunkts kampfunfähig macht." }
+      }
+    },
+    "blood-rites": {
+      "name": "Blutriten",
+      "short": "Suchen & Zerstören · Zeremonie-Marker bluten und salben",
+      "text": "**Offenbaren:** Wenn du das STRATEGISCHE MANÖVER dieses Einsatzes zum ersten Mal einsetzt.\n**STRATEGISCHES MANÖVER (nur im zweiten Wendepunkt):** Platziere deine **3 Zeremonie-Marker** irgendwo in der Killzone, **nicht innerhalb von 4 Zoll** zueinander.\n**Zusätzliche Regel:** Jedes Mal, wenn ein feindlicher Kämpfer kampfunfähig wird, der nicht für den Tötungseinsatz ignoriert wird, wähle einen deiner **noch nicht gebluteten** Zeremonie-Marker **innerhalb von 3 Zoll** um ihn: Er ist nun **geblutet**.\n**Missionsspezifische Aktion:** Blutritual (1 AP).\n**Siegespunkte am Ende des Gefechts:** **1 SP** pro geblutetem Zeremonie-Marker, plus **1 SP** für jeden davon, der auch gesalbt ist.\n**Offen:** Die Transkription nennt bei der Wertung „Ritual“-Marker – vermutlich ein Fehler für Zeremonie-Marker.",
+      "scoring": {
+        "per-blooded": { "name": "Geblutete Marker", "text": "1 SP pro geblutetem Zeremonie-Marker." },
+        "per-anointed": { "name": "Gesalbte Marker", "text": "1 SP zusätzlich pro geblutetem Zeremonie-Marker, der auch gesalbt ist." }
+      }
+    },
+    "trophies": {
+      "name": "Trophäen",
+      "short": "Suchen & Zerstören · Trophäen platzieren und nehmen, max. 2 SP pro WP",
+      "text": "**Offenbaren:** Wenn du zum ersten Mal einen Trophäenmarker platzierst.\n**Zusätzliche Regel:** **Bis zu 6-mal pro Gefecht** kannst du, wenn ein feindlicher Kämpfer kampfunfähig wird, der nicht für den Tötungseinsatz ignoriert wird, einen deiner Trophäenmarker **in seiner Kontrollreichweite** platzieren, bevor er entfernt wird.\n**Missionsspezifische Aktion:** Trophäe nehmen (1 AP).\n**Siegespunkte:** **1 SP** jedes Mal, wenn ein befreundeter Kämpfer Trophäe nehmen ausführt – höchstens **2 SP pro Wendepunkt**.",
+      "scoring": {
+        "per-claim": { "name": "Trophäe genommen", "text": "1 SP für jedes Trophäe nehmen (max. 2 SP pro Wendepunkt)." }
+      }
+    },
+    "seekers": {
+      "name": "Sucher",
+      "short": "Sicherheit · 2 Sucher an verschiedenen Missionszielmarkern",
+      "text": "**Offenbaren:** Wenn du das STRATEGISCHE MANÖVER dieses Einsatzes zum ersten Mal einsetzt.\n**STRATEGISCHES MANÖVER (jeder Wendepunkt nach dem ersten):** Wähle **3** befreundete Kämpfer (keine, die für den Tötungseinsatz ignoriert werden). Dein Gegner wählt **2** davon als deine **Sucher** für diesen Wendepunkt. Sind nur 1–2 übrig, sind sie automatisch Sucher.\n**Siegespunkte am Ende jedes Wendepunkts:** **1 SP** für jeden Missionszielmarker, den mindestens einer deiner Sucher **beansprucht**, der **nicht in Kontrollreichweite feindlicher Kämpfer** ist. Für 2 SP müssen die Sucher also verschiedene Marker beanspruchen.",
+      "scoring": {
+        "per-objective": { "name": "Marker mit Sucher", "text": "Wie viele verschiedene Missionszielmarker beanspruchen deine Sucher, die nicht in feindlicher Kontrollreichweite sind? (0–2)" }
+      }
+    },
+    "secure-perimeter": {
+      "name": "Perimeter sichern",
+      "short": "Sicherheit · eigenes Gebiet frei, APG-Mehrheit an der Mittellinie",
+      "text": "**Offenbaren:** Als STRATEGISCHES MANÖVER im **zweiten** Wendepunkt (keine weitere Wirkung).\n**Siegespunkte am Ende jedes Wendepunkts nach dem ersten:**\n- **1 SP**, wenn **keine** feindlichen Kämpfer **vollständig in deinem Territorium** sind.\n- **1 SP**, wenn die **Gesamt-APG** deiner Kämpfer **innerhalb von 1 Zoll um die Mittellinie** höher ist als die der feindlichen Kämpfer.",
+      "scoring": {
+        "territory-clear": { "name": "Territorium frei", "text": "Ist kein feindlicher Kämpfer vollständig in deinem Territorium?" },
+        "centreline-apl": { "name": "Mittellinie gehalten", "text": "Ist die Gesamt-APG deiner Kämpfer innerhalb von 1 Zoll um die Mittellinie höher als die feindliche?" }
+      }
+    },
+    "ritual": {
+      "name": "Ritual",
+      "short": "Sicherheit · Ritualstätte im Feindgebiet halten",
+      "text": "**Offenbaren:** Wenn du das STRATEGISCHE MANÖVER dieses Einsatzes zum ersten Mal einsetzt.\n**STRATEGISCHES MANÖVER (zweiter Wendepunkt):** Platziere deinen **Ritualstätte-Marker** vollständig im **gegnerischen Territorium**, **nicht innerhalb von 5 Zoll** um eine neutrale Killzone-Kante.\n**Zusätzliche Regel:** Wenn du die Kontrolle über deine Ritualstätte bestimmst, **ignoriere deine Kämpfer, die in Kontrollreichweite feindlicher Kämpfer sind**. Dein Gegner bestimmt die Kontrolle normal.\n**Siegespunkte am Ende jedes Wendepunkts nach dem ersten:** **1 SP**, wenn du deine Ritualstätte kontrollierst; **1 SP** zusätzlich, wenn du sie kontrollierst **und kein feindlicher Kämpfer sie beansprucht**.",
+      "scoring": {
+        "control-site": { "name": "Ritualstätte kontrolliert", "text": "Kontrollierst du deine Ritualstätte (eigene Kämpfer in feindlicher Kontrollreichweite zählen nicht)?" },
+        "uncontested-site": { "name": "Unangefochten", "text": "Kontrollierst du sie und beansprucht kein feindlicher Kämpfer sie?" }
+      }
+    },
+    "sabotage": {
+      "name": "Sabotage",
+      "short": "Infiltration · 2 Sabotagemarker im Feindgebiet aktiv halten",
+      "text": "**Offenbaren:** Wenn ein befreundeter Kämpfer zum ersten Mal Sabotieren ausführt.\n**Missionsspezifische Aktion:** Sabotieren (1 AP, max. 2× pro Gefecht).\n**Zusätzliche Regel:** Am Ende jedes Wendepunkts ist jeder deiner Sabotagemarker, den **feindliche Kämpfer kontrollieren**, **lahmgelegt**, bis befreundete Kämpfer ihn wieder kontrollieren.\n**Siegespunkte am Ende jedes Wendepunkts nach dem ersten** (nach dem Prüfen auf Lahmlegen): **1 SP** für jeden deiner Sabotagemarker, der **nicht lahmgelegt** ist.",
+      "scoring": {
+        "per-active": { "name": "Aktive Sabotagemarker", "text": "1 SP pro eigenem Sabotagemarker, der nicht lahmgelegt ist." }
+      }
+    },
+    "place-devices": {
+      "name": "Geräte platzieren",
+      "short": "Infiltration · Geräte nahe Feinden an Missionszielmarkern",
+      "text": "**Offenbaren:** Wenn ein befreundeter Kämpfer zum ersten Mal Gerät platzieren ausführt.\n**Missionsspezifische Aktion:** Gerät platzieren (1 AP).\n**Zusätzliche Regel:** **Jeder** Kämpfer kann die Aktion **Marker aufsammeln** an deinen Gerätemarkern ausführen. Wird ein Gerätemarker aufgesammelt, ist er **zerstört** (entferne ihn aus dem Gefecht).\n**Siegespunkte am Ende jedes Wendepunkts nach dem ersten:** **1 SP** für jeden deiner Gerätemarker in der Killzone, der sich **innerhalb von 4 Zoll um einen feindlichen Kämpfer** befindet, der **einen Missionszielmarker beansprucht**. Derselbe feindliche Kämpfer zählt nicht für beide Geräte.",
+      "scoring": {
+        "per-device": { "name": "Geräte in Position", "text": "Wie viele deiner Gerätemarker sind innerhalb von 4 Zoll um je einen anderen feindlichen Kämpfer, der einen Missionszielmarker beansprucht? (0–2)" }
+      }
+    },
+    "intercept-enemy-plans": {
+      "name": "Feindpläne abfangen",
+      "short": "Infiltration · Planmarker abfangen und bis WP-Ende halten",
+      "text": "**Offenbaren:** Wenn ein befreundeter Kämpfer zum ersten Mal Feindpläne abfangen ausführt.\n**Missionsspezifische Aktion:** Feindpläne abfangen (1 AP, max. 2× pro Wendepunkt).\n**Siegespunkte am Ende jedes Wendepunkts:** Entferne **alle** deine Planmarker (auch getragene). Für jeden, den befreundete Kämpfer in diesem Moment **kontrollieren**, erhältst du **1 SP**. Ein getragener Marker wird von seinem Träger kontrolliert.",
+      "scoring": {
+        "per-plan": { "name": "Pläne gesichert", "text": "Wie viele deiner Planmarker kontrollieren befreundete Kämpfer (getragene zählen)? Danach werden alle entfernt. (0–2)" }
+      }
+    }
+  },
+
+  "killzones": {
+    "armageddon": {
+      "name": "Killzone: Armageddon",
+      "short": "Bunker besetzen, Suchscheinwerfer, Bunkerkampf",
+      "text": "**Gelände:** 2 Bunker, 1 große Ruine, 2 kleine Ruinen, 3 schwere Wrackteile, 3 leichte Wrackteile, 4 leichte Trümmer (manche Karten nutzen weniger).\n**Bunker:** Die obere Etage ist Aussichtspunkt. Bunker können nur über **Besetzter Bunker** betreten werden; runde Bases über 50 mm oder ovale über 60 × 35 mm gar nicht. Innerhalb von 2 Zoll um Bunkereingang und Fensternischen darf weder Ausrüstungsgelände noch ein beim Kämpfer aufstellen platzierter Marker stehen.\n**Besetzter Bunker:**\n- **Betreten:** Endet ein befreundeter Kämpfer ein Sprinten, Zurückziehen oder einen Positionswechsel, während er das Innere der verstärkten Mauer berührt oder der Bunkereingang in seiner Kontrollreichweite ist, kann er den Bunker besetzen: Weise ihm ein freies Fenster zu und stelle ihn direkt darunter auf. Nicht möglich, wenn ein feindlicher Kämpfer oder schon 4 befreundete Kämpfer den Bunker besetzen.\n- **Verlassen:** Statt sich zu bewegen, stellst du ihn außerhalb so auf, dass er das Innere der verstärkten Mauer berührt oder den Eingang in Kontrollreichweite hat; geht das nicht, wird die Aktion abgebrochen. Betreten und Verlassen nie in derselben Aktion/Gegenmaßnahme.\n- Sichtbarkeit und Entfernungen werden vom zugewiesenen Fenster bzw. seiner Nische aus bestimmt.\n- Wird auf einen Kämpfer im Bunker geschossen und er darf mindestens einen Deckungsschutz behalten, behält er **einen zusätzlichen** oder einen **als kritischen Erfolg** (nicht kumulativ mit Aussichtspunkt).\n- Schlägt er zurück, während schweres Gelände vollständig im Weg ist, handelt **er** den ersten Würfel ab.\n**Suchscheinwerfer:** Berührt ein Kämpfer das Innere der verstärkten Mauer, kann Sichtbarkeit vom Suchscheinwerfer aus bestimmt werden; er kann nicht verdeckt sein, und andere können für ihn nicht verdeckt sein.\n**Aktion:** Bunkerkampf (1 AP)."
+    },
+    "volkus": {
+      "name": "Killzone: Volkus",
+      "short": "Stützpunkte, Türkampf, Tödlich 5+ gegen Stützpunkt-Ziele",
+      "text": "**Gelände:** 2 Stützpunkte, 2 große Ruinen, 2 kleine Ruinen, 2 schwere und 3 leichte Trümmer. Regeln im Kill-Team-Grundregelbuch.\n**Verdichteter Stützpunkt:** Waffen mit Explosiv, Schwall oder Verheerend x (mit Entfernung) erhalten **Tödlich 5+** gegen Ziele vollständig in einem Stützpunkt auf dem Boden oder einer Feuerstufe.\nEin Kämpfer vollständig im Stützpunkt, der gegen einen außerhalb zurückschlägt, handelt zuerst ab. Feuerstufen sind Aussichtspunkt, unbedeutend und exponiert. Auf der obersten Ebene von Stützpunkt B darf nur ein befreundeter Kämpfer stehen. Fenster sind vergittert.\n**Aktion:** Türkampf (1 AP).\n**Update Dez 2026:** Eine Lücke im Stützpunkt blockiert nun das Schießen auf die andere Etage."
+    },
+    "tomb-world": {
+      "name": "Killzone: Gruftwelt",
+      "short": "Beengte Umgebung: Wände, Schotten, Durchbrüche, Teleporter",
+      "text": "**Beengte Umgebung.** Wandgelände ist unpassierbar, blockiert Sicht und Messen (miss drumherum); seit Oktober 2026 gewährt es normale Deckung.\n**Schotten:** zu Beginn geschlossen; Aktion **Schott bedienen**; ein offener Zugangspunkt ist betretbar, unbedeutend und exponiert.\n**Durchbrüche:** zu Beginn geschlossen; Aktion **Durchbruch** (2 AP, mit Ermäßigung mind. 1 AP – aber nicht unter 2 AP in einer Aktivierung/Gegenmaßnahme mit Angreifen oder Schießen und umgekehrt); einmal offen, nie wieder geschlossen.\n**Teleporterplattform:** exponiert, unbedeutend, Aussichtspunkt; nur ein Kämpfer darauf; keine Ausrüstung innerhalb von 2 Zoll. **Ab dem zweiten Wendepunkt** kann ein befreundeter Kämpfer auf einer Plattform statt der Bewegung bei Angreifen, Zurückziehen oder Positionswechsel auf die andere Plattform teleportieren (alle anderen Bedingungen der Aktion gelten); ein Kämpfer dort wird getauscht. Höchstens **einmal pro Aktivierung**.\n**Klaustrophobische Enge:** Waffen mit Explosiv, Schwall oder Verheerend x (mit Entfernung) erhalten **Tödlich 5+**.\n**Räume:** von Wandgelände (und Killzone-Kanten) umschlossene Bereiche.\n**Aktionen:** Wachsamkeit, Schottkampf, Schott bedienen, Durchbruch."
+    },
+    "hivesprawl": {
+      "name": "Killzone: Makropolweite",
+      "short": "Turnierleitfaden: elektrisiertes und verdeckendes Gelände",
+      "text": "Aus dem **Turnierleitfaden 2026** (6 Missionskarten; spielbar mit dem Kampfpatrouille-Geländeset oder einer Hälfte von Schlachtfelder: Armageddon).\n**Gelände:** 4 Manufactorum-Ruinen, 4 Ruinenecken, 2 Galvanikpylone, 2 Felsbetonbarrikaden, 1 Kondensatorblock, 1 Entladungsgitter, 1 Generatorschrein.\n**Elektrisiert:** Klettert ein Kämpfer daran, erleidet er **W3+1 Schaden**.\n**Verdeckend:** Ist es beim Schießen **vollständig im Weg**, ist das Ziel verdeckt.\nEntladungsgitter = elektrisiert und verdeckend, weder leicht noch schwer, **keine Deckung**. Generatorschrein = schwer und elektrisiert. Rohre und Kabel der Pylone sind Decke-Gelände. Manufactorum-Ruinen: obere Etage Aussichtspunkt und Decke, Tür betretbar und schwer."
+    },
+    "gallowdark": {
+      "name": "Killzone: Galgenschwärze",
+      "short": "Älter · Beengte Umgebung, nur Wand-Ecken/-Enden geben Deckung",
+      "text": "**Nicht im Kartenset 2026** (zuletzt in Genehmigte Einsätze 2025).\n**Beengte Umgebung:** Wandgelände ist unpassierbar und blockiert Sicht und Messen; für Deckung und Verdeckung können nur **Ecken und Enden** von Wänden im Weg sein. Schotten mit Schott bedienen. Waffen mit Explosiv, Schwall oder Verheerend x (mit Entfernung) erhalten Tödlich 5+.\n**Aktionen:** Wachsamkeit, Schottkampf, Schott bedienen."
+    },
+    "bheta-decima": {
+      "name": "Killzone: Bheta-Decima",
+      "short": "Älter · Gerüste, Gefahrenbereiche, Missionszielmarker auch erhöht",
+      "text": "**Nicht im Kartenset 2026** (zuletzt in Genehmigte Einsätze 2025).\n**Gerüste** sind betretbar und Aussichtspunkt. **Gefahrenbereiche:** Bases dürfen sie nicht berühren; ein Ziel auf dem Boden ist über 4 Zoll Gefahrenbereich hinweg kein gültiges Ziel; Gerüst-Grundflächen blockieren das Anvisieren zwischen Boden und Aussichtspunkt.\nAusrüstung darf auf Aussichtspunkten aufgestellt werden. **Missionszielmarker dürfen hier auch außerhalb des Killzone-Bodens stehen.**"
+    }
+  }
+}

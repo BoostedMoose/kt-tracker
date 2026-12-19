@@ -16,3 +16,17 @@ Append one dated entry per work session: what changed, what's next, any blockers
 - User idea: image recognition to import owned GW material → decision D6 (local-only official-text overlay; paste-from-phone-OCR
   first, in-app OCR only if needed and approved). Added to M6.
 - Next: tick M1 baseline item, then M2 `core` pack.
+
+## 2026-12-19 (M2 + M3 with parallel agents)
+- Agents: B = Approved Ops 2026 pack (de+en, 17-step sequence, initiative cards, 9 crit ops, 12 tac ops, kill grade table
+  with an official GW cross-check, killzones with tags); C = combat engine (dice, weapon-rule parser, shoot/fight state
+  machines, exact optimal save allocation, 117 tests); E = English core texts. D (app shell + rules browser) still running.
+- Lead: game-flow engine `app/src/engine/game.js` + `game-rules.js`: setup machine from the pack's sequence, AO initiative
+  card flow, CP gain from pack data, gambit alternation + required TP1 primary op, firefight alternation with auto-skip,
+  counteract, AP/APL ±1 cap, action availability from `forbiddenIf`/`requiresIf`/`exclusiveWith`/scope/equipment,
+  injured/incapacitated, automatic Kill Op scoring, VP caps, primary bonus, result, `nextPrompt()` for the click-through UI.
+  Decision D9 (player-answered situations; rules snapshot in state).
+- Core fixes from agent review: Breach reduced-cost restriction (+ `exclusiveWithIfReduced`), TP1 initiative tie text,
+  Bunker Fight verified from the official Armageddon document, Guard `volkus-bunker` scope note.
+- OPEN_QUESTIONS: C5 corrected; C7–C14 (combat interpretations), A2 updated (official table says 4), A6–A10, K1.
+- Check: 180 tests green, validator 0 errors. Next: integrate D, then M4 UI (new-game wizard, game screen).

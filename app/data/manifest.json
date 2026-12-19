@@ -2,5 +2,5 @@
   "schema": 1,
   "defaultLocale": "de",
   "locales": ["de", "en"],
-  "packs": []
+  "packs": ["core", "approved-ops-2026"]
 }

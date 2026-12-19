@@ -1,0 +1,528 @@
+{
+  "id": "approved-ops-2026",
+  "kind": "mission",
+  "version": "2026.12.1",
+  "baseline": "Kartenset Genehmigte Einsätze 2026 (Release 19.12.2026) + Turnierleitfaden 2026 (09-12) + Genehmigte Einsätze: Update-Log (02-12-2026)",
+  "requires": ["core"],
+  "sources": [
+    { "id": "wp-ao26", "kind": "wahapedia", "title": "Wahapedia: Approved Ops 2026 (Transkription des Kartensets inkl. Turnierleitfaden)", "url": "https://wahapedia.ru/kill-team3/the-rules/approved-ops-2026/", "date": "2026-12" },
+    { "id": "wp-ao25", "kind": "wahapedia", "title": "Wahapedia: Approved Ops 2025 (Vergleich)", "url": "https://wahapedia.ru/kill-team3/the-rules/approved-ops-2025/", "date": "2026-12" },
+    { "id": "wp-kz", "kind": "wahapedia", "title": "Wahapedia: Killzones (Gelände, Beengte Umgebung, Killzone-Regeln)", "url": "https://wahapedia.ru/kill-team3/the-rules/killzones/", "date": "2026-12" },
+    { "id": "gw-aotc-de", "kind": "official", "title": "Genehmigte Einsätze 2026: Turnierleitfaden (DE)", "url": "https://assets.warhammer-community.com/ger_09-12_kill_team_approved_ops_2026_key_downloads_tournament_companion-mpdd0mu1ja-rohpfu6vha.pdf", "date": "2026-12" },
+    { "id": "gw-aotc-en", "kind": "official", "title": "Approved Ops 2026: Tournament Companion (EN)", "url": "https://assets.warhammer-community.com/eng_09-12_kill_team_approved_ops_2026_key_downloads_tournament_companion-vhztk7wb6x-msxmxtfjb5.pdf", "date": "2026-12" },
+    { "id": "gw-aolog-de", "kind": "official", "title": "Genehmigte Einsätze: Update-Log (DE, 02-12-2026)", "url": "https://assets.warhammer-community.com/ger_02-12_kt_key_downloads_approved_ops_update_log-1gzhq18q4k-psvjn7ky0l.pdf", "date": "2026-12" },
+    { "id": "gw-aolog-en", "kind": "official", "title": "Approved Ops: Update Log (EN, 02-12-2026)", "url": "https://assets.warhammer-community.com/eng_02-12_kt_key_downloads_approved_ops_update_log-rceka2kege-xjccqr1ikd.pdf", "date": "2026-12" },
+    { "id": "gw-kz-armageddon-de", "kind": "official", "title": "Killzone: Armageddon – Geländeregeln (DE, 09-12-2026)", "url": "https://assets.warhammer-community.com/ger_09-12_kill_team_mission_packs_killzone_armageddon-xeb7vvpcea-tev60wq1dk.pdf", "date": "2026-12" },
+    { "id": "gw-kz-tombworld-de", "kind": "official", "title": "Killzone: Gruftwelt – Geländeregeln (DE, 28-10)", "url": "https://assets.warhammer-community.com/ger_28-10_kill_team_mission_packs_killzone_tomb_world-x6x61cvgtc-39bvqfjrpx.pdf", "date": "2026-10" },
+    { "id": "gw-volkus-mp-de", "kind": "official", "title": "Missionspaket Volkus-Anlage (DE; enthält die Tötungsstufen-Tabelle)", "url": "https://assets.warhammer-community.com/ger_kt_volkus_compound_mission_pack-bbu5g7bwwy-5h8yyjfoxl.pdf" },
+    { "id": "wc-ao26", "kind": "official", "title": "Warhammer Community: Shake up your games with Kill Team Approved Ops 2026", "url": "https://www.warhammer-community.com/en-gb/articles/kgxjgcwa/shake-up-your-games-with-kill-team-approved-ops-2026/", "date": "2026-12-04" },
+    { "id": "wc-ao25", "kind": "official", "title": "Warhammer Community: Approved Ops 2025 – snatch the initiative and secure new objectives", "url": "https://www.warhammer-community.com/en-gb/articles/mhstieyb/kill-team-approved-ops-2025-snatch-the-initiative-and-secure-new-objectives/", "date": "2025-08-04" },
+    { "id": "wc-dec26", "kind": "official", "title": "Warhammer Community: The Kill Team rules update December 2026", "url": "https://www.warhammer-community.com/en-gb/articles/nvmk1oyg/the-kill-team-rules-update-december-2026/", "date": "2026-12-02" }
+  ],
+  "collections": {
+    "procedures": [
+      {
+        "id": "ao-game-sequence",
+        "src": ["wp-ao26", "wp-ao25", "wc-ao25", "gw-volkus-mp-de"],
+        "confidence": "uncertain",
+        "note": "Ablauf nur aus der Wahapedia-Transkription (A1). Die mit den Grundregeln identischen Schritte (Kämpfer/Ausrüstung wählen, 2 BP, Aufstellen) sind durch GW-Missionspakete bestätigt; der Wiederholungswurf-Initiativekarte beim Landezonen-Schritt bestätigt WarCom (AO 2025). 3 Missionszielmarker pro Karte: aus Kartenbildern und Kartentexten abgeleitet.",
+        "replaces": "core/procedures:game-sequence",
+        "ref": "core/procedures:game-sequence",
+        "steps": [
+          { "id": "select-kill-teams", "phase": "setup-battle", "actor": "each" },
+          { "id": "determine-killzone", "phase": "setup-battle", "actor": "both", "choose": "killzone-and-map", "method": ["agree", "random"], "mapsPerKillzone": 6,
+            "options": [
+              { "ref": "killzones:armageddon" }, { "ref": "killzones:volkus" }, { "ref": "killzones:tomb-world" }, { "ref": "killzones:hivesprawl" },
+              { "ref": "killzones:gallowdark", "legacy": true }, { "ref": "killzones:bheta-decima", "legacy": true }
+            ] },
+          { "id": "set-up-terrain", "phase": "setup-battle", "actor": "both", "fromMap": true, "specifyTerrainTypes": true },
+          { "id": "determine-crit-op", "phase": "setup-battle", "actor": "both", "shared": true, "count": 1, "method": ["random", "agree"], "random": { "from": "critOps", "range": [1, 9] }, "tournament": { "ref": "rules:crit-op-rotation" } },
+          { "id": "set-up-objectives", "phase": "setup-battle", "actor": "both", "fromMap": true, "count": 3, "onKillzoneFloor": true, "exceptKillzones": ["bheta-decima"],
+            "markers": [ { "ref": "markers:player-objective", "perPlayer": 1, "wholly": "own-territory" }, { "ref": "markers:centre-objective", "count": 1, "on": "centreline" } ],
+            "critOpSetupHook": true },
+          { "id": "initiative", "phase": "setup-battle", "rollOff": true, "tie": "re-roll", "winnerDecides": "initiative", "sets": "setup-initiative", "ref": "core/concepts:roll-off" },
+          { "id": "select-drop-zone", "phase": "setup-battle", "actor": "initiative", "choose": "drop-zone", "otherPlayerGets": "remaining-drop-zone",
+            "gainCard": { "to": "player-without-initiative", "ref": "initiativeCards:re-roll" } },
+          { "id": "select-operatives", "phase": "select-operatives", "actor": "each", "secret": true, "reveal": "simultaneous" },
+          { "id": "select-equipment", "phase": "select-operatives", "actor": "each", "secret": true, "reveal": "simultaneous", "maxOptions": 4, "maxPerOption": 1, "ref": "core/equipment:equipment-rules" },
+          { "id": "gain-starting-cp", "phase": "select-operatives", "actor": "each", "cp": 2 },
+          { "id": "select-tac-op", "phase": "select-operatives", "actor": "each", "secret": true, "reveal": "on-tac-op-reveal-condition", "count": 1, "from": "own-kill-team-archetypes",
+            "refs": ["archetypes:infiltration", "archetypes:recon", "archetypes:security", "archetypes:seek-and-destroy"] },
+          { "id": "set-up-equipment", "phase": "set-up-operatives", "actor": "both", "alternate": "item", "first": "initiative", "scope": "equipment-set-up-before-battle" },
+          { "id": "set-up-operatives", "phase": "set-up-operatives", "actor": "both", "alternate": "third-rounded-up", "first": "initiative", "wholly": "drop-zone", "order": "conceal", "teamPreBattleRulesReminder": true },
+          { "id": "play-battle", "phase": "play-battle", "turningPoints": 4, "ref": "procedures:ao-turning-point", "playOutIfNoOperatives": true },
+          { "id": "end-battle-scoring", "phase": "end-battle", "scoringHook": "end-of-battle" },
+          { "id": "reveal-primary-op", "phase": "end-battle", "actor": "each", "reveal": "simultaneous", "ref": "opTypes:primary-op" },
+          { "id": "determine-winner", "phase": "end-battle", "winner": "most-vp", "tie": "draw", "ref": "rules:battle-result" }
+        ]
+      },
+      {
+        "id": "ao-turning-point",
+        "src": ["wp-ao26", "wp-ao25"],
+        "confidence": "uncertain",
+        "note": "Wendepunkt der Grundregeln mit den Ersetzungen von Genehmigte Einsätze (Initiative jedes WP, Primäreinsatz in WP1). Nur Wahapedia (A1).",
+        "ref": "core/procedures:turning-point",
+        "count": 4,
+        "steps": [
+          { "id": "initiative", "replacesStep": "core/procedures:strategy-phase#initiative", "ref": "procedures:ao-initiative" },
+          { "id": "ready", "sameAsStep": "core/procedures:strategy-phase#ready", "ref": "core/procedures:strategy-phase", "opHook": "ready-step" },
+          { "id": "gambit", "sameAsStep": "core/procedures:strategy-phase#gambit", "ref": "core/procedures:strategy-phase", "opHook": "gambit-step",
+            "required": [ { "tp": 1, "ref": "opTypes:primary-op" } ] },
+          { "id": "firefight", "ref": "core/procedures:firefight-phase", "opHook": "firefight" },
+          { "id": "end-of-tp", "scoringHook": "end-of-tp", "order": ["op-rules-end-of-tp", "scoring-end-of-tp", "state-cleanup"] }
+        ]
+      },
+      {
+        "id": "ao-initiative",
+        "src": ["wp-ao26", "wp-ao25", "wc-ao25"],
+        "confidence": "uncertain",
+        "note": "Nur Wahapedia (A1); WarCom (AO 2025) bestätigt das Prinzip (Verlierer erhalten Karten, Karten müssen nicht sofort genutzt werden), nicht die Details. Wer im Schritt gain-card bei Gleichstand als Verlierer gilt (Spieler, der die Initiative aktuell hat), ist abgeleitet.",
+        "everyTp": true,
+        "steps": [
+          { "id": "roll", "actor": "each", "dice": 1, "simultaneous": true, "tie": "no-re-roll" },
+          { "id": "team-rules", "actor": "both", "optional": true, "first": "currently-losing-player", "before": "play-cards" },
+          { "id": "play-cards", "actor": "both", "first": "roll-off-loser", "alternate": true, "options": ["play-card", "pass"], "cardsPerTurn": 1, "passIsFinal": false, "endsWhen": "both-pass-in-succession", "affects": "own-result",
+            "refs": ["initiativeCards:re-roll", "initiativeCards:plus-minus-1", "initiativeCards:plus-minus-2", "initiativeCards:plus-minus-3"] },
+          { "id": "determine-winner", "higher": "wins", "tie": "player-without-current-initiative-wins", "tp1CurrentInitiative": "setup-initiative" },
+          { "id": "winner-decides", "actor": "roll-off-winner", "decides": "initiative" },
+          { "id": "gain-card", "to": "roll-off-loser", "exceptTps": [4],
+            "cardByTp": [ { "tp": 1, "ref": "initiativeCards:plus-minus-1" }, { "tp": 2, "ref": "initiativeCards:plus-minus-2" }, { "tp": 3, "ref": "initiativeCards:plus-minus-3" } ] }
+        ]
+      }
+    ],
+
+    "initiativeCards": [
+      { "id": "re-roll", "src": ["wp-ao26", "wc-ao25"], "confidence": "uncertain", "note": "Einmalige Nutzung ist nicht ausdrücklich belegt (C1); deutscher Kartenname inoffiziell.",
+        "gainedAt": "select-drop-zone", "gainedBy": "player-without-initiative", "effect": { "reRollOwnDie": true, "replacesModificationsSoFar": true }, "singleUse": true },
+      { "id": "plus-minus-1", "src": ["wp-ao26", "wc-ao25"], "confidence": "uncertain", "note": "Einmalige Nutzung ist nicht ausdrücklich belegt (C1).",
+        "gainedAt": { "tp": 1 }, "gainedBy": "roll-off-loser", "effect": { "modifyOwnResult": 1, "direction": "either", "mayExceedRange": true }, "singleUse": true },
+      { "id": "plus-minus-2", "src": ["wp-ao26", "wc-ao25"], "confidence": "uncertain", "note": "Einmalige Nutzung ist nicht ausdrücklich belegt (C1).",
+        "gainedAt": { "tp": 2 }, "gainedBy": "roll-off-loser", "effect": { "modifyOwnResult": 2, "direction": "either", "mayExceedRange": true }, "singleUse": true },
+      { "id": "plus-minus-3", "src": ["wp-ao26", "wc-ao25"], "confidence": "uncertain", "note": "Einmalige Nutzung ist nicht ausdrücklich belegt (C1).",
+        "gainedAt": { "tp": 3 }, "gainedBy": "roll-off-loser", "effect": { "modifyOwnResult": 3, "direction": "either", "mayExceedRange": true }, "singleUse": true }
+    ],
+
+    "opTypes": [
+      { "id": "crit-op", "src": ["wp-ao26", "gw-aotc-de"], "confidence": "uncertain", "note": "Begriff offiziell (Turnierleitfaden); Regeltext nur Wahapedia (A1).",
+        "shared": true, "count": 1, "selectedAt": "procedures:ao-game-sequence#determine-crit-op", "vpCap": 6, "pool": "critOps" },
+      { "id": "tac-op", "src": ["wp-ao26", "gw-aolog-de"], "confidence": "uncertain", "note": "Begriff offiziell (Update-Log); Regeltext nur Wahapedia (A1).",
+        "shared": false, "secret": true, "count": 1, "selectedAt": "procedures:ao-game-sequence#select-tac-op", "from": "own-kill-team-archetypes", "reveal": "per-card", "vpCap": 6, "pool": "tacOps" },
+      { "id": "kill-op", "src": ["wp-ao26", "wp-ao25", "gw-volkus-mp-de"], "confidence": "uncertain", "note": "Kartentext nur Wahapedia (A1); Tabelle siehe killGrade.",
+        "shared": true, "vpCap": 6, "table": { "ref": "killGrade:kill-grade-table" },
+        "scoring": [
+          { "id": "new-grade", "when": "on-event", "event": "kill-grade-increased", "vp": { "each": 1, "per": "new-grade-reached" } },
+          { "id": "higher-grade", "when": "end-of-battle", "vp": 1, "condition": { "compare": "kill-grade", "op": ">", "value": "opponent" } }
+        ] },
+      { "id": "primary-op", "src": ["wp-ao26", "wp-ao25", "gw-aotc-de"], "confidence": "uncertain", "note": "Primäreinsatz offiziell im Turnierleitfaden (Rangfolgen-Kriterium) erwähnt; Mechanik nur Wahapedia (A1).",
+        "gambit": { "tp": 1, "required": true, "secret": true, "actor": "each" },
+        "options": [ { "ref": "opTypes:crit-op" }, { "ref": "opTypes:kill-op" }, { "ref": "opTypes:tac-op" } ],
+        "reveal": { "when": "end-of-battle", "simultaneous": true },
+        "bonus": { "formula": "ceil(opVp / 2)", "basis": "capped-op-vp", "table": [0, 1, 1, 2, 2, 3, 3], "max": 3 } }
+    ],
+
+    "rules": [
+      { "id": "mission-action-defaults", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Allgemeine Regel der kritischen Einsätze laut Wahapedia; die Karten nennen ihre Bedingungen zusätzlich einzeln. In diesem Pack stehen sie bei jeder Aktion explizit.",
+        "appliesTo": "critOps", "ap": 1, "tpMin": 2, "forbiddenIf": ["in-enemy-control-range"], "unlessStated": true },
+      { "id": "vp-cap", "src": ["wp-ao26", "wp-ao25"], "confidence": "uncertain", "note": "Nur Wahapedia (A1).",
+        "perOp": 6, "ops": ["crit-op", "kill-op", "tac-op"], "primaryBonusMax": 3, "maxTotal": 21 },
+      { "id": "battle-length", "src": ["wp-ao26", "gw-volkus-mp-de"], "confidence": "uncertain", "note": "4 Wendepunkte wie in allen GW-Missionspaketen; Ausspielen bei ausgelöschtem Kill Team laut Wahapedia.",
+        "turningPoints": 4, "playOutIfNoOperatives": true },
+      { "id": "battle-result", "src": ["wp-ao26", "gw-aotc-de"], "confidence": "verified", "note": "Unentschieden als gültiges Ergebnis bestätigt der Turnierleitfaden (keine Tiebreaker für einzelne Spiele).",
+        "winner": "most-vp", "tie": "draw", "inGameTiebreaker": false },
+      { "id": "crit-op-rotation", "src": ["gw-aotc-de", "gw-aotc-en"], "confidence": "verified",
+        "sameCritOpPerRound": "recommended",
+        "groups": [
+          { "id": "group-1", "refs": ["critOps:secure", "critOps:loot", "critOps:transmission"] },
+          { "id": "group-2", "refs": ["critOps:align-data-spirits", "critOps:sacred-ground", "critOps:signal-pulse"] },
+          { "id": "group-3", "refs": ["critOps:key-extraction", "critOps:unlock-archeotech", "critOps:sequence-code"] }
+        ] },
+      { "id": "tournament-ranking", "src": ["gw-aotc-de", "gw-aotc-en"], "confidence": "verified",
+        "pairing": ["win-record", "win-path", "random-within-record"], "ranking": ["overall-record", "strength-of-schedule", "total-primary-op-bonus-vp"], "drawsEquivalent": "two-draws-equal-one-win-one-loss" }
+    ],
+
+    "killGrade": [
+      {
+        "id": "kill-grade-table",
+        "src": ["gw-volkus-mp-de", "wp-ao26", "wp-ao25"],
+        "confidence": "uncertain",
+        "note": "Alle Zellen stimmen mit der offiziellen GW-Tabelle (Missionspaket Volkus-Anlage) überein – außer 6 Kämpfer/Stufe 3: GW-Tabelle und Wahapedia AO 2025 = 4, Wahapedia AO 2026 = 3 (A2). Verwendet wird der Wert 2026 (3), markiert in uncertainCells.",
+        "changed": "2026-12",
+        "grades": 5,
+        "basis": "starting-enemy-operatives",
+        "counts": "enemy-operatives-incapacitated",
+        "excludeIgnoredForKillOp": true,
+        "rows": [
+          { "enemyStart": 5, "thresholds": [1, 2, 3, 4, 5] },
+          { "enemyStart": 6, "thresholds": [1, 2, 3, 5, 6], "uncertainCells": [ { "grade": 3, "value": 3, "alt": 4, "altSrc": ["gw-volkus-mp-de", "wp-ao25"] } ] },
+          { "enemyStart": 7, "thresholds": [1, 3, 4, 6, 7] },
+          { "enemyStart": 8, "thresholds": [2, 3, 5, 6, 8] },
+          { "enemyStart": 9, "thresholds": [2, 4, 5, 7, 9] },
+          { "enemyStart": 10, "thresholds": [2, 4, 6, 8, 10] },
+          { "enemyStart": 11, "thresholds": [2, 4, 7, 9, 11] },
+          { "enemyStart": 12, "thresholds": [2, 5, 7, 10, 12] },
+          { "enemyStart": 13, "thresholds": [3, 5, 8, 10, 13] },
+          { "enemyStart": 14, "thresholds": [3, 6, 8, 11, 14] }
+        ],
+        "history": [ { "until": "2026-12", "enemyStart": 6, "grade": 3, "value": 4, "src": ["gw-volkus-mp-de", "wp-ao25"] } ]
+      }
+    ],
+
+    "archetypes": [
+      { "id": "infiltration", "src": ["wp-ao26", "gw-aolog-de"], "confidence": "verified", "tacOps": [ { "ref": "tacOps:sabotage" }, { "ref": "tacOps:place-devices" }, { "ref": "tacOps:intercept-enemy-plans" } ] },
+      { "id": "recon", "src": ["wp-ao26", "gw-aolog-de"], "confidence": "verified", "tacOps": [ { "ref": "tacOps:scout-ahead" }, { "ref": "tacOps:flare-signal" }, { "ref": "tacOps:scan-enemy-position" } ] },
+      { "id": "security", "src": ["wp-ao26", "gw-aolog-de"], "confidence": "verified", "tacOps": [ { "ref": "tacOps:seekers" }, { "ref": "tacOps:secure-perimeter" }, { "ref": "tacOps:ritual" } ] },
+      { "id": "seek-and-destroy", "src": ["wp-ao26", "gw-aolog-de"], "confidence": "verified", "tacOps": [ { "ref": "tacOps:targeted-for-elimination" }, { "ref": "tacOps:blood-rites" }, { "ref": "tacOps:trophies" } ] }
+    ],
+
+    "markers": [
+      { "id": "player-objective", "src": ["wp-ao26", "gw-aotc-de"], "confidence": "uncertain", "note": "Lage laut Missionskarte; Regeltext nur Wahapedia.", "ref": "core/markers:objective-marker", "role": "player", "perPlayer": 1, "wholly": "own-territory" },
+      { "id": "centre-objective", "src": ["wp-ao26", "gw-aotc-de"], "confidence": "uncertain", "note": "Lage laut Missionskarte; Regeltext nur Wahapedia.", "ref": "core/markers:objective-marker", "role": "centre", "count": 1, "on": "centreline" },
+      { "id": "key", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Name inoffiziell.", "ref": "core/markers:mission-marker", "owner": "player", "perPlayer": 1, "op": "critOps:key-extraction", "pickUp": "friendly-only",
+        "carrierRestrictions": { "forbiddenActions": ["dash"], "maxSetUpDistance": 6 } },
+      { "id": "unlock-token", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Name inoffiziell.", "owner": "player", "perPlayer": 1, "kind": "token", "op": "critOps:unlock-archeotech", "startsOn": "own-objective" },
+      { "id": "flare-site", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Name inoffiziell.", "ref": "core/markers:mission-marker", "owner": "player", "perGambit": 2, "op": "tacOps:flare-signal" },
+      { "id": "scanner", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Name inoffiziell.", "ref": "core/markers:mission-marker", "owner": "player", "op": "tacOps:scan-enemy-position", "value": "scan-points" },
+      { "id": "ceremony", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Name inoffiziell.", "ref": "core/markers:mission-marker", "owner": "player", "count": 3, "op": "tacOps:blood-rites" },
+      { "id": "trophy", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Name inoffiziell.", "ref": "core/markers:mission-marker", "owner": "player", "max": 6, "op": "tacOps:trophies" },
+      { "id": "ritual-site", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Name inoffiziell.", "ref": "core/markers:mission-marker", "owner": "player", "count": 1, "op": "tacOps:ritual" },
+      { "id": "sabotage", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Name inoffiziell.", "ref": "core/markers:mission-marker", "owner": "player", "max": 2, "op": "tacOps:sabotage" },
+      { "id": "device", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Name inoffiziell.", "ref": "core/markers:mission-marker", "owner": "player", "maxInPlay": 2, "op": "tacOps:place-devices", "pickUp": "any-operative", "onPickUp": "destroy" },
+      { "id": "plan", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Name inoffiziell.", "ref": "core/markers:mission-marker", "owner": "player", "op": "tacOps:intercept-enemy-plans", "carried": true }
+    ],
+
+    "actions": [
+      { "id": "secure", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell.", "type": "mission", "op": "critOps:secure", "ap": 1, "tpMin": 2,
+        "target": "objective-controlled", "effect": { "set": { "securedBy": "self" } }, "forbiddenIf": ["in-enemy-control-range"] },
+      { "id": "loot", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell.", "type": "mission", "op": "critOps:loot", "ap": 1, "tpMin": 2,
+        "target": "objective-controlled", "effect": { "set": { "lootedThisTp": true } }, "forbiddenIf": ["in-enemy-control-range", "objective-looted-this-tp"] },
+      { "id": "initiate-transmission", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell.", "type": "mission", "op": "critOps:transmission", "ap": 1, "tpMin": 2,
+        "target": "objective-controlled", "effect": { "set": { "transmitting": true } }, "forbiddenIf": ["in-enemy-control-range"] },
+      { "id": "convert-data-spirit", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell.", "type": "mission", "op": "critOps:align-data-spirits", "ap": 1, "tpMin": 2,
+        "target": "objective-controlled", "choice": [
+          { "id": "unalign", "requires": { "alignedTo": "opponent" }, "effect": { "set": { "alignedTo": "none" } } },
+          { "id": "align", "requires": { "alignedTo": "none" }, "effect": { "set": { "alignedTo": "self" } } }
+        ], "forbiddenIf": ["in-enemy-control-range"] },
+      { "id": "desecrate", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell.", "type": "mission", "op": "critOps:sacred-ground", "ap": 1, "tpMin": 2,
+        "target": "objective-controlled", "requires": { "consecratedBy": "opponent" }, "effect": { "set": { "consecratedBy": "none" } }, "forbiddenIf": ["in-enemy-control-range", "objective-contested-by-enemy"] },
+      { "id": "extract-key", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell.", "type": "mission", "op": "critOps:key-extraction", "ap": 1, "tpMin": 2,
+        "target": "opponent-objective-controlled", "effect": { "carry": { "ref": "markers:key" } }, "limit": { "perBattle": 1, "scope": "player" }, "forbiddenIf": ["in-enemy-control-range"] },
+      { "id": "direct-signal", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell. Ob „aktiviert“ für beide Spieler gilt oder je Spieler, ist offen (A4); der Kartentext liest sich gemeinsam.", "type": "mission", "op": "critOps:signal-pulse", "ap": 1, "tpMin": 2,
+        "target": "objective-controlled", "effect": { "set": { "activatedThisTp": true } }, "limit": { "perTp": 1, "scope": "player" }, "forbiddenIf": ["in-enemy-control-range", "objective-activated-this-tp"] },
+      { "id": "input-code", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell. Kein ausdrückliches Einmal-pro-Gefecht; der Marker kann aber nur einmal vom eigenen Missionszielmarker weg.", "type": "mission", "op": "critOps:unlock-archeotech", "ap": 1, "tpMin": 2,
+        "target": "own-objective-controlled", "requires": { "unlockTokenOn": "own-objective" }, "effect": { "moveToken": { "ref": "markers:unlock-token" }, "to": ["centre-objective", "opponent-objective"] }, "forbiddenIf": ["in-enemy-control-range"] },
+      { "id": "flare", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell. Die Karte schließt WP1 nicht aus, Marker gibt es aber erst ab WP2.", "type": "mission", "op": "tacOps:flare-signal", "ap": 1, "tpMin": 1,
+        "target": { "marker": { "ref": "markers:flare-site" }, "own": true, "relation": "contested" }, "effect": { "set": { "fired": true } }, "limit": { "perMarkerPerBattle": 1 }, "forbiddenIf": ["in-enemy-control-range", "marker-already-fired"] },
+      { "id": "scan-enemies", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell.", "type": "mission", "op": "tacOps:scan-enemy-position", "ap": 1, "tpMin": 2,
+        "effect": { "place": { "ref": "markers:scanner" }, "within": "control-range", "value": { "scanPoints": "sum-unmodified-apl-enemies-within", "distance": 4, "input": "player" } },
+        "limit": { "perTp": 2, "scope": "player" }, "forbiddenIf": ["in-enemy-control-range", "within-6-of-own-scanner"] },
+      { "id": "blood-ritual", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell. Kein ausdrückliches WP1-Verbot; Marker gibt es erst ab WP2.", "type": "mission", "op": "tacOps:blood-rites", "ap": 1, "tpMin": 1,
+        "target": { "marker": { "ref": "markers:ceremony" }, "own": true, "relation": "contested", "requires": { "blooded": true } }, "effect": { "set": { "anointed": true } }, "forbiddenIf": ["in-enemy-control-range"] },
+      { "id": "claim-trophy", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell.", "type": "mission", "op": "tacOps:trophies", "ap": 1, "tpMin": 2,
+        "target": { "marker": { "ref": "markers:trophy" }, "own": true, "relation": "controlled" }, "effect": { "remove": true }, "forbiddenIf": ["in-enemy-control-range"] },
+      { "id": "sabotage", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell.", "type": "mission", "op": "tacOps:sabotage", "ap": 1, "tpMin": 2,
+        "effect": { "place": { "ref": "markers:sabotage" }, "within": "control-range", "placement": ["wholly-in-opponent-territory", "within-1-of-heavy-terrain", "not-same-terrain-feature-as-own-sabotage", "close-quarters-not-same-room-as-own-sabotage"] },
+        "limit": { "perBattle": 2, "scope": "player" }, "forbiddenIf": ["in-enemy-control-range"] },
+      { "id": "place-device", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell.", "type": "mission", "op": "tacOps:place-devices", "ap": 1, "tpMin": 2,
+        "effect": { "place": { "ref": "markers:device" }, "within": "control-range" }, "forbiddenIf": ["in-enemy-control-range", "two-own-devices-in-killzone-or-carried"] },
+      { "id": "intercept-enemy-plans", "src": ["wp-ao26"], "confidence": "uncertain", "note": "Nur Wahapedia (A1); deutscher Aktionsname inoffiziell.", "type": "mission", "op": "tacOps:intercept-enemy-plans", "ap": 1, "tpMin": 2,
+        "target": { "enemyOperative": true, "validTarget": true, "within": 3, "notIntercepted": true }, "effect": { "set": { "intercepted": "until-end-of-tp" }, "carry": { "ref": "markers:plan" } },
+        "limit": { "perTp": 2, "scope": "player" }, "forbiddenIf": ["in-enemy-control-range", "carrying-marker"] }
+    ],
+
+    "critOps": [
+      {
+        "id": "secure", "number": 1, "rotationGroup": 1,
+        "src": ["wp-ao26", "gw-aotc-de"], "confidence": "uncertain", "note": "Deutscher Name offiziell (Turnierleitfaden); Kartentext nur Wahapedia (A1).",
+        "state": [ { "id": "securedBy", "scope": "objective", "type": "player", "initial": "none", "reset": "never" } ],
+        "actions": [ { "ref": "actions:secure" } ],
+        "scoring": [
+          { "id": "any-secured", "when": "end-of-tp", "tpMin": 2, "vp": 1, "condition": { "count": "objectives", "where": { "securedBy": "self" }, "op": ">=", "value": 1 } },
+          { "id": "more-secured", "when": "end-of-tp", "tpMin": 2, "vp": 1, "condition": { "count": "objectives", "where": { "securedBy": "self" }, "op": ">", "value": "opponent" } }
+        ]
+      },
+      {
+        "id": "loot", "number": 2, "rotationGroup": 1,
+        "src": ["wp-ao26", "gw-aotc-de"], "confidence": "uncertain", "note": "Deutscher Name offiziell (Turnierleitfaden); Kartentext nur Wahapedia (A1).",
+        "state": [ { "id": "lootedThisTp", "scope": "objective", "type": "bool", "initial": false, "reset": "start-of-tp", "sharedBetweenPlayers": true } ],
+        "actions": [ { "ref": "actions:loot" } ],
+        "vpCapPerTp": 2,
+        "scoring": [
+          { "id": "per-loot", "when": "on-action", "ref": "actions:loot", "vp": 1 }
+        ]
+      },
+      {
+        "id": "transmission", "number": 3, "rotationGroup": 1,
+        "src": ["wp-ao26", "gw-aotc-de"], "confidence": "uncertain", "note": "Deutscher Name offiziell (Turnierleitfaden); Kartentext nur Wahapedia (A1).",
+        "state": [ { "id": "transmitting", "scope": "objective", "type": "bool", "initial": false, "reset": "start-of-next-tp" } ],
+        "actions": [ { "ref": "actions:initiate-transmission" } ],
+        "scoring": [
+          { "id": "control-transmitting", "when": "end-of-tp", "tpMin": 2, "vp": 1, "condition": { "count": "objectives", "where": { "transmitting": true, "controlledBy": "self" }, "op": ">=", "value": 1 } },
+          { "id": "more-transmitting", "when": "end-of-tp", "tpMin": 2, "vp": 1, "condition": { "count": "objectives", "where": { "transmitting": true, "controlledBy": "self" }, "op": ">", "value": "opponent" } }
+        ]
+      },
+      {
+        "id": "align-data-spirits", "number": 4, "rotationGroup": 2,
+        "src": ["wp-ao26", "gw-aotc-de"], "confidence": "uncertain", "note": "Deutscher Name offiziell (Turnierleitfaden); Kartentext nur Wahapedia (A1).",
+        "state": [ { "id": "alignedTo", "scope": "objective", "type": "player", "initial": "none", "reset": "ready-step-recompute" } ],
+        "rules": [ { "id": "align-in-ready", "when": "ready-step", "tpMin": 2, "effect": { "forEach": "objective", "set": { "alignedTo": "controller" }, "duration": "tp" } } ],
+        "actions": [ { "ref": "actions:convert-data-spirit" } ],
+        "vpCapPerTp": 2,
+        "scoring": [
+          { "id": "per-aligned", "when": "end-of-tp", "tpMin": 2, "vp": { "each": 1, "per": { "count": "objectives", "where": { "alignedTo": "self" } } } }
+        ]
+      },
+      {
+        "id": "sacred-ground", "number": 5, "rotationGroup": 2,
+        "src": ["wp-ao26", "gw-aotc-de"], "confidence": "uncertain", "note": "Deutscher Name offiziell (Turnierleitfaden); Kartentext nur Wahapedia (A1).",
+        "state": [ { "id": "consecratedBy", "scope": "objective", "type": "player", "initial": "none", "reset": "never" } ],
+        "rules": [ { "id": "consecrate", "when": "end-of-tp", "tpMin": 2, "before": "scoring", "effect": { "forEach": "objective", "where": { "consecratedBy": "none" }, "set": { "consecratedBy": "controller" } } } ],
+        "actions": [ { "ref": "actions:desecrate" } ],
+        "scoring": [
+          { "id": "per-consecrated", "when": "end-of-tp", "tpMin": 2, "after": "consecrate", "vp": { "each": 1, "per": { "count": "objectives", "where": { "consecratedBy": "self", "controlledBy": "self" } } } },
+          { "id": "per-desecrate", "when": "on-action", "ref": "actions:desecrate", "vp": 1 }
+        ]
+      },
+      {
+        "id": "key-extraction", "number": 6, "rotationGroup": 3,
+        "src": ["wp-ao26", "gw-aotc-de"], "confidence": "uncertain", "note": "Deutscher Name offiziell (Turnierleitfaden); Kartentext nur Wahapedia (A1).",
+        "markers": [ { "ref": "markers:key", "perPlayer": 1 } ],
+        "state": [ { "id": "keyExtracted", "scope": "player", "type": "bool", "initial": false, "reset": "never" } ],
+        "actions": [ { "ref": "actions:extract-key" } ],
+        "scoring": [
+          { "id": "more-objectives", "when": "end-of-tp", "tpMin": 2, "vp": 1, "condition": { "count": "objectives", "where": { "controlledBy": "self" }, "op": ">", "value": "opponent" } },
+          { "id": "on-extract", "when": "on-action", "ref": "actions:extract-key", "vp": 1 },
+          { "id": "hold-key", "when": "end-of-battle", "subject": "own-key-marker-or-opponent-objective-if-not-extracted",
+            "vpTiers": [ { "condition": { "subject": "controlledBy", "value": "self" }, "vp": 2 }, { "condition": { "subject": "contestedBy", "value": "self" }, "vp": 1 } ] }
+        ]
+      },
+      {
+        "id": "signal-pulse", "number": 7, "rotationGroup": 2,
+        "src": ["wp-ao26", "gw-aotc-de"], "confidence": "uncertain", "note": "Deutscher Name offiziell (Turnierleitfaden); Kartentext nur Wahapedia (A1). A4: „aktiviert“ hier als gemeinsamer Zustand modelliert (Kartentext), offene Frage.",
+        "state": [ { "id": "activatedThisTp", "scope": "objective", "type": "bool", "initial": false, "reset": "start-of-tp", "sharedBetweenPlayers": true },
+                   { "id": "directSignalUsedThisTp", "scope": "player", "type": "bool", "initial": false, "reset": "start-of-tp" } ],
+        "actions": [ { "ref": "actions:direct-signal" } ],
+        "scoring": [
+          { "id": "on-signal", "when": "on-action", "ref": "actions:direct-signal",
+            "vpTiers": [ { "condition": { "count": "objectives", "where": { "controlledBy": "self" }, "op": ">=", "value": 3 }, "vp": 2 },
+                         { "condition": { "count": "objectives", "where": { "controlledBy": "self" }, "op": "==", "value": 2 }, "vp": 1 } ] },
+          { "id": "control-activated", "when": "end-of-tp", "tpMin": 2, "vp": 1, "condition": { "count": "objectives", "where": { "activatedThisTp": true, "controlledBy": "self" }, "op": ">=", "value": 1 } }
+        ]
+      },
+      {
+        "id": "unlock-archeotech", "number": 8, "rotationGroup": 3,
+        "src": ["wp-ao26", "gw-aotc-de"], "confidence": "uncertain", "note": "Deutscher Name offiziell (Turnierleitfaden); Kartentext nur Wahapedia (A1).",
+        "setup": [ { "id": "place-unlock-tokens", "when": "set-up-objectives", "place": { "ref": "markers:unlock-token" }, "on": "own-objective", "perPlayer": 1 } ],
+        "state": [ { "id": "unlockTokenLocation", "scope": "player", "type": "enum", "values": ["own-objective", "centre-objective", "opponent-objective"], "initial": "own-objective", "reset": "never" } ],
+        "actions": [ { "ref": "actions:input-code" } ],
+        "scoring": [
+          { "id": "more-objectives", "when": "end-of-tp", "tpMin": 2, "vp": 1, "condition": { "count": "objectives", "where": { "controlledBy": "self" }, "op": ">", "value": "opponent" } },
+          { "id": "first-input", "when": "on-action", "ref": "actions:input-code", "once": "battle",
+            "vpTiers": [ { "condition": { "unlockTokenLocation": "opponent-objective" }, "vp": 2 }, { "condition": { "unlockTokenLocation": "centre-objective" }, "vp": 1 } ] },
+          { "id": "hold-token", "when": "end-of-battle", "subject": "objective-with-own-unlock-token", "condition": { "subject": "controlledBy", "value": "self" },
+            "vpTiers": [ { "condition": { "unlockTokenLocation": "opponent-objective" }, "vp": 3 }, { "condition": { "unlockTokenLocation": "centre-objective" }, "vp": 2 } ] }
+        ]
+      },
+      {
+        "id": "sequence-code", "number": 9, "rotationGroup": 3,
+        "src": ["wp-ao26", "gw-aotc-de"], "confidence": "uncertain", "note": "Deutscher Name offiziell (Turnierleitfaden); Kartentext nur Wahapedia (A1).",
+        "state": [ { "id": "codeNumber", "scope": "objective", "type": "int", "range": [1, 6], "initial": null, "reset": "end-of-tp-after-collect" },
+                   { "id": "codeSequence", "scope": "player", "type": "int-list", "initial": [], "reset": "never" } ],
+        "rules": [
+          { "id": "assign-codes", "when": "ready-step", "tpMin": 2,
+            "sequence": [
+              { "actor": "each", "order": "initiative-first", "assign": "codeNumber", "to": "own-objective" },
+              { "actor": "initiative", "assign": "codeNumber", "to": "centre-objective" }
+            ],
+            "values": [1, 2, 3, 4, 5, 6], "uniquePerTp": true },
+          { "id": "collect-codes", "when": "end-of-tp", "tpMin": 2, "effect": { "forEach": "objective", "where": { "controlledBy": "self" }, "append": { "from": "codeNumber", "to": "codeSequence" } }, "then": "clear-all-code-numbers" }
+        ],
+        "scoring": [
+          { "id": "longest-run", "when": "end-of-battle", "vp": { "calc": "longest-consecutive-run", "of": "codeSequence", "dedupe": true } }
+        ]
+      }
+    ],
+
+    "tacOps": [
+      {
+        "id": "scout-ahead", "archetype": "recon", "ref": "archetypes:recon",
+        "src": ["wp-ao26"], "confidence": "uncertain", "note": "Inoffizieller deutscher Name (A5); Kartentext nur Wahapedia (A1).",
+        "reveal": { "when": "first-gambit-use" },
+        "gambits": [ { "id": "select-scouts", "tpMin": 2, "repeat": "each-tp",
+          "select": { "side": "friendly", "count": 3, "excludeIgnoredForKillOp": true, "opponentChooses": 2, "autoIfAtMost": 2, "role": "scout", "duration": "tp" } } ],
+        "vpCapPerTp": 2,
+        "scoring": [
+          { "id": "both-scouts-deep", "when": "end-of-tp", "tpMin": 2, "vp": 1, "input": { "type": "boolean" } },
+          { "id": "scout-near-drop-zone", "when": "end-of-tp", "tpMin": 2, "vp": { "each": 1 }, "input": { "type": "count", "max": 2 } }
+        ]
+      },
+      {
+        "id": "flare-signal", "archetype": "recon", "ref": "archetypes:recon",
+        "src": ["wp-ao26", "wc-ao26"], "confidence": "uncertain", "note": "Inoffizieller deutscher Name (A5); Name auf Englisch durch WarCom bestätigt; Kartentext nur Wahapedia (A1).",
+        "reveal": { "when": "first-gambit-use" },
+        "gambits": [ { "id": "place-flare-sites", "tpMin": 2, "repeat": "each-tp",
+          "place": { "ref": "markers:flare-site", "count": 2, "placement": ["wholly-in-opponent-territory", "more-than-2-from-centreline", "more-than-2-from-neutral-edges", "more-than-3-from-own-flare-sites"] } } ],
+        "actions": [ { "ref": "actions:flare" } ],
+        "vpCapPerTp": 2,
+        "scoring": [ { "id": "per-flare", "when": "on-action", "ref": "actions:flare", "vp": 1 } ]
+      },
+      {
+        "id": "scan-enemy-position", "archetype": "recon", "ref": "archetypes:recon",
+        "src": ["wp-ao26"], "confidence": "uncertain", "note": "Inoffizieller deutscher Name (A5); Kartentext nur Wahapedia (A1).",
+        "reveal": { "when": "first-action", "ref": "actions:scan-enemies" },
+        "actions": [ { "ref": "actions:scan-enemies" } ],
+        "scoring": [
+          { "id": "remove-scanners", "when": "end-of-tp", "tpMin": 2, "optionalRemove": { "marker": { "ref": "markers:scanner" }, "where": { "controlledBy": "self" } },
+            "vpTiers": [ { "condition": { "sum": "scanPoints", "of": "removed", "op": ">=", "value": 8 }, "vp": 2 }, { "condition": { "sum": "scanPoints", "of": "removed", "op": ">=", "value": 6 }, "vp": 1 } ] }
+        ]
+      },
+      {
+        "id": "targeted-for-elimination", "archetype": "seek-and-destroy", "ref": "archetypes:seek-and-destroy",
+        "src": ["wp-ao26"], "confidence": "uncertain", "note": "Inoffizieller deutscher Name (A5); Kartentext nur Wahapedia (A1).",
+        "reveal": { "when": "first-gambit-use" },
+        "gambits": [ { "id": "select-targets", "tpMin": 2, "repeat": "each-tp",
+          "select": { "side": "enemy", "count": 3, "excludeIgnoredForKillOp": true, "opponentChooses": 2, "autoIfAtMost": 2, "role": "target", "duration": "tp" } } ],
+        "scoring": [ { "id": "per-target", "when": "on-event", "event": "enemy-incapacitated-by-friendly", "where": { "role": "target", "roleTp": "current" }, "vp": 1 } ]
+      },
+      {
+        "id": "blood-rites", "archetype": "seek-and-destroy", "ref": "archetypes:seek-and-destroy",
+        "src": ["wp-ao26", "wc-ao26"], "confidence": "uncertain", "note": "Inoffizieller deutscher Name (A5); Name auf Englisch durch WarCom bestätigt; Kartentext nur Wahapedia (A1). A3: Wertung nennt „Ritual“-Marker, gemeint sind wohl die Zeremonie-Marker.",
+        "reveal": { "when": "first-gambit-use" },
+        "gambits": [ { "id": "place-ceremonies", "tps": [2],
+          "place": { "ref": "markers:ceremony", "count": 3, "placement": ["anywhere-in-killzone", "not-within-4-of-each-other"] } } ],
+        "rules": [ { "id": "blood-marker", "when": "on-event", "event": "enemy-incapacitated", "excludeIgnoredForKillOp": true,
+          "effect": { "choose": { "marker": { "ref": "markers:ceremony" }, "own": true, "where": { "blooded": false }, "within": 3 }, "set": { "blooded": true } } } ],
+        "actions": [ { "ref": "actions:blood-ritual" } ],
+        "scoring": [
+          { "id": "per-blooded", "when": "end-of-battle", "vp": { "each": 1, "per": { "count": "markers", "marker": { "ref": "markers:ceremony" }, "where": { "blooded": true } } } },
+          { "id": "per-anointed", "when": "end-of-battle", "vp": { "each": 1, "per": { "count": "markers", "marker": { "ref": "markers:ceremony" }, "where": { "blooded": true, "anointed": true } } } }
+        ]
+      },
+      {
+        "id": "trophies", "archetype": "seek-and-destroy", "ref": "archetypes:seek-and-destroy",
+        "src": ["wp-ao26"], "confidence": "uncertain", "note": "Inoffizieller deutscher Name (A5); Kartentext nur Wahapedia (A1).",
+        "reveal": { "when": "first-marker-placed", "marker": { "ref": "markers:trophy" } },
+        "rules": [ { "id": "place-trophy", "when": "on-event", "event": "enemy-incapacitated", "excludeIgnoredForKillOp": true, "optional": true, "maxPerBattle": 6,
+          "effect": { "place": { "ref": "markers:trophy" }, "within": "control-range-of-incapacitated", "timing": "before-removal" } } ],
+        "actions": [ { "ref": "actions:claim-trophy" } ],
+        "vpCapPerTp": 2,
+        "scoring": [ { "id": "per-claim", "when": "on-action", "ref": "actions:claim-trophy", "vp": 1 } ]
+      },
+      {
+        "id": "seekers", "archetype": "security", "ref": "archetypes:security",
+        "src": ["wp-ao26"], "confidence": "uncertain", "note": "Inoffizieller deutscher Name (A5); Kartentext nur Wahapedia (A1). Karte wertet „am Ende jedes Wendepunkts“; Sucher gibt es erst ab WP2.",
+        "reveal": { "when": "first-gambit-use" },
+        "gambits": [ { "id": "select-seekers", "tpMin": 2, "repeat": "each-tp",
+          "select": { "side": "friendly", "count": 3, "excludeIgnoredForKillOp": true, "opponentChooses": 2, "autoIfAtMost": 2, "role": "seeker", "duration": "tp" } } ],
+        "scoring": [ { "id": "per-objective", "when": "end-of-tp", "tpMin": 2, "vp": { "each": 1 }, "input": { "type": "count", "max": 2 } } ]
+      },
+      {
+        "id": "secure-perimeter", "archetype": "security", "ref": "archetypes:security",
+        "src": ["wp-ao26"], "confidence": "uncertain", "note": "Inoffizieller deutscher Name (A5); Kartentext nur Wahapedia (A1).",
+        "reveal": { "when": "gambit", "tps": [2] },
+        "scoring": [
+          { "id": "territory-clear", "when": "end-of-tp", "tpMin": 2, "vp": 1, "input": { "type": "boolean" } },
+          { "id": "centreline-apl", "when": "end-of-tp", "tpMin": 2, "vp": 1, "input": { "type": "boolean" } }
+        ]
+      },
+      {
+        "id": "ritual", "archetype": "security", "ref": "archetypes:security",
+        "src": ["wp-ao26"], "confidence": "uncertain", "note": "Inoffizieller deutscher Name (A5); Kartentext nur Wahapedia (A1).",
+        "reveal": { "when": "first-gambit-use" },
+        "gambits": [ { "id": "place-ritual-site", "tps": [2],
+          "place": { "ref": "markers:ritual-site", "count": 1, "placement": ["wholly-in-opponent-territory", "not-within-5-of-neutral-edge"] } } ],
+        "rules": [ { "id": "ritual-control", "when": "always", "effect": { "controlOf": { "ref": "markers:ritual-site" }, "ignoreOwnOperativesIn": "enemy-control-range", "opponentDeterminesNormally": true } } ],
+        "scoring": [
+          { "id": "control-site", "when": "end-of-tp", "tpMin": 2, "vp": 1, "input": { "type": "boolean" } },
+          { "id": "uncontested-site", "when": "end-of-tp", "tpMin": 2, "vp": 1, "input": { "type": "boolean" }, "requires": "control-site" }
+        ]
+      },
+      {
+        "id": "sabotage", "archetype": "infiltration", "ref": "archetypes:infiltration",
+        "src": ["wp-ao26"], "confidence": "uncertain", "note": "Inoffizieller deutscher Name (A5); Kartentext nur Wahapedia (A1).",
+        "reveal": { "when": "first-action", "ref": "actions:sabotage" },
+        "rules": [ { "id": "disable", "when": "end-of-tp", "before": "scoring", "effect": { "forEach": { "marker": { "ref": "markers:sabotage" }, "own": true }, "where": { "controlledBy": "opponent" }, "set": { "disabled": true }, "until": "controlled-by-self-again" } } ],
+        "actions": [ { "ref": "actions:sabotage" } ],
+        "scoring": [ { "id": "per-active", "when": "end-of-tp", "tpMin": 2, "after": "disable", "vp": { "each": 1, "per": { "count": "markers", "marker": { "ref": "markers:sabotage" }, "where": { "disabled": false } } } } ]
+      },
+      {
+        "id": "place-devices", "archetype": "infiltration", "ref": "archetypes:infiltration",
+        "src": ["wp-ao26"], "confidence": "uncertain", "note": "Inoffizieller deutscher Name (A5); Kartentext nur Wahapedia (A1).",
+        "reveal": { "when": "first-action", "ref": "actions:place-device" },
+        "rules": [ { "id": "devices-pick-up", "when": "always", "effect": { "pickUpBy": "any-operative", "marker": { "ref": "markers:device" }, "onPickUp": "destroy" }, "ref": "core/actions:pick-up-marker" } ],
+        "actions": [ { "ref": "actions:place-device" } ],
+        "scoring": [ { "id": "per-device", "when": "end-of-tp", "tpMin": 2, "vp": { "each": 1 }, "input": { "type": "count", "max": 2 } } ]
+      },
+      {
+        "id": "intercept-enemy-plans", "archetype": "infiltration", "ref": "archetypes:infiltration",
+        "src": ["wp-ao26"], "confidence": "uncertain", "note": "Inoffizieller deutscher Name (A5); Kartentext nur Wahapedia (A1). Karte wertet „am Ende jedes Wendepunkts“; die Aktion ist erst ab WP2 erlaubt.",
+        "reveal": { "when": "first-action", "ref": "actions:intercept-enemy-plans" },
+        "actions": [ { "ref": "actions:intercept-enemy-plans" } ],
+        "scoring": [ { "id": "per-plan", "when": "end-of-tp", "tpMin": 2, "removeAll": { "ref": "markers:plan" }, "vp": { "each": 1 }, "input": { "type": "count", "max": 2 } } ]
+      }
+    ],
+
+    "killzones": [
+      {
+        "id": "armageddon", "status": "card-pack", "maps": 6, "closeQuarters": false, "tags": [],
+        "src": ["gw-kz-armageddon-de", "wc-ao26"], "confidence": "verified",
+        "terrainPieces": { "bunker": 2, "large-ruin": 1, "small-ruin": 2, "heavy-wreck": 3, "light-wreck": 3, "light-debris": 4 },
+        "terrain": [ { "ref": "core/terrain:heavy" }, { "ref": "core/terrain:light" }, { "ref": "core/terrain:vantage" }, { "ref": "core/terrain:ceiling" }, { "ref": "core/terrain:accessible" }, { "ref": "core/terrain:blocking" }, { "ref": "core/terrain:insignificant" }, { "ref": "core/terrain:barred" } ],
+        "actions": [ { "ref": "core/actions:bunker-fight" } ],
+        "garrison": { "enterAfter": ["dash", "fall-back", "reposition"], "enterIf": ["touching-inner-rampart", "entrance-in-control-range"], "maxFriendly": 4, "blockedIfEnemyInside": true,
+          "maxBase": { "roundMm": 50, "ovalMm": [60, 35] }, "oneOperativePerWindow": true, "cannotEnterAndLeaveSameAction": true,
+          "coverSave": { "extraOrCrit": true, "requiresAtLeastOneCoverSave": true, "notCumulativeWithVantage": true }, "retaliateThroughHeavyResolvesFirst": true },
+        "searchlight": { "requires": "touching-inner-rampart", "maxBaseMm": 32, "cannotBeObscured": true, "othersNotObscuredForIt": true },
+        "placementRestriction": { "noEquipmentOrSetUpMarkersWithin": 2, "of": ["bunker-entrance", "window-alcove"] }
+      },
+      {
+        "id": "volkus", "status": "card-pack", "maps": 6, "closeQuarters": false, "tags": [],
+        "src": ["wp-kz", "wc-ao26", "wc-dec26", "gw-volkus-mp-de"], "confidence": "uncertain", "note": "Killzone-Regeln stehen im Grundregelbuch (S. 62–65); hier nur Wahapedia-Zusammenfassung. Lücken-Änderung laut WarCom Dez 2026. Kein Tag „volkus-bunker“: Wachsamkeit aus Bunkern gehört zum Killzone-Upgrade Anlagenbelagerung (Missionspaket Volkus-Anlage), dessen Bunker die AO-2026-Volkus-Karten nicht verwenden.",
+        "terrainPieces": { "stronghold": 2, "large-ruin": 2, "small-ruin": 2, "heavy-rubble": 2, "light-rubble": 3 },
+        "terrain": [ { "ref": "core/terrain:heavy" }, { "ref": "core/terrain:light" }, { "ref": "core/terrain:vantage" }, { "ref": "core/terrain:insignificant" }, { "ref": "core/terrain:exposed" }, { "ref": "core/terrain:accessible" }, { "ref": "core/terrain:barred" } ],
+        "actions": [ { "ref": "core/actions:door-fight" } ],
+        "condensedStronghold": { "weaponRules": [ { "ref": "core/weaponRules:blast" }, { "ref": "core/weaponRules:torrent" }, { "ref": "core/weaponRules:devastating", "withDistance": true } ],
+          "gains": { "ref": "core/weaponRules:lethal", "value": 5 }, "targetWhollyWithin": "stronghold", "targetOn": ["floor", "fire-step"] },
+        "strongholdRetaliationResolvesFirst": true,
+        "strongholdBTopLevelMaxFriendly": 1,
+        "changed": "2026-12"
+      },
+      {
+        "id": "tomb-world", "status": "card-pack", "maps": 6, "closeQuarters": true, "tags": ["close-quarters"],
+        "src": ["gw-kz-tombworld-de", "wp-kz", "wc-ao26"], "confidence": "verified",
+        "terrain": [ { "ref": "core/terrain:wall" }, { "ref": "core/terrain:heavy" }, { "ref": "core/terrain:light" }, { "ref": "core/terrain:accessible" }, { "ref": "core/terrain:insignificant" }, { "ref": "core/terrain:exposed" }, { "ref": "core/terrain:vantage" } ],
+        "actions": [ { "ref": "core/actions:guard" }, { "ref": "core/actions:hatchway-fight" }, { "ref": "core/actions:operate-hatch" }, { "ref": "core/actions:breach" } ],
+        "hatchways": { "initial": "closed" },
+        "breachPoints": { "initial": "closed", "canClose": false, "noReducedCostWith": ["charge", "shoot"], "sameActivationOrCounteract": true },
+        "teleportPads": { "fromTp": 2, "withActions": ["charge", "fall-back", "reposition"], "maxPerActivation": 1, "swapOccupant": true, "onePerPad": true, "noEquipmentWithin": 2 },
+        "claustrophobic": { "weaponRules": [ { "ref": "core/weaponRules:blast" }, { "ref": "core/weaponRules:torrent" }, { "ref": "core/weaponRules:devastating", "withDistance": true } ], "gains": { "ref": "core/weaponRules:lethal", "value": 5 } },
+        "rooms": true
+      },
+      {
+        "id": "hivesprawl", "status": "tournament-companion", "maps": 6, "closeQuarters": false, "tags": [],
+        "src": ["gw-aotc-de", "gw-aotc-en"], "confidence": "verified",
+        "terrainPieces": { "manufactorum-ruin": 4, "ruin-corner": 4, "galvanic-pylon": 2, "rockcrete-barricade": 2, "capacitor-cluster": 1, "shock-array": 1, "generator-shrine": 1 },
+        "terrain": [ { "ref": "core/terrain:electrified" }, { "ref": "core/terrain:obscuring" }, { "ref": "core/terrain:heavy" }, { "ref": "core/terrain:light" }, { "ref": "core/terrain:vantage" }, { "ref": "core/terrain:ceiling" }, { "ref": "core/terrain:accessible" }, { "ref": "core/terrain:blocking" }, { "ref": "core/terrain:insignificant" }, { "ref": "core/terrain:exposed" } ],
+        "electrified": { "onClimb": "d3+1" },
+        "obscuring": { "whollyIntervening": "target-obscured" },
+        "terrainSets": ["combat-patrol", "half-battlefields-armageddon"]
+      },
+      {
+        "id": "gallowdark", "status": "legacy", "maps": 0, "closeQuarters": true, "tags": ["close-quarters"],
+        "src": ["wp-kz", "wp-ao25", "gw-volkus-mp-de"], "confidence": "uncertain", "note": "Nicht mehr im Kartenset 2026 (zuletzt AO 2025); Regeln nur Wahapedia-Zusammenfassung. Beengte Umgebung mit Wachsamkeit bestätigt das Missionspaket Volkus-Anlage (verweist für Wachsamkeit auf Killzone: Galgenschwärze).",
+        "terrain": [ { "ref": "core/terrain:wall" }, { "ref": "core/terrain:heavy" }, { "ref": "core/terrain:accessible" }, { "ref": "core/terrain:insignificant" }, { "ref": "core/terrain:exposed" } ],
+        "actions": [ { "ref": "core/actions:guard" }, { "ref": "core/actions:hatchway-fight" }, { "ref": "core/actions:operate-hatch" } ],
+        "wallCoverOnlyCornersAndEnds": true,
+        "claustrophobic": { "weaponRules": [ { "ref": "core/weaponRules:blast" }, { "ref": "core/weaponRules:torrent" }, { "ref": "core/weaponRules:devastating", "withDistance": true } ], "gains": { "ref": "core/weaponRules:lethal", "value": 5 } }
+      },
+      {
+        "id": "bheta-decima", "status": "legacy", "maps": 0, "closeQuarters": false, "tags": [],
+        "src": ["wp-kz", "wp-ao25", "gw-aolog-de"], "confidence": "uncertain", "note": "Nicht mehr im Kartenset 2026 (zuletzt AO 2025); Regeln nur Wahapedia-Zusammenfassung.",
+        "terrain": [ { "ref": "core/terrain:accessible" }, { "ref": "core/terrain:vantage" }, { "ref": "core/terrain:heavy" }, { "ref": "core/terrain:light" } ],
+        "objectivesMayBeOffFloor": true,
+        "equipmentOnVantageAllowed": true,
+        "hazardousAreas": { "basesCannotTouch": true, "floorTargetInvalidAcross": 4 },
+        "gantriesBlockFloorVantageTargeting": true
+      }
+    ]
+  }
+}

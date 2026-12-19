@@ -18,23 +18,24 @@ Each item should be finishable in one focused work session. Split it if it isn't
       (this edition has no Balance Dataslate / Rules Commentary; changes come as Update Logs)
 
 ## M2 Data packs (structure + German text, sources on everything)
-- [ ] `core` pack: game sequence, TP structure, phases, orders, operative stats, injured, control range, distances
-- [ ] `core`: universal actions (AP, conditions, restrictions) + movement/terrain/visibility/cover/obscured
-- [ ] `core`: shooting + fight procedures as step lists (engine-readable)
-- [ ] `core`: all weapon rules with parameters
-- [ ] `core`: universal ploys, universal equipment, markers/tokens
-- [ ] `approved-ops-2026` pack: setup sequence, killzones, crit ops, tac ops (by archetype), kill op table, primary op, VP caps
+- [x] `core` pack: game sequence, TP structure, phases, orders, operative stats, injured, control range, distances
+- [x] `core`: universal actions (AP, conditions, restrictions) + movement/terrain/visibility/cover/obscured
+- [x] `core`: shooting + fight procedures as step lists (engine-readable)
+- [x] `core`: all weapon rules with parameters
+- [x] `core`: universal ploys, universal equipment, markers/tokens
+- [x] `approved-ops-2026` pack: setup sequence, killzones, crit ops, tac ops (by archetype), kill op table, primary op, VP caps
 - [ ] `glossary` collection (de canonical terms ↔ en)
-- [ ] `en` texts for everything (may trail German)
+- [x] `en` texts for everything (may trail German)
 
 ## M3 Engine (pure, tested)
 - [ ] Game state model + serialization + undo stack
-- [ ] Setup sequence state machine driven by the mission pack's step list
-- [ ] Turning point machine: initiative, ready, CP gain, strategic gambit alternation/passing, firefight alternation, counteract, end of TP
-- [ ] Activation: order, AP budget with APL modifiers (cap rules), available actions filtered by conditions, action log
-- [ ] Shooting resolver: valid-target checklist, dice in (manual or rolled), weapon rules, cover/obscured, save allocation (suggested optimum), damage
-- [ ] Fight resolver: dice in, weapon rules, alternate strike/block with suggestions
-- [ ] Wounds/injured/incapacitated, kill grade, VP per op per TP, primary op, end-of-game totals and tiebreak
+- [x] Setup sequence state machine driven by the mission pack's step list
+- [x] Turning point machine: initiative, ready, CP gain, strategic gambit alternation/passing, firefight alternation, counteract, end of TP
+- [x] Activation: order, AP budget with APL modifiers (cap rules), available actions filtered by conditions, action log
+- [x] Shooting resolver: valid-target checklist, dice in (manual or rolled), weapon rules, cover/obscured, save allocation (suggested optimum), damage
+- [x] Fight resolver: dice in, weapon rules, alternate strike/block with suggestions
+- [x] Wounds/injured/incapacitated, kill grade, VP per op per TP, primary op, end-of-game totals
+- [ ] Tournament ranking tiebreak (approved-ops rules:tournament-ranking), only for an optional event mode
 
 ## M4 UI
 - [ ] Shell: theme, layout, bottom nav, sheets/modals, store wiring, i18n loading, error boundary

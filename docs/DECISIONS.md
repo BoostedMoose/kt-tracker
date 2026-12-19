@@ -64,3 +64,14 @@ Baseline: **Kill Team (2024, 3rd edition) core rules + Approved Ops 2026 (releas
 (core rules, Approved Ops, universal equipment). No new edition has been announced. This edition has no Balance Dataslate or Rules
 Commentary: changes arrive as Update Logs and through Kill Team: The App. Each pack records its baseline in `pack.baseline`.
 When a new Update Log appears: add it as a source, apply its changes with `changed: "<YYYY-MM>"`, bump `pack.version`.
+
+## D9: Game engine: player-answered situations and a rules snapshot in state (2026-12-19)
+Context: the app cannot see the table, and packs can be updated while a game is saved mid-way.
+Decision: (1) Positional facts (e.g. "is an enemy within control range?") are inputs. `availableActions()` takes a
+`situation` object. Any condition it needs that is not answered comes back as a `confirm` item for the UI to ask, never
+assumed. (2) `createGame()` stores a plain `rules` object derived from the mission pack (`game-rules.js`
+`missionRulesFromPack`) inside the state. The reducer reads only `state.rules`, so a saved game keeps the rules it started with.
+Things only the players can do or know (rolls, the roll-off winner's choice, which operatives a team rule ignores for the
+Kill Op) are always explicit actions or fields. Automatic bookkeeping (CP gain, initiative cards gained, Kill Op VP per new
+grade, primary op bonus, VP caps) is applied by the engine and logged.
+Why: rule 3 (no silent decisions) and safe saves/undo across pack updates.

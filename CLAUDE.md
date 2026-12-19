@@ -65,6 +65,10 @@ From Bash: `.tools/node/node.exe tools/validate.mjs`, `.tools/node/node.exe --te
 6. Tick the item in `docs/PLAN.md` and append a dated line to `docs/PROGRESS.md` (what changed, what's next, any open questions).
 7. Record any architecture or design decision in `docs/DECISIONS.md` (one short entry: context, decision, why).
 
+**Parallelize (user preference):** run independent workstreams as background agents while you work on another.
+Give each agent explicit file ownership (no shared files). Only the lead session edits `docs/PLAN.md`, `docs/PROGRESS.md`,
+`docs/OPEN_QUESTIONS.md` and makes commits. Agents may see validator-hook errors from other agents' files and should ignore those.
+
 **Ask the user before:** publishing or sharing anything externally, adding dependencies or a build step,
 deleting user-facing data or files you didn't create, changing the data-pack format in a breaking way,
 pushing to any remote.

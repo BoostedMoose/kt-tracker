@@ -1,0 +1,313 @@
+{
+  "id": "core",
+  "kind": "rules",
+  "version": "2026.12.1",
+  "baseline": "Kill Team (2024, 3. Edition) Grundregeln inkl. Grundregeln-Update-Log Nov '26 und Allgemeine Ausrüstung Nov '26",
+  "sources": [
+    { "id": "gw-lite-de", "kind": "official", "title": "Kurzregeln für Kill Team (Lite-Regeln), Jul 2025", "url": "https://assets.warhammer-community.com/ger_jul25_kt_lite_rules-otmg2ifdo7-ojft7onsx0.pdf", "date": "2025-07" },
+    { "id": "gw-lite-en", "kind": "official", "title": "Kill Team Lite Rules, Jul 2025", "url": "https://assets.warhammer-community.com/eng_jul25_kt_lite_rules-jmjv4hdamy-qlsqxdf83p.pdf", "date": "2025-07" },
+    { "id": "gw-corelog-en", "kind": "official", "title": "Core Rules: Update Log (Nov '26)", "url": "https://assets.warhammer-community.com/eng_02-12_kt_key_downloads_core_rules_update_log-jkflhrcqzs-zcnt2bj4j3.pdf", "date": "2026-12" },
+    { "id": "gw-corelog-de", "kind": "official", "title": "Grundregeln: Update-Log (Nov '26)", "url": "https://assets.warhammer-community.com/ger_02-12_kt_key_downloads_core_rules_update_log-sjqq4ujfqj-co61ukv6w2.pdf", "date": "2026-12" },
+    { "id": "gw-eq-en", "kind": "official", "title": "Universal Equipment (Nov '26)", "url": "https://assets.warhammer-community.com/eng_02-12_kt_key_downloads_universal_equipment-nyrjml8iwn-h7nplz9nod.pdf", "date": "2026-12" },
+    { "id": "gw-eq-de", "kind": "official", "title": "Allgemeine Ausrüstung (Nov '26)", "url": "https://assets.warhammer-community.com/ger_02-12_kt_key_downloads_universal_equipment-ge2y2xzfzc-vfggmpryg2.pdf", "date": "2026-12" },
+    { "id": "wc-inches", "kind": "official", "title": "Warhammer Community: Inches and icons", "url": "https://www.warhammer-community.com/en-gb/articles/0GNaJDfp/inches-and-icons-what-to-expect-from-the-new-edition-of-kill-team/", "date": "2024-08" },
+    { "id": "wc-oct26", "kind": "official", "title": "Warhammer Community: Kill Team October update 2026", "url": "https://www.warhammer-community.com/en-gb/articles/k04goqrk/kill-team-october-update/", "date": "2026-10" },
+    { "id": "wc-dec26", "kind": "official", "title": "Warhammer Community: The Kill Team rules update December 2026", "url": "https://www.warhammer-community.com/en-gb/articles/nvmk1oyg/the-kill-team-rules-update-december-2026/", "date": "2026-12" },
+    { "id": "wp-core", "kind": "wahapedia", "title": "Wahapedia: Kill Team Core Rules (Transkription Grundregelbuch, Stand Dez 2026)", "url": "https://wahapedia.ru/kill-team3/the-rules/core-rules/", "date": "2026-12" },
+    { "id": "wp-apx", "kind": "wahapedia", "title": "Wahapedia: Kill Team Appendix (Spielabfolge, Waffenregeln, Marker)", "url": "https://wahapedia.ru/kill-team3/the-rules/appendix/", "date": "2026-12" },
+    { "id": "wp-kz", "kind": "wahapedia", "title": "Wahapedia: Killzones (Gelände, Bewegung, Beengte Umgebung)", "url": "https://wahapedia.ru/kill-team3/the-rules/killzones/", "date": "2026-12" },
+    { "id": "wp-eq", "kind": "wahapedia", "title": "Wahapedia: Universal Equipment", "url": "https://wahapedia.ru/kill-team3/the-rules/universal-equipment/", "date": "2026-12" },
+    { "id": "gw-kz-armageddon-de", "kind": "official", "title": "Killzone: Armageddon – Geländeregeln (DE, 09-12-2026)", "url": "https://assets.warhammer-community.com/ger_09-12_kill_team_mission_packs_killzone_armageddon-xeb7vvpcea-tev60wq1dk.pdf", "date": "2026-12" }
+  ],
+  "collections": {
+    "procedures": [
+      {
+        "id": "game-sequence",
+        "src": ["wp-apx", "gw-lite-de"],
+        "confidence": "verified",
+        "note": "Allgemeine Spielabfolge des Grundregelbuchs. Missionspakete (z. B. Genehmigte Einsätze) ersetzen Teile davon.",
+        "steps": [
+          { "id": "select-kill-teams", "phase": "setup-battle" },
+          { "id": "determine-mission", "phase": "setup-battle" },
+          { "id": "set-up-terrain", "phase": "setup-battle" },
+          { "id": "initiative", "phase": "setup-battle", "rollOff": true, "winnerDecides": "initiative" },
+          { "id": "set-up-objectives", "phase": "setup-battle", "onKillzoneFloor": true },
+          { "id": "select-drop-zones", "phase": "setup-battle", "firstPicker": "initiative" },
+          { "id": "select-operatives", "phase": "select-operatives", "secret": true, "reveal": "simultaneous" },
+          { "id": "select-equipment", "phase": "select-operatives", "secret": true, "reveal": "simultaneous", "maxOptions": 4, "maxPerOption": 1 },
+          { "id": "gain-starting-cp", "phase": "select-operatives", "cp": 2 },
+          { "id": "set-up-equipment", "phase": "set-up-operatives", "alternate": "item", "first": "initiative" },
+          { "id": "set-up-operatives", "phase": "set-up-operatives", "alternate": "third-rounded-up", "first": "initiative", "wholly": "drop-zone", "order": "conceal" },
+          { "id": "play-battle", "phase": "play-battle" },
+          { "id": "end-battle", "phase": "end-battle", "winner": "most-vp", "tie": "draw" }
+        ]
+      },
+      {
+        "id": "turning-point",
+        "src": ["gw-lite-de", "wp-core"],
+        "confidence": "verified",
+        "defaultCount": 4,
+        "steps": [
+          { "id": "strategy-phase", "ref": "procedures:strategy-phase" },
+          { "id": "firefight-phase", "ref": "procedures:firefight-phase" },
+          { "id": "end-of-turning-point", "scoringHook": "end-of-tp" }
+        ]
+      },
+      {
+        "id": "strategy-phase",
+        "src": ["gw-lite-de", "wp-core", "gw-corelog-en"],
+        "confidence": "verified",
+        "steps": [
+          { "id": "initiative", "rollOff": true, "winnerDecides": "initiative", "tie": "player-without-initiative-decides", "missionOverride": true },
+          { "id": "ready", "cp": { "firstTp": { "all": 1 }, "laterTps": { "initiative": 1, "other": 2 } }, "readyAll": true },
+          { "id": "gambit", "first": "initiative", "alternate": true, "endsWhen": "both-pass-in-succession", "oncePerTpEach": true }
+        ]
+      },
+      {
+        "id": "firefight-phase",
+        "src": ["gw-lite-de", "wp-core"],
+        "confidence": "verified",
+        "steps": [
+          { "id": "alternate-activations", "first": "initiative", "ref": "procedures:activation" },
+          { "id": "counteract-window", "ref": "procedures:counteract" },
+          { "id": "phase-end", "endsWhen": "all-operatives-expended" }
+        ]
+      },
+      {
+        "id": "activation",
+        "src": ["gw-lite-de", "wp-core", "gw-corelog-en"],
+        "confidence": "verified",
+        "steps": [
+          { "id": "determine-order", "options": ["engage", "conceal"], "lasts": "until-next-activation" },
+          { "id": "perform-actions", "apBudget": "apl", "sameActionOncePerActivation": true, "minActionCost": 0 },
+          { "id": "expended" }
+        ]
+      },
+      {
+        "id": "counteract",
+        "src": ["gw-lite-de", "gw-corelog-en", "wp-core"],
+        "confidence": "verified",
+        "changed": "2026-11",
+        "trigger": { "ownReady": 0, "opponentReadyMin": 1, "replaces": "own-activation" },
+        "eligible": { "state": "expended", "order": "engage", "oncePerTp": true, "notIfOnGuardInterruptedThisTp": true },
+        "action": { "maxBaseCost": 1, "free": true, "excluded": ["guard"] },
+        "maxMove": 2,
+        "isActivation": false,
+        "optional": true,
+        "steps": [
+          { "id": "check-trigger" },
+          { "id": "select-operative" },
+          { "id": "perform-action" }
+        ]
+      },
+      {
+        "id": "shoot",
+        "src": ["gw-lite-de", "wp-core", "gw-corelog-en"],
+        "confidence": "verified",
+        "steps": [
+          { "id": "select-weapon", "weaponType": "ranged" },
+          { "id": "select-valid-target", "noFriendlyInTargetControlRange": true, "ref": "concepts:valid-target" },
+          { "id": "roll-attack-dice", "dice": "atk", "successOn": "hit", "critOn": 6, "failOn": 1, "obscured": { "discardSuccesses": 1, "critsRetainedAsNormal": true } },
+          { "id": "roll-defence-dice", "dice": 3, "successOn": "save", "critOn": 6, "failOn": 1, "coverSave": { "normalSuccesses": 1, "unrolled": true } },
+          { "id": "resolve-defence-dice", "blocks": { "normalBlocksNormal": true, "twoNormalsBlockCrit": true, "critBlocksAny": true } },
+          { "id": "resolve-attack-dice", "damage": { "normal": "dmg.normal", "crit": "dmg.crit" }, "simultaneous": true, "removeIncapacitated": "after-action" }
+        ]
+      },
+      {
+        "id": "fight",
+        "src": ["gw-lite-de", "wp-core", "gw-corelog-en"],
+        "confidence": "verified",
+        "steps": [
+          { "id": "select-enemy-operative", "within": "control-range", "enemyRetaliates": true },
+          { "id": "select-weapons", "weaponType": "melee", "both": true },
+          { "id": "roll-attack-dice", "both": true, "simultaneous": true, "successOn": "hit", "critOn": 6, "failOn": 1, "assist": { "hitImprovePerAssist": 1, "cap": null } },
+          { "id": "resolve-attack-dice", "first": "attacker", "alternate": true, "options": ["strike", "block"], "blocks": { "normalBlocksNormal": true, "twoNormalsBlockCrit": false, "critBlocksAny": true }, "endsWhen": "either-incapacitated", "removeIncapacitated": "after-action" }
+        ]
+      }
+    ],
+
+    "stats": [
+      { "id": "apl", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "scope": "operative", "modLimit": 1 },
+      { "id": "move", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "scope": "operative", "unit": "inch", "min": 4 },
+      { "id": "save", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "scope": "operative", "format": "x+" },
+      { "id": "wounds", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "scope": "operative" },
+      { "id": "atk", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "scope": "weapon" },
+      { "id": "hit", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "scope": "weapon", "format": "x+" },
+      { "id": "dmg", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "scope": "weapon", "format": "normal/crit" },
+      { "id": "wr", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "scope": "weapon" }
+    ],
+
+    "orders": [
+      { "id": "engage", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "canCounteract": true },
+      {
+        "id": "conceal",
+        "src": ["gw-lite-de", "wp-core", "gw-corelog-en"],
+        "confidence": "verified",
+        "canCounteract": false,
+        "forbiddenActions": ["shoot", "charge", "guard"],
+        "notValidTargetWhileInCover": true,
+        "exceptions": { "shootAllowedWithWeaponRule": "silent" },
+        "setupOrder": true
+      }
+    ],
+
+    "concepts": [
+      { "id": "control-range", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "distance": 1, "requiresVisibility": true, "mutual": true },
+      { "id": "visible", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "lineWidthMm": 1, "fromHead": true, "ignoreBases": true },
+      { "id": "valid-target", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "engage": "visible", "conceal": "visible-and-not-in-cover" },
+      { "id": "cover", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "interveningWithin": "control-range", "noCoverWithin": 2 },
+      { "id": "obscured", "src": ["wp-core", "gw-corelog-en"], "confidence": "verified", "changed": "2026-11", "terrain": "heavy", "ignoreWithin": 1, "discardSuccesses": 1, "critsRetainedAsNormal": true, "sameFeatureCoverOrObscured": "defender-chooses" },
+      { "id": "intervening", "src": ["wp-core", "gw-corelog-en"], "confidence": "verified", "lineWidthMm": 1, "lines": "attacker-base-point-to-every-facing-part-of-target-base" },
+      { "id": "distances", "src": ["wp-core", "gw-corelog-en", "wc-inches"], "confidence": "verified", "unit": "inch", "measure": "closest-part-base-to-base", "symbolsRemoved": true },
+      { "id": "wounded", "src": ["gw-lite-de"], "confidence": "verified", "condition": "current < starting" },
+      { "id": "injured", "src": ["gw-lite-de", "wp-core", "gw-corelog-en"], "confidence": "verified", "condition": "current * 2 < starting", "effects": { "move": -2, "hitWorsen": 1 }, "appliesAfterCurrentAction": true },
+      { "id": "incapacitated", "src": ["gw-lite-de", "wp-core", "gw-corelog-en"], "confidence": "verified", "changed": "2026-11", "condition": "current <= 0", "maxFreeActionsBeforeRemoval": 1, "excludedFreeAction": "place-marker", "mustPlaceCarriedMarker": true },
+      { "id": "apl-limit", "src": ["wp-core", "gw-corelog-en"], "confidence": "verified", "maxNetChange": 1 },
+      { "id": "move-minimum", "src": ["wp-core"], "confidence": "uncertain", "note": "Nur Wahapedia-Transkription des Grundregelbuchs; nicht in den kostenlosen GW-Dokumenten gefunden.", "min": 4 },
+      { "id": "stat-change-timing", "src": ["gw-corelog-en", "wp-core"], "confidence": "verified", "statChanges": "after-current-action", "weaponRuleChanges": "immediately" },
+      { "id": "dice", "src": ["gw-lite-de", "gw-eq-de", "wp-core"], "confidence": "verified", "d3": "ceil(d6/2)", "critOn": 6, "failOn": 1 },
+      { "id": "roll-off", "src": ["wp-core", "gw-corelog-en"], "confidence": "verified", "dice": 1, "tie": "re-roll-unless-stated" },
+      { "id": "re-roll", "src": ["wp-core", "gw-corelog-en"], "confidence": "verified", "maxPerDie": 1, "mustAcceptNew": true, "beforeRetain": true, "simultaneous": "alternate-starting-with-initiative", "unrolledDiceCannotReroll": true },
+      { "id": "retain", "src": ["wp-core", "gw-corelog-en"], "confidence": "verified", "oncePerDie": true, "changeRetainedAllowed": "only-if-rule-says" },
+      { "id": "free-action", "src": ["wp-core", "gw-corelog-en"], "confidence": "verified", "costsAp": false, "conditionsApply": true, "countsAsPerformed": true },
+      { "id": "action-restriction", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "sameActionOncePerActivation": true, "cancelIfCannotComplete": true },
+      { "id": "marker-control", "src": ["wp-core", "gw-corelog-en"], "confidence": "verified", "contestWithin": "control-range", "control": "higher-total-apl", "tie": "no-control", "noChangeDuringAction": true, "objectiveMarkerMm": 40, "otherMarkerMm": 20 },
+      { "id": "ready-expended", "src": ["gw-lite-de", "wp-core"], "confidence": "verified" },
+      { "id": "precedence", "src": ["wp-core", "gw-corelog-en"], "confidence": "verified", "changed": "2026-11", "order": ["rule-specifies", "designers-commentary", "non-core-over-core", "cannot", "active-operative-controller", "initiative-player"] },
+      { "id": "bases", "src": ["wp-core"], "confidence": "uncertain", "note": "Nur Wahapedia-Transkription des Grundregelbuchs.", "friendlyPassThrough": true, "enemyPassThrough": false }
+    ],
+
+    "actions": [
+      { "id": "reposition", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "type": "universal", "ap": 1,
+        "move": { "base": "move", "bonus": 0, "increments": "round-up-inch", "enterEnemyControlRange": "only-if-friendly-already-there-pass-only", "canClimb": true, "canDrop": true, "canJump": true },
+        "forbiddenIf": ["in-enemy-control-range"], "exclusiveWith": ["fall-back", "charge"] },
+      { "id": "dash", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "type": "universal", "ap": 1,
+        "move": { "base": 3, "bonus": 0, "increments": "round-up-inch", "canClimb": false, "canDrop": true, "canJump": true, "injuryAffects": false },
+        "forbiddenIf": ["in-enemy-control-range"], "exclusiveWith": ["charge"] },
+      { "id": "fall-back", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "type": "universal", "ap": 2,
+        "move": { "base": "move", "bonus": 0, "increments": "round-up-inch", "enterEnemyControlRange": true, "endInEnemyControlRange": false, "canClimb": true, "canDrop": true, "canJump": true },
+        "requiresIf": ["in-enemy-control-range"], "exclusiveWith": ["reposition", "charge"] },
+      { "id": "charge", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "type": "universal", "ap": 1,
+        "move": { "base": "move", "bonus": 2, "increments": "round-up-inch", "enterEnemyControlRange": true, "mustEndInEnemyControlRange": true, "lockedIfNoOtherFriendly": true, "canClimb": true, "canDrop": true, "canJump": true },
+        "forbiddenIf": ["order-conceal", "in-enemy-control-range"], "exclusiveWith": ["reposition", "dash", "fall-back"] },
+      { "id": "pick-up-marker", "src": ["gw-lite-de", "wp-core", "gw-corelog-en"], "confidence": "verified", "type": "universal", "ap": 1,
+        "requiresIf": ["controls-pickupable-marker"], "forbiddenIf": ["in-enemy-control-range", "carrying-marker"] },
+      { "id": "place-marker", "src": ["gw-corelog-en", "wp-core"], "confidence": "verified", "type": "universal", "ap": 1,
+        "requiresIf": ["carrying-marker"], "exclusiveWith": ["pick-up-marker"], "whenIncapacitated": { "ap": 0, "mandatory": true } },
+      { "id": "shoot", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "type": "universal", "ap": 1, "ref": "procedures:shoot",
+        "forbiddenIf": ["order-conceal", "in-enemy-control-range"], "exceptions": { "order-conceal": "weapon-rule-silent", "in-enemy-control-range": "guard-point-blank" } },
+      { "id": "fight", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "type": "universal", "ap": 1, "ref": "procedures:fight",
+        "requiresIf": ["in-enemy-control-range"] },
+
+      { "id": "guard", "src": ["wp-kz", "gw-corelog-en"], "confidence": "verified", "changed": "2026-11", "type": "universal", "scope": ["close-quarters", "volkus-bunker"], "ap": 1,
+        "note": "volkus-bunker gilt nur mit der Ausbaustufe „Compound Siege“ (Bunker); die Volkus-Karten der Genehmigten Einsätze 2026 nutzen sie nicht.",
+        "treatedAs": "shoot", "forbiddenIf": ["order-conceal", "in-enemy-control-range"], "exclusiveWith": ["shoot"],
+        "interrupt": { "oncePerEnemyActivation": true, "after": "enemy-action", "freeAction": ["fight", "shoot"], "pointBlank": { "hitWorsen": 1, "noRetaliateUntilEndOfEnemyActivation": true }, "blocksCounteractThisTp": true },
+        "endsWhen": ["performs-action-moves-or-set-up", "enemy-ends-action-in-control-range-not-interrupted", "order-changed", "next-tp-starts"] },
+      { "id": "hatchway-fight", "src": ["wp-kz", "gw-corelog-en"], "confidence": "verified", "type": "universal", "scope": ["close-quarters"], "ap": 1, "treatedAs": "fight", "reach": 2, "forbiddenIf": ["in-enemy-control-range"] },
+      { "id": "operate-hatch", "src": ["wp-kz"], "confidence": "uncertain", "note": "Nur Wahapedia; deutsche Bezeichnung aus Killzone: Gruftwelt (GW).", "type": "mission", "scope": ["close-quarters"], "ap": 1, "duringMove": true, "forbiddenIf": ["in-enemy-control-range"] },
+      { "id": "breach", "src": ["wp-kz", "gw-eq-en"], "confidence": "verified", "type": "mission", "scope": ["tomb-world"], "ap": 2,
+        "reducedBy1For": ["breach-marker", "grenadier", "mine", "piercing-2-non-blast-torrent", "equipment:breaching-charge"], "minAp": 1,
+        "effect": { "rollEach": "d6", "on": 4, "aplMod": -1, "damage": "ceil(roll/2)" }, "forbiddenIf": ["in-enemy-control-range", "breach-point-open"],
+        "exclusiveWithIfReduced": ["charge", "shoot"] },
+      { "id": "door-fight", "src": ["wp-kz", "gw-corelog-en"], "confidence": "verified", "type": "universal", "scope": ["volkus"], "ap": 1, "treatedAs": "fight", "reach": 2, "targetOnFloor": true, "forbiddenIf": ["in-enemy-control-range"] },
+      { "id": "bunker-fight", "src": ["gw-kz-armageddon-de", "wp-kz"], "confidence": "verified", "type": "universal", "scope": ["armageddon"], "ap": 1, "treatedAs": "fight", "reach": 2,
+        "treatAsInControlRange": true, "forbiddenIf": ["in-enemy-control-range"], "requiresIf": ["occupies-bunker-or-on-floor-with-entrance-in-control-range"],
+        "targets": { "fromOutside": "enemy-occupying-that-bunker", "fromInside": "enemy-on-floor-within-2-of-that-entrance" } },
+
+      { "id": "ammo-resupply", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "type": "mission", "equipment": "ammo-cache", "ap": 0, "forbiddenIf": ["in-enemy-control-range", "marker-not-own", "marker-used-this-tp"] },
+      { "id": "smoke-grenade", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "type": "unique", "equipment": "utility-grenades", "ap": 1, "range": 6, "forbiddenIf": ["in-enemy-control-range", "no-uses-left"] },
+      { "id": "stun-grenade", "src": ["gw-eq-de", "gw-eq-en", "wc-dec26"], "confidence": "verified", "changed": "2026-11", "type": "unique", "equipment": "utility-grenades", "ap": 1, "range": 6, "splash": 1, "test": { "on": 3, "onIfValidTarget": 2, "aplMod": -1 }, "forbiddenIf": ["in-enemy-control-range", "no-uses-left"] },
+      { "id": "move-with-barricade", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "type": "unique", "equipment": "portable-barricade", "ap": 1, "treatedAs": "reposition",
+        "move": { "base": "move", "bonus": -2, "canClimb": false, "canDrop": false, "canJump": false }, "forbiddenIf": ["in-enemy-control-range"], "exclusiveWith": ["fall-back", "charge"] }
+    ],
+
+    "movement": [
+      { "id": "increments", "src": ["wp-core", "gw-corelog-en"], "confidence": "verified", "roundUp": "inch" },
+      { "id": "climb", "src": ["wp-kz", "gw-corelog-en"], "confidence": "verified", "withinHorizontal": 1, "withinVertical": 3, "minVertical": 2, "roundOncePerAction": true },
+      { "id": "drop", "src": ["wp-kz", "gw-corelog-en"], "confidence": "verified", "ignoreVerticalPerAction": 2 },
+      { "id": "jump", "src": ["wp-kz", "gw-corelog-en"], "confidence": "verified", "changed": "2026-11", "fromVantageAbove": 2, "maxHorizontal": 4, "singleIncrement": true, "ignoreHeightDiff": 1 }
+    ],
+
+    "terrain": [
+      { "id": "heavy", "src": ["wp-kz", "gw-eq-de"], "confidence": "verified", "obscures": true },
+      { "id": "light", "src": ["wp-kz", "gw-eq-de"], "confidence": "verified" },
+      { "id": "blocking", "src": ["wp-kz", "gw-corelog-en"], "confidence": "verified", "changed": "2026-11" },
+      { "id": "vantage", "src": ["wp-kz", "gw-corelog-en"], "confidence": "verified", "changed": "2026-11", "isLight": true,
+        "accurateVsEngageLower": [{ "lower": 2, "accurate": 1 }, { "lower": 4, "accurate": 2 }], "concealLowerNoLightCover": 2, "improvedCoverSave": true },
+      { "id": "insignificant", "src": ["wp-kz", "gw-eq-de"], "confidence": "verified" },
+      { "id": "exposed", "src": ["wp-kz", "gw-eq-de"], "confidence": "verified", "neverIntervening": true },
+      { "id": "accessible", "src": ["wp-kz", "gw-corelog-en"], "confidence": "verified", "extraMove": 1, "baseCentrePasses": true },
+      { "id": "ceiling", "src": ["wp-kz", "gw-corelog-en"], "confidence": "verified", "changed": "2026-11" },
+      { "id": "wall", "src": ["wp-kz", "wc-oct26"], "confidence": "verified", "changed": "2026-10", "scope": ["close-quarters"] },
+      { "id": "barred", "src": ["wp-kz"], "confidence": "uncertain", "note": "Nur Wahapedia.", "scope": ["volkus", "armageddon"], "visibleWithinHorizontal": 1 },
+      { "id": "obstructing", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "extraMoveWithin": 1 },
+      { "id": "protective", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "saveImprove": 1, "saveCap": 2 },
+      { "id": "portable", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "changed": "2026-11" },
+      { "id": "electrified", "src": ["wp-kz"], "confidence": "uncertain", "note": "Killzone: Makropolweite; Details im Turnierleitfaden/AO-Paket prüfen.", "scope": ["hivesprawl"], "climbDamage": "d3+1" },
+      { "id": "obscuring", "src": ["wp-kz"], "confidence": "uncertain", "note": "Killzone: Makropolweite; Details im Turnierleitfaden/AO-Paket prüfen.", "scope": ["hivesprawl"] }
+    ],
+
+    "weaponRules": [
+      { "id": "accurate", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "param": "number", "appliesTo": ["shoot", "fight"], "stage": "retain", "stackCap": 2 },
+      { "id": "balanced", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot", "fight"], "stage": "reroll", "rerolls": 1 },
+      { "id": "blast", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "param": "distance", "appliesTo": ["shoot"], "stage": "target-selection", "secondaries": "visible-to-primary-within-x-incl-friendly-ignore-conceal", "inheritsCoverObscured": true },
+      { "id": "brutal", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["fight", "shoot"], "stage": "block", "note": "Wörtlich gilt Brutal für jedes Blocken; in der Praxis steht es auf Nahkampfwaffen." },
+      { "id": "ceaseless", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot", "fight"], "stage": "reroll", "rerolls": "all-of-one-result" },
+      { "id": "devastating", "src": ["gw-lite-de", "wp-apx", "gw-corelog-en"], "confidence": "verified", "param": "number", "optionalDistance": true, "appliesTo": ["shoot", "fight"], "stage": "retain", "critNotDiscarded": true },
+      { "id": "heavy", "src": ["gw-lite-de", "wp-apx", "gw-corelog-en"], "confidence": "verified", "param": "moveAction-optional", "appliesTo": ["shoot", "fight"], "stage": "use", "noMoveSameActivationOrCounteract": true, "doesNotPreventGuard": true },
+      { "id": "hot", "src": ["gw-lite-de", "wp-apx", "gw-corelog-en"], "confidence": "verified", "appliesTo": ["shoot", "fight"], "stage": "after", "selfDamage": "roll*2 if roll < hit", "oncePerAction": true },
+      { "id": "lethal", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "param": "threshold", "appliesTo": ["shoot", "fight"], "stage": "retain" },
+      { "id": "limited", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "param": "number", "appliesTo": ["shoot", "fight"], "stage": "use", "multiUseInActionCountsOnce": true },
+      { "id": "piercing", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "param": "number", "appliesTo": ["shoot"], "stage": "defence" },
+      { "id": "piercing-crits", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "param": "number", "appliesTo": ["shoot"], "stage": "defence", "requiresRetainedCrit": true },
+      { "id": "punishing", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot", "fight"], "stage": "retain", "requiresRetainedCrit": true },
+      { "id": "range", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "param": "distance", "appliesTo": ["shoot"], "stage": "target-selection" },
+      { "id": "relentless", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot", "fight"], "stage": "reroll", "rerolls": "any" },
+      { "id": "rending", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot", "fight"], "stage": "retain", "requiresRetainedCrit": true },
+      { "id": "saturate", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot"], "stage": "defence" },
+      { "id": "seek", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot"], "stage": "target-selection", "ignoresCover": "all", "keepsCoverSave": true },
+      { "id": "seek-light", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot"], "stage": "target-selection", "ignoresCover": "light", "keepsCoverSave": true },
+      { "id": "severe", "src": ["gw-lite-de", "wp-apx", "gw-corelog-en"], "confidence": "verified", "appliesTo": ["shoot", "fight"], "stage": "retain", "requiresNoRetainedCrit": true, "stillTriggers": ["devastating", "piercing-crits"], "doesNotTrigger": ["punishing", "rending"] },
+      { "id": "shock", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["fight"], "stage": "resolve", "firstCritStrikePerSequence": true },
+      { "id": "silent", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot"], "stage": "use", "allowsShootOnConceal": true },
+      { "id": "stun", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot", "fight"], "stage": "retain", "requiresRetainedCrit": true, "aplMod": -1, "until": "end-of-target-next-activation" },
+      { "id": "torrent", "src": ["gw-lite-de", "wp-apx", "gw-corelog-en"], "confidence": "verified", "param": "distance", "appliesTo": ["shoot"], "stage": "target-selection", "secondaries": "valid-targets-within-x-of-primary-not-in-friendly-control-range" }
+    ],
+
+    "ploys": [
+      { "id": "command-re-roll", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "type": "firefight", "cp": 1, "oncePerTp": false, "rerolls": 1, "dice": ["attack", "defence"] },
+      { "id": "ploy-rules", "src": ["gw-lite-de", "wp-core"], "confidence": "verified", "defaultCp": 1, "oncePerTpEach": true, "firefightOnlyInFirefightPhase": true, "strategyAreGambits": true }
+    ],
+
+    "equipment": [
+      { "id": "equipment-rules", "src": ["wp-eq", "gw-eq-de", "wp-apx"], "confidence": "verified", "maxOptions": 4, "maxPerOption": 1, "secret": true, "setUp": "alternate-item-by-item-initiative-first" },
+      { "id": "ammo-cache", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "kind": "marker", "count": 1, "setup": { "wholly": "own-territory" }, "actions": ["ammo-resupply"], "effect": { "reroll": 1, "weapons": "datacard", "until": "start-of-next-tp" } },
+      { "id": "razor-wire", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "kind": "terrain", "count": 1, "terrain": ["exposed", "obstructing"], "setup": { "wholly": "own-territory", "onFloor": true, "awayFromEquipmentAccess": 2 } },
+      { "id": "comms-device", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "kind": "marker", "count": 1, "setup": { "wholly": "own-territory" }, "effect": { "supportDistanceBonus": 3, "whileControlled": true, "ownOnly": true } },
+      { "id": "mines", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "kind": "marker", "count": 1, "setup": { "wholly": "own-territory", "awayFromMarkersAccess": 2 }, "effect": { "trigger": "first-time-in-any-control-range", "damage": "d3+3", "removeMarker": true } },
+      { "id": "light-barricades", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "kind": "terrain", "count": 2, "terrain": ["light"], "feet": ["insignificant", "exposed"], "setup": { "wholly": "own-territory", "onFloor": true, "awayFromEquipmentAccess": 2 } },
+      { "id": "heavy-barricade", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "kind": "terrain", "count": 1, "terrain": ["heavy"], "setup": { "whollyWithinOfDropZone": 4, "onFloor": true, "awayFromEquipmentAccess": 2 } },
+      { "id": "ladders", "src": ["gw-eq-de", "gw-eq-en", "wc-oct26"], "confidence": "verified", "changed": "2026-10", "kind": "terrain", "count": 2, "terrain": ["insignificant", "exposed"], "setup": { "wholly": "own-territory", "againstTerrainMinHeight": 2, "awayFromEquipment": 2, "awayFromDoorsAccess": 1 }, "effect": { "climbCountsAs": 1, "oncePerAction": true } },
+      { "id": "portable-barricade", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "changed": "2026-11", "kind": "terrain", "count": 1, "terrain": ["light", "protective", "portable"], "feet": ["insignificant", "exposed"], "setup": { "wholly": "own-territory", "onFloor": true, "awayFromEquipmentAccess": 2 }, "actions": ["move-with-barricade"] },
+      { "id": "utility-grenades", "src": ["gw-eq-de", "gw-eq-en", "wc-dec26"], "confidence": "verified", "changed": "2026-11", "kind": "grenades", "uses": 2, "choices": ["smoke-grenade", "stun-grenade"], "actions": ["smoke-grenade", "stun-grenade"],
+        "smoke": { "range": 6, "radius": 1, "obscuredBeyond": 2, "piercingReduce": { "from": 2, "to": 1, "unlessWithin": 2 }, "duration": "d3-activations-next-tp-or-end-of-tp" } },
+      { "id": "explosive-grenades", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "kind": "grenades", "uses": 2, "choices": ["frag", "krak"],
+        "weapons": [
+          { "id": "frag", "type": "ranged", "atk": 4, "hit": 4, "dmg": [2, 4], "wr": ["range:6", "blast:2", "saturate"] },
+          { "id": "krak", "type": "ranged", "atk": 4, "hit": 4, "dmg": [4, 5], "wr": ["range:6", "piercing:1", "saturate"] }
+        ] },
+      { "id": "breaching-charge", "src": ["gw-eq-de", "gw-eq-en"], "confidence": "verified", "kind": "rule", "oncePerBattle": true, "effect": { "breachApReduce": 1, "minAp": 1 } }
+    ],
+
+    "markers": [
+      { "id": "order-token", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "sides": ["ready", "expended"], "variants": ["engage", "conceal"] },
+      { "id": "injured-token", "src": ["wp-apx"], "confidence": "verified" },
+      { "id": "apl-token", "src": ["wp-apx"], "confidence": "verified", "variants": ["+1", "-1"] },
+      { "id": "guard-token", "src": ["wp-apx", "wp-kz"], "confidence": "verified", "scope": ["close-quarters"] },
+      { "id": "objective-marker", "src": ["wp-core", "gw-corelog-en"], "confidence": "verified", "sizeMm": 40 },
+      { "id": "mission-marker", "src": ["wp-core", "gw-corelog-en"], "confidence": "verified", "sizeMm": 20 },
+      { "id": "initiative-token", "src": ["wp-apx"], "confidence": "verified" }
+    ]
+  }
+}
