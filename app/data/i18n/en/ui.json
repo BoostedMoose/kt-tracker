@@ -1,5 +1,222 @@
 {
   "app": {
-    "title": "Kill Team Tracker"
+    "title": "Kill Team Tracker",
+    "tagline": "Kill Team companion · Approved Ops"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "game": "Game",
+    "rules": "Rules",
+    "teams": "Teams",
+    "settings": "Settings"
+  },
+  "header": {
+    "back": "Back",
+    "undo": "Undo",
+    "redo": "Redo"
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "confirmTitle": "Are you sure?",
+    "next": "Next",
+    "prev": "Back",
+    "remove": "Remove",
+    "loading": "Loading …",
+    "comingSoon": "coming soon"
+  },
+  "toast": {
+    "undone": "Undone: {label}",
+    "undoneGeneric": "Undone.",
+    "redone": "Redone: {label}",
+    "redoneGeneric": "Redone."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "This screen could not be displayed. Your game is still saved.",
+    "retry": "Try again",
+    "reload": "Reload app",
+    "generic": "Error: {message}",
+    "dataLoad": "The rules data could not be loaded.",
+    "notFound": "This page does not exist.",
+    "stateLoad": "The saved game was damaged; it was backed up and reset."
+  },
+  "home": {
+    "newGame": "New game",
+    "newGameHint": "Step-by-step setup",
+    "continue": "Continue game",
+    "continueHint": "Open the running battle",
+    "continueNone": "No game in progress",
+    "rules": "Rules",
+    "rulesHint": "Look up and search",
+    "teams": "Teams",
+    "teamsHint": "Manage kill teams",
+    "settings": "Settings",
+    "settingsHint": "Language, dice, data",
+    "baseline": "Rules baseline"
+  },
+  "placeholder": {
+    "title": "Coming soon",
+    "body": "This area is under construction. You can already look up the rules.",
+    "toRules": "Go to rules",
+    "toHome": "Go to start",
+    "newGame": "New game",
+    "game": "Game",
+    "teams": "Teams"
+  },
+  "rules": {
+    "title": "Rules",
+    "searchLabel": "Search rules",
+    "searchPlaceholder": "Search, e.g. cover, dash …",
+    "clearSearch": "Clear search",
+    "results": { "one": "{count} result", "other": "{count} results" },
+    "noResults": "No results for “{q}”.",
+    "entries": { "one": "{count} entry", "other": "{count} entries" },
+    "empty": "No entries.",
+    "notFound": "This rule does not exist (any more): {ref}",
+    "steps": "Sequence",
+    "stepOf": "Step {n} of {total}",
+    "stepPrev": "Previous step",
+    "stepNext": "Next step",
+    "stepDetails": "Details for this step",
+    "sources": "Sources",
+    "seeAlso": "See also",
+    "note": "Note",
+    "confidenceTitle": "Unconfirmed rule",
+    "openFull": "Open full rule",
+    "ruleSheet": "Rule",
+    "locator": "Location: {loc}",
+    "sourceKind": {
+      "official": "official",
+      "wahapedia": "Wahapedia",
+      "community": "community"
+    },
+    "actionType": {
+      "universal": "Universal action",
+      "unique": "Unique action",
+      "mission": "Mission action"
+    },
+    "collections": {
+      "procedures": "Sequences",
+      "actions": "Actions",
+      "weaponRules": "Weapon rules",
+      "concepts": "Concepts",
+      "orders": "Orders",
+      "stats": "Stats",
+      "movement": "Movement",
+      "terrain": "Terrain",
+      "ploys": "Ploys",
+      "equipment": "Equipment",
+      "markers": "Markers",
+      "missions": "Missions",
+      "killzones": "Killzones",
+      "glossary": "Glossary",
+      "archetypes": "Archetypes",
+      "critOps": "Crit Ops",
+      "tacOps": "Tac Ops",
+      "initiativeCards": "Initiative cards",
+      "killGrade": "Kill grade",
+      "opTypes": "Op types",
+      "rules": "Additional rules"
+    }
+  },
+  "packs": {
+    "core": "Core rules",
+    "approved-ops-2026": "Approved Ops 2026"
+  },
+  "confidence": {
+    "uncertain": "Uncertain: only one non-official source, or sources disagree.",
+    "unverified": "Unverified: placeholder that still needs confirming."
+  },
+  "badge": {
+    "unconfirmed": "unconfirmed",
+    "changed": "changed {date}",
+    "ap": "{n} AP",
+    "apLong": "Costs {n} AP",
+    "cp": "{n} CP",
+    "cpLong": "Costs {n} CP",
+    "overlay": "Official text · your own copy",
+    "imported": "imported"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "dice": "Dice",
+    "diceHint": "How are rolls entered during a game?",
+    "diceMode": {
+      "physical": "Physical",
+      "physicalHint": "Roll real dice, type in the result",
+      "virtual": "Virtual",
+      "virtualHint": "The app rolls for you"
+    },
+    "data": "Data",
+    "importPack": "Import rules pack",
+    "importPackHint": "JSON file in pack format. Stored on this device only; it overrides entries with the same id.",
+    "importedPacks": "Imported packs",
+    "noImported": "No imported packs.",
+    "overlays": "Your official texts",
+    "overlayHint": "On this device only. Never exported or shared.",
+    "packMeta": "{kind} · version {version}",
+    "removePack": "Remove pack “{id}”",
+    "removePackConfirm": "Remove pack “{id}” from this device?",
+    "packRemoved": "Pack “{id}” removed.",
+    "packImported": "Pack “{id}” imported.",
+    "packReplaced": "Pack “{id}” updated.",
+    "importFailed": "Import failed: {reason}",
+    "importWarnings": { "one": "{count} import notice", "other": "{count} import notices" },
+    "invalidJson": "The file is not valid JSON.",
+    "state": "Game & settings",
+    "stateHint": "Backup as a file. Your official texts are not included.",
+    "exportState": "Export",
+    "importState": "Import",
+    "stateExported": "Export created.",
+    "stateImported": "Game imported.",
+    "importStateConfirm": "Replace the current game and settings with the file's content?",
+    "invalidState": "The file is not a Kill Team Tracker export.",
+    "reset": "Reset everything",
+    "resetHint": "Deletes game, settings, imported packs and your own texts on this device.",
+    "resetConfirm": "Really reset everything? This cannot be undone.",
+    "resetDone": "App reset.",
+    "about": "About",
+    "credits": "Rules texts are our own precise paraphrases of Games Workshop's free official documents and Wahapedia. Kill team data comes only from your own import (e.g. KTDash).",
+    "disclaimer": "Unofficial fan project, not affiliated with Games Workshop. Kill Team and Warhammer are trademarks of Games Workshop.",
+    "sourcesTitle": "Data sources",
+    "packVersion": "{pack}: version {version}"
+  },
+  "import": {
+    "kind": {
+      "rules": "Rules",
+      "mission": "Mission",
+      "killteam": "Kill team",
+      "overlay": "Own texts"
+    },
+    "err": {
+      "notObject": "The file does not contain a pack object.",
+      "id": "Field “id” is missing or not kebab-case.",
+      "overlayTarget": "An overlay needs “target” (the pack id whose texts it replaces).",
+      "overlayTexts": "An overlay needs texts under “i18n”.",
+      "collections": "Field “collections” is missing.",
+      "collectionArray": "Collection “{collection}” must be a list.",
+      "entityId": "Entry without a valid id in “{collection}”.",
+      "duplicate": "Duplicate id: {ref}",
+      "i18n": "Field “i18n” must be an object."
+    },
+    "warn": {
+      "kind": "Unknown pack kind “{kind}”.",
+      "noSources": "No sources given.",
+      "confidence": "{ref}: invalid confidence, shown as unconfirmed.",
+      "src": "{ref}: src must be a list.",
+      "unknownSource": "{ref}: unknown source “{src}”.",
+      "empty": "The pack contains no entries."
+    }
+  },
+  "sw": {
+    "update": "A new version is available.",
+    "reload": "Update",
+    "offlineReady": "The app now works offline too."
+  },
+  "units": {
+    "inch": "{n}\""
   }
 }

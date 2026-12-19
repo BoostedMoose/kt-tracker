@@ -45,4 +45,5 @@ Remove an entry when the entity is set to `verified`, and mention it in PROGRESS
 | G3 | Firefight phase steps | Step names | "Befehl festlegen", "Aktionen ausführen", "Eingesetzt" (inferred) |
 | G4 | Shoot/Fight sub-steps | Headings never appear | Worded from the Lite rules |
 | G5 | Category names | "Universal actions", "Team rules" | "Allgemeine Aktionen", "Teamregeln" (guess) |
+| G7 | UI collection labels | "Initiative-Karten" (retailer listing only), "Einsatzarten" (opTypes, own wording), "Universalaktion" (action type) | As listed, flagged |
 | G6 | GW inconsistencies | "Marker aufsammeln" vs "aufheben"; "Geheimeinsatz" vs "Geheimoperation"; "Durchbruch" vs "Bresche" | Majority form, per glossary recommendation |

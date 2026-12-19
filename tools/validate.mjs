@@ -206,18 +206,23 @@ function validateUi(manifest) {
     const p = path.join(DATA, 'i18n', loc, 'ui.json');
     ui[loc] = fs.existsSync(p) ? readJson(p) || {} : {};
   }
+  // plural objects ({one, other, …} per Intl.PluralRules categories) are leaf keys, not namespaces
+  const PLURAL = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
+  const isPlural = (v) => v && typeof v === 'object' && 'other' in v && Object.keys(v).every((k) => PLURAL.has(k));
   const flat = (o, pre = '', out = new Set()) => {
     for (const [k, v] of Object.entries(o || {})) {
-      if (v && typeof v === 'object') flat(v, `${pre}${k}.`, out);
+      if (v && typeof v === 'object' && !isPlural(v)) flat(v, `${pre}${k}.`, out);
       else out.add(`${pre}${k}`);
     }
     return out;
   };
   const keys = Object.fromEntries(Object.entries(ui).map(([l, o]) => [l, flat(o)]));
   const used = new Set();
+  // strip comments so example keys in docs/comments don't count (keeps strings intact: naive but safe for our style)
+  const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
   for (const f of files) {
-    const src = fs.readFileSync(f, 'utf8');
-    for (const m of src.matchAll(/\bt\(\s*['"]([a-zA-Z0-9_.-]+)['"]/g)) used.add(m[1]);
+    const src = stripComments(fs.readFileSync(f, 'utf8'));
+    for (const m of src.matchAll(/\bt[n]?\(\s*['"]([a-zA-Z0-9_.-]+)['"]/g)) used.add(m[1]);
   }
   for (const k of used) {
     if (!keys[def]?.has(k)) err(`ui string "${k}" used in app/src but missing in i18n/${def}/ui.json`);

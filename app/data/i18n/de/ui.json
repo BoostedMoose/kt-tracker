@@ -1,5 +1,222 @@
 {
   "app": {
-    "title": "Kill Team Tracker"
+    "title": "Kill Team Tracker",
+    "tagline": "Begleiter für Kill Team · Genehmigte Einsätze"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "game": "Spiel",
+    "rules": "Regeln",
+    "teams": "Teams",
+    "settings": "Einstellungen"
+  },
+  "header": {
+    "back": "Zurück",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen"
+  },
+  "common": {
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "confirmTitle": "Bist du sicher?",
+    "next": "Weiter",
+    "prev": "Zurück",
+    "remove": "Entfernen",
+    "loading": "Lädt …",
+    "comingSoon": "kommt bald"
+  },
+  "toast": {
+    "undone": "Rückgängig: {label}",
+    "undoneGeneric": "Rückgängig gemacht.",
+    "redone": "Wiederholt: {label}",
+    "redoneGeneric": "Wiederholt."
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Dieser Bildschirm konnte nicht angezeigt werden. Dein Spielstand bleibt gespeichert.",
+    "retry": "Erneut versuchen",
+    "reload": "App neu laden",
+    "generic": "Fehler: {message}",
+    "dataLoad": "Die Regeldaten konnten nicht geladen werden.",
+    "notFound": "Diese Seite gibt es nicht.",
+    "stateLoad": "Der gespeicherte Spielstand war beschädigt und wurde gesichert und zurückgesetzt."
+  },
+  "home": {
+    "newGame": "Neues Spiel",
+    "newGameHint": "Aufbau Schritt für Schritt",
+    "continue": "Spiel fortsetzen",
+    "continueHint": "Laufendes Gefecht öffnen",
+    "continueNone": "Kein laufendes Spiel",
+    "rules": "Regeln",
+    "rulesHint": "Nachschlagen und durchsuchen",
+    "teams": "Teams",
+    "teamsHint": "Kill Teams verwalten",
+    "settings": "Einstellungen",
+    "settingsHint": "Sprache, Würfel, Daten",
+    "baseline": "Regelstand"
+  },
+  "placeholder": {
+    "title": "Kommt bald",
+    "body": "Dieser Bereich wird gerade gebaut. Die Regeln kannst du schon jetzt nachschlagen.",
+    "toRules": "Zu den Regeln",
+    "toHome": "Zur Startseite",
+    "newGame": "Neues Spiel",
+    "game": "Spiel",
+    "teams": "Teams"
+  },
+  "rules": {
+    "title": "Regeln",
+    "searchLabel": "Regeln durchsuchen",
+    "searchPlaceholder": "Suchen, z. B. Deckung, Sprinten …",
+    "clearSearch": "Suche leeren",
+    "results": { "one": "{count} Treffer", "other": "{count} Treffer" },
+    "noResults": "Keine Treffer für „{q}“.",
+    "entries": { "one": "{count} Eintrag", "other": "{count} Einträge" },
+    "empty": "Keine Einträge.",
+    "notFound": "Diese Regel gibt es nicht (mehr): {ref}",
+    "steps": "Ablauf",
+    "stepOf": "Schritt {n} von {total}",
+    "stepPrev": "Vorheriger Schritt",
+    "stepNext": "Nächster Schritt",
+    "stepDetails": "Details zu diesem Schritt",
+    "sources": "Quellen",
+    "seeAlso": "Siehe auch",
+    "note": "Hinweis",
+    "confidenceTitle": "Unbestätigte Regel",
+    "openFull": "Ganze Regel öffnen",
+    "ruleSheet": "Regel",
+    "locator": "Fundstelle: {loc}",
+    "sourceKind": {
+      "official": "offiziell",
+      "wahapedia": "Wahapedia",
+      "community": "Community"
+    },
+    "actionType": {
+      "universal": "Universalaktion",
+      "unique": "Einzigartige Aktion",
+      "mission": "Missionsaktion"
+    },
+    "collections": {
+      "procedures": "Abläufe",
+      "actions": "Aktionen",
+      "weaponRules": "Waffenregeln",
+      "concepts": "Konzepte",
+      "orders": "Befehle",
+      "stats": "Profilwerte",
+      "movement": "Bewegung",
+      "terrain": "Gelände",
+      "ploys": "Listen",
+      "equipment": "Ausrüstung",
+      "markers": "Marker",
+      "missions": "Missionen",
+      "killzones": "Killzones",
+      "glossary": "Glossar",
+      "archetypes": "Archetypen",
+      "critOps": "Kritische Einsätze",
+      "tacOps": "Geheimeinsätze",
+      "initiativeCards": "Initiative-Karten",
+      "killGrade": "Tötungsstufe",
+      "opTypes": "Einsatzarten",
+      "rules": "Zusätzliche Regeln"
+    }
+  },
+  "packs": {
+    "core": "Grundregeln",
+    "approved-ops-2026": "Genehmigte Einsätze 2026"
+  },
+  "confidence": {
+    "uncertain": "Unsicher: nur eine nicht-offizielle Quelle oder widersprüchliche Quellen.",
+    "unverified": "Nicht geprüft: Platzhalter, der noch bestätigt werden muss."
+  },
+  "badge": {
+    "unconfirmed": "unbestätigt",
+    "changed": "geändert {date}",
+    "ap": "{n} AP",
+    "apLong": "Kostet {n} AP",
+    "cp": "{n} BP",
+    "cpLong": "Kostet {n} BP",
+    "overlay": "Offizieller Text · aus deinem Besitz",
+    "imported": "importiert"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "language": "Sprache",
+    "dice": "Würfel",
+    "diceHint": "Wie werden Würfe im Spiel erfasst?",
+    "diceMode": {
+      "physical": "Physisch",
+      "physicalHint": "Echte Würfel werfen, Ergebnis eintippen",
+      "virtual": "Virtuell",
+      "virtualHint": "Die App würfelt für dich"
+    },
+    "data": "Daten",
+    "importPack": "Regelpaket importieren",
+    "importPackHint": "JSON-Datei im Paketformat. Sie wird nur auf diesem Gerät gespeichert und überschreibt gleichnamige Einträge.",
+    "importedPacks": "Importierte Pakete",
+    "noImported": "Keine importierten Pakete.",
+    "overlays": "Eigene offizielle Texte",
+    "overlayHint": "Nur auf diesem Gerät. Wird nie exportiert oder geteilt.",
+    "packMeta": "{kind} · Version {version}",
+    "removePack": "Paket „{id}“ entfernen",
+    "removePackConfirm": "Paket „{id}“ von diesem Gerät entfernen?",
+    "packRemoved": "Paket „{id}“ entfernt.",
+    "packImported": "Paket „{id}“ importiert.",
+    "packReplaced": "Paket „{id}“ aktualisiert.",
+    "importFailed": "Import fehlgeschlagen: {reason}",
+    "importWarnings": { "one": "{count} Hinweis beim Import", "other": "{count} Hinweise beim Import" },
+    "invalidJson": "Die Datei ist kein gültiges JSON.",
+    "state": "Spielstand & Einstellungen",
+    "stateHint": "Sicherung als Datei. Eigene offizielle Texte sind nicht enthalten.",
+    "exportState": "Exportieren",
+    "importState": "Importieren",
+    "stateExported": "Export erstellt.",
+    "stateImported": "Spielstand importiert.",
+    "importStateConfirm": "Aktuellen Spielstand und Einstellungen durch den Inhalt der Datei ersetzen?",
+    "invalidState": "Die Datei ist kein Export des Kill Team Trackers.",
+    "reset": "Alles zurücksetzen",
+    "resetHint": "Löscht Spielstand, Einstellungen, importierte Pakete und eigene Texte auf diesem Gerät.",
+    "resetConfirm": "Wirklich alles zurücksetzen? Das kann nicht rückgängig gemacht werden.",
+    "resetDone": "App zurückgesetzt.",
+    "about": "Über",
+    "credits": "Regeltexte sind eigene, präzise Paraphrasen nach den kostenlosen offiziellen Dokumenten von Games Workshop sowie Wahapedia. Kill-Team-Daten stammen nur aus deinem eigenen Import (z. B. KTDash).",
+    "disclaimer": "Inoffizielles Fanprojekt, nicht mit Games Workshop verbunden. Kill Team und Warhammer sind Marken von Games Workshop.",
+    "sourcesTitle": "Datenquellen",
+    "packVersion": "{pack}: Version {version}"
+  },
+  "import": {
+    "kind": {
+      "rules": "Regeln",
+      "mission": "Mission",
+      "killteam": "Kill Team",
+      "overlay": "Eigene Texte"
+    },
+    "err": {
+      "notObject": "Die Datei enthält kein Paket-Objekt.",
+      "id": "Feld „id“ fehlt oder ist nicht in kebab-case.",
+      "overlayTarget": "Ein Overlay braucht „target“ (die Paket-ID, deren Texte es ersetzt).",
+      "overlayTexts": "Ein Overlay braucht Texte unter „i18n“.",
+      "collections": "Feld „collections“ fehlt.",
+      "collectionArray": "Sammlung „{collection}“ muss eine Liste sein.",
+      "entityId": "Eintrag ohne gültige id in „{collection}“.",
+      "duplicate": "Doppelte id: {ref}",
+      "i18n": "Feld „i18n“ muss ein Objekt sein."
+    },
+    "warn": {
+      "kind": "Unbekannte Paketart „{kind}“.",
+      "noSources": "Keine Quellen (sources) angegeben.",
+      "confidence": "{ref}: ungültige confidence, wird als unbestätigt angezeigt.",
+      "src": "{ref}: src muss eine Liste sein.",
+      "unknownSource": "{ref}: unbekannte Quelle „{src}“.",
+      "empty": "Das Paket enthält keine Einträge."
+    }
+  },
+  "sw": {
+    "update": "Neue Version verfügbar.",
+    "reload": "Aktualisieren",
+    "offlineReady": "Die App funktioniert jetzt auch offline."
+  },
+  "units": {
+    "inch": "{n} Zoll"
   }
 }

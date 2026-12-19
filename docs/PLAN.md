@@ -38,18 +38,18 @@ Each item should be finishable in one focused work session. Split it if it isn't
 - [ ] Tournament ranking tiebreak (approved-ops rules:tournament-ranking), only for an optional event mode
 
 ## M4 UI
-- [ ] Shell: theme, layout, bottom nav, sheets/modals, store wiring, i18n loading, error boundary
-- [ ] Home: new game / continue / rules / teams / settings
+- [x] Shell: theme, layout, bottom nav, sheets/modals, store wiring, i18n loading, error boundary
+- [x] Home: new game / continue / rules / teams / settings (game/teams screens are placeholders until built)
 - [ ] Roster editor: kill team + operatives + weapons (manual entry with weapon-rule pickers) + JSON import
 - [ ] New-game wizard (click-through Approved Ops setup incl. secret selections)
 - [ ] Game screen: TP/phase header, both teams' operative cards, activation flow, action picker with rule hints
 - [ ] Combat assistant (shoot/fight) with step-by-step guidance
 - [ ] Scoreboard + end-of-game summary
-- [ ] Rules browser: search, categories, glossary, "unbestätigt" badges, source links
-- [ ] Settings: language, dice mode (physical/virtual), import/export packs and saves, reset
+- [x] Rules browser: search, categories, glossary, "unbestätigt" badges, source links
+- [x] Settings: language, dice mode (physical/virtual), import/export packs and saves, reset
 
 ## M5 Offline / quality
-- [ ] Service worker precache + update flow; installable manifest + icons
+- [x] Service worker precache + update flow; installable manifest + icons
 - [ ] Performance pass on low-end phone viewport; a11y pass (contrast, focus, labels)
 - [ ] Scripted playtest scenarios as engine tests (full game smoke)
 

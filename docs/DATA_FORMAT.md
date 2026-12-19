@@ -47,3 +47,17 @@ shallow-merge the entity (import wins). New ids are added. `"retired": true` hid
 An imported pack with a new `id` is added as a separate pack.
 
 Collections are defined as the packs are written (M2). Document each collection's mechanics fields here when introduced.
+
+## Official-text overlay (D6), local only
+An overlay replaces **display text only** with official text from material the user owns. It never changes mechanics,
+is stored on-device (IndexedDB, falling back to localStorage), is never exported, and is never committed.
+```json
+{
+  "id": "my-core-text",
+  "kind": "overlay",
+  "local": true,
+  "target": "core",
+  "i18n": { "de": { "actions": { "dash": { "name": "…", "text": "…", "steps": { "<stepId>": { "name": "…", "text": "…" } } } } } }
+}
+```
+Each field is optional. Missing fields fall back to the pack's paraphrase. The UI shows a badge "Offizieller Text · aus deinem Besitz".

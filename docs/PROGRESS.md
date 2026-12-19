@@ -30,3 +30,11 @@ Append one dated entry per work session: what changed, what's next, any blockers
   Bunker Fight verified from the official Armageddon document, Guard `volkus-bunker` scope note.
 - OPEN_QUESTIONS: C5 corrected; C7–C14 (combat interpretations), A2 updated (official table says 4), A6–A10, K1.
 - Check: 180 tests green, validator 0 errors. Next: integrate D, then M4 UI (new-game wizard, game screen).
+- Agent D finished: app shell (router, header, bottom nav, sheets, toasts, dialogs, error panel), store with persisted undo/redo,
+  i18n (`t`, `tn` plurals, distance formatter), data loader with pack import/merge and the overlay store (IndexedDB), Regeln
+  browser (search with umlaut/typo tolerance, step views, "unbestätigt"/"geändert" badges, rule sheet), settings, PWA
+  (manifest, icons, service worker). Checked by D at 360/320 px in headless Edge.
+- Lead integration: the validator understands plural keys and ignores comments; overlay format documented in DATA_FORMAT;
+  G7 (UI collection labels) added. My smoke check: dev server serves all files, all 95 relative imports resolve. 218 tests green.
+- Next (M4): new-game wizard driven by `nextPrompt()`, game screen (header strip, operative cards, action picker with
+  situation questions), combat assistant on top of `combat.js`, scoreboard. Roster editor in parallel.
