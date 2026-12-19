@@ -7,6 +7,7 @@
 //   onDataChange(fn)  — fired after reloadAppData() (e.g. after import/remove)
 
 import { loadData, applyToI18n, validatePack } from './loader.js';
+import { ownOverlayId, withOverlayText, overlayTextOf } from './overlay.js';
 import { openKv } from './kv.js';
 import { i18n } from './i18n.js';
 
@@ -94,6 +95,26 @@ export async function listImported() {
 
 export async function clearImported() {
   await Promise.all([packsKv.clear(), overlaysKv.clear()]);
+}
+
+/**
+ * Own official text (D6) for one entity field: stored in the local overlay pack of the target pack.
+ * An empty text removes it. The overlay never leaves the device (not part of any export).
+ */
+export async function saveOwnText({ target, locale, collection, id, field = 'text', text }) {
+  const oid = ownOverlayId(target);
+  const rec = await overlaysKv.get(oid);
+  const next = withOverlayText(rec?.pack || null, { target, locale, collection, id, field, text });
+  if (next) await overlaysKv.set(oid, { id: oid, kind: 'overlay', version: next.version ?? null, importedAt: rec?.importedAt || new Date().toISOString(), pack: next });
+  else await overlaysKv.del(oid);
+  await reloadAppData();
+  return !!next;
+}
+
+/** The stored own text for an entity field, or null. */
+export async function getOwnText({ target, locale, collection, id, field = 'text' }) {
+  const rec = await overlaysKv.get(ownOverlayId(target));
+  return overlayTextOf(rec?.pack, { locale, collection, id, field });
 }
 
 /** Count entities in a raw pack (for listings). */

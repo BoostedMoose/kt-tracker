@@ -17,7 +17,7 @@ try {
     'serve'    { & $node tools/serve.mjs @Rest; exit $LASTEXITCODE }
     'smoke'    {
       $fail = 0
-      foreach ($s in 'screens', 'game', 'combat') {
+      foreach ($s in 'screens', 'game', 'combat', 'owntext') {
         $out = & $node tools/smoke/cdp.mjs "tools/smoke/$s.mjs" 2>&1 | Out-String
         if ($out -match 'SMOKE OK|route after combat #/game' -and $out -match '--- page errors ---\s+\(none\)') { Write-Host "smoke $s OK" } else { Write-Host "smoke $s FAILED"; Write-Host $out; $fail = 1 }
       }

@@ -1,5 +1,10 @@
 // Rules browser: categories → list → detail, plus full-text search. Works with any pack/collection.
 import { h, icon } from '../dom.js';
+import { renderMarkdown } from '../../core/markdown.js';
+import { saveOwnText, getOwnText } from '../../core/data-service.js';
+import { cleanPastedText } from '../../core/overlay.js';
+import { openSheet } from '../components/sheet.js';
+import { toast } from '../components/toast.js';
 import { t, tn, i18n } from '../../core/i18n.js';
 import { buildSearchIndex, search } from '../../core/search.js';
 import { href, setQuery } from '../router.js';
@@ -177,6 +182,62 @@ export const rulesDetailScreen = {
       el.replaceChildren(h('section', { class: 'panel' }, h('p', {}, t('rules.notFound', { ref: `${params.pack}/${params.coll}:${params.id}` }))));
       return;
     }
-    el.replaceChildren(renderRule({ ...r, pack: r.pack }));
+    const draw = () => el.replaceChildren(renderRule({ ...r, pack: r.pack }), ownTextPanel(r, draw));
+    draw();
   },
 };
+
+/**
+ * Own official text (D6): the player pastes the official wording from material they own (phone OCR → paste),
+ * reviews it, and it replaces the displayed text on this device only. Mechanics are never changed.
+ */
+function ownTextPanel(r, redraw) {
+  const at = { target: r.packId, locale: i18n.locale, collection: r.collection, id: r.id, field: 'text' };
+  const has = !!i18n.textInfo(r.packId, r.collection, r.id, 'text')?.overlay;
+  const edit = async () => {
+    const current = (await getOwnText(at)) || '';
+    openSheet({
+      title: t('rules.own.title'),
+      content: (body, sheet) => {
+        const area = h('textarea', { class: 'own-text__input', rows: 10, placeholder: t('rules.own.placeholder'), 'aria-label': t('rules.own.title') });
+        area.value = current;
+        const input = () =>
+          body.replaceChildren(
+            h('p', {}, t('rules.own.hint', { name: ruleName(r) })),
+            h('p', { class: 'muted small' }, t('rules.own.legal')),
+            area,
+            h('div', { class: 'btn-row btn-row--end' }, h('button', { class: 'btn btn--primary', type: 'button', onClick: review }, t('rules.own.review'))),
+          );
+        // the review step is mandatory: OCR text often has errors
+        const review = () => {
+          const text = cleanPastedText(area.value);
+          if (!text) return toast(t('rules.own.empty'), { tone: 'warn' });
+          body.replaceChildren(
+            h('p', {}, t('rules.own.reviewHint')),
+            h('div', { class: 'own-text__preview prose', html: renderMarkdown(text) }),
+            h('p', { class: 'muted small' }, t('rules.own.mechanics')),
+            h(
+              'div',
+              { class: 'btn-row btn-row--end' },
+              h('button', { class: 'btn', type: 'button', onClick: input }, t('rules.own.back')),
+              h('button', { class: 'btn btn--primary', type: 'button', onClick: async () => { await saveOwnText({ ...at, text }); sheet.close(); toast(t('rules.own.saved')); redraw(); } }, t('rules.own.save')),
+            ),
+          );
+        };
+        input();
+      },
+    });
+  };
+  return h(
+    'section',
+    { class: 'panel own-text' },
+    h('h3', { class: 'section-title' }, t('rules.own.title')),
+    h('p', { class: 'muted small' }, t(has ? 'rules.own.active' : 'rules.own.intro')),
+    h(
+      'div',
+      { class: 'btn-row' },
+      h('button', { class: 'btn btn--small', type: 'button', onClick: edit }, icon('book'), t(has ? 'rules.own.change' : 'rules.own.add')),
+      has ? h('button', { class: 'btn btn--small btn--ghost', type: 'button', onClick: async () => { await saveOwnText({ ...at, text: '' }); toast(t('rules.own.removed')); redraw(); } }, t('rules.own.remove')) : null,
+    ),
+  );
+}

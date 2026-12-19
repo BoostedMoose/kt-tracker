@@ -68,6 +68,25 @@
     "teams": "Teams"
   },
   "rules": {
+    "own": {
+      "title": "Eigener offizieller Text",
+      "intro": "Du besitzt die Karte oder das Buch? Füge den offiziellen Wortlaut ein. Er wird nur auf diesem Gerät gespeichert und nie exportiert.",
+      "active": "Angezeigt wird dein eigener offizieller Text. Die Paraphrase der App bleibt erhalten und erscheint wieder, wenn du ihn entfernst.",
+      "add": "Offiziellen Text einfügen",
+      "change": "Text ändern",
+      "remove": "Entfernen",
+      "hint": "Offizieller Wortlaut für „{name}“. Tipp: Karte fotografieren, Text im Foto markieren und kopieren (Live Text / Google Lens), hier einfügen.",
+      "legal": "Nur Text aus Material, das du besitzt. Bleibt auf diesem Gerät, wird nicht exportiert oder geteilt.",
+      "placeholder": "Text hier einfügen …",
+      "review": "Prüfen",
+      "reviewHint": "Vergleiche den Text Wort für Wort mit deiner Karte. Texterkennung macht Fehler, besonders bei Zahlen und Zoll-Angaben.",
+      "mechanics": "Der Text ersetzt nur die Anzeige. Die Spielmechanik der App (AP, Bedingungen, Werte) bleibt unverändert.",
+      "back": "Zurück zum Bearbeiten",
+      "save": "Stimmt – speichern",
+      "saved": "Eigener Text gespeichert",
+      "removed": "Eigener Text entfernt",
+      "empty": "Füge zuerst einen Text ein."
+    },
     "title": "Regeln",
     "searchLabel": "Regeln durchsuchen",
     "searchPlaceholder": "Suchen, z. B. Deckung, Sprinten …",

@@ -68,6 +68,25 @@
     "teams": "Teams"
   },
   "rules": {
+    "own": {
+      "title": "Own official text",
+      "intro": "You own the card or the book? Paste the official wording. It is stored on this device only and never exported.",
+      "active": "Your own official text is shown. The app's paraphrase is kept and returns when you remove it.",
+      "add": "Paste official text",
+      "change": "Change text",
+      "remove": "Remove",
+      "hint": "Official wording for “{name}”. Tip: take a photo of the card, select and copy the text in the photo (Live Text / Google Lens), paste it here.",
+      "legal": "Only text from material you own. Stays on this device, never exported or shared.",
+      "placeholder": "Paste the text here …",
+      "review": "Review",
+      "reviewHint": "Compare the text word for word with your card. Text recognition makes mistakes, especially with numbers and inch values.",
+      "mechanics": "The text only replaces what is displayed. The app's mechanics (AP, conditions, values) stay unchanged.",
+      "back": "Back to editing",
+      "save": "Correct – save",
+      "saved": "Own text saved",
+      "removed": "Own text removed",
+      "empty": "Paste a text first."
+    },
     "title": "Rules",
     "searchLabel": "Search rules",
     "searchPlaceholder": "Search, e.g. cover, dash …",

@@ -76,5 +76,8 @@ Append one dated entry per work session: what changed, what's next, any blockers
 - New: Blast/Torrent secondary targets in the shoot assistant; glossary collection (204 terms, 11 uncertain) in the rules browser.
 - New: scripted full games as engine tests (80 seeded battles over 4 modes); browser smoke harness `.\kt.ps1 smoke` (D15).
 - a11y: contrast measured (all text tokens ≥ 5.6:1), 44 px small buttons, spoken labels on stepper buttons.
-- Still open: official-text overlay (D6), tournament tiebreak (needs an event mode), strategy tips, performance on a real phone.
+- New: own official text (D6a): paste → mandatory review → shown with the "aus deinem Besitz" badge, device-only, not in exports
+  (`core/overlay.js`, rule detail page; smoke `tools/smoke/owntext.mjs`).
+- Still open: tournament tiebreak (needs an event mode first), strategy tips layer (content decision), performance on a real
+  phone, in-app camera OCR (D6c, only if the user asks). Own text covers the `text` field of rule entities, not team data.
 

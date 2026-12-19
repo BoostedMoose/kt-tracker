@@ -59,8 +59,8 @@ Each item should be finishable in one focused work session. Split it if it isn't
 - [x] Importer for the best community data format (see `docs/research/data-sources.md`)
 - [x] Faction rules / ploys / equipment per kill team surfaced in-game (team sheet, datacard actions in the activation)
 
-- [ ] Official-text overlay (D6): `kind: "overlay"` local-only packs, display swap + badge, excluded from exports
-- [ ] Overlay capture (a): paste-from-phone-OCR flow per entity with review screen
+- [x] Official-text overlay (D6): `kind: "overlay"` local-only packs, display swap + badge, excluded from exports
+- [x] Overlay capture (a): paste-from-phone-OCR flow per entity with review screen (rule detail page)
 - [ ] (only if needed, ask user first) in-app camera OCR (D6c)
 
 ## M7 Polish

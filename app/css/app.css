@@ -1353,3 +1353,24 @@ a.source__link {
   background: var(--surface-1);
   box-shadow: inset 0 0 0 1px var(--line);
 }
+
+/* Own official text (D6) */
+.own-text {
+  margin-top: 16px;
+}
+.own-text__input {
+  width: 100%;
+  min-height: 180px;
+  padding: 12px;
+  font: inherit;
+  color: var(--bone);
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  resize: vertical;
+}
+.own-text__preview {
+  padding: 12px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--brass);
+  white-space: pre-wrap;
+}
