@@ -101,3 +101,11 @@ Append one dated entry per work session: what changed, what's next, any blockers
   tried on two local German team rules texts: 13 of 13 cards each, all proposals right); team items back in
   "Nicht vergessen" (unused and affordable only); compact setup roll-off without dice; picker blocks over-selection.
 - Next: operative names/weapons/abilities in German; reading the PDF directly instead of pasted text.
+- 2026-12-19 (eighth pass): PDF reader for own team rules (D21; tried on the four teams in `ressources/`, not in the
+  repo: all ploys and equipment proposed correctly, faction rules need the user's eye); `ploys` game option and option
+  boxes for core and Lite games; tests for PDF reader, page-to-card text and options. Smoke OK for Approved Ops, core
+  and Lite, each with all options and with none.
+- Next: map generator as a pre-game tool (agent at work), terrain sets per killzone and tournament maps (research).
+- 2026-12-19 (ninth pass): map generator ported from the user's own tool (D22): `#/map`, legend, overlays, own terrain
+  set; 16 engine tests, smoke `mapgen` OK at 390 and 320 px. Lite games now start without the teams' ploys.
+- Next: terrain sets for official killzones and tournament maps (after research), link from the terrain set-up step.

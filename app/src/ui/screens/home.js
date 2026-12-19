@@ -4,9 +4,10 @@ import { t } from '../../core/i18n.js';
 import { hasActiveGame } from '../../core/settings.js';
 import { href } from '../router.js';
 import { packLabel } from '../rule-view.js';
+import { mapIcon } from './mapgen.js';
 
-function tile({ to, iconName, label, hint, primary = false, disabled = false }) {
-  const inner = [h('span', { class: 'tile__icon' }, icon(iconName)), h('span', { class: 'tile__text' }, h('span', { class: 'tile__label' }, label), hint && h('span', { class: 'tile__hint' }, hint)), icon('chevron', 'tile__chev')];
+function tile({ to, iconName, iconNode, label, hint, primary = false, disabled = false }) {
+  const inner = [h('span', { class: 'tile__icon' }, iconNode || icon(iconName)), h('span', { class: 'tile__text' }, h('span', { class: 'tile__label' }, label), hint && h('span', { class: 'tile__hint' }, hint)), icon('chevron', 'tile__chev')];
   return disabled
     ? h('div', { class: ['tile', 'is-disabled', { 'tile--primary': primary }], 'aria-disabled': 'true' }, inner)
     : h('a', { class: ['tile', { 'tile--primary': primary }], href: href(to) }, inner);
@@ -31,6 +32,8 @@ export const homeScreen = {
             tile({ to: '/game/new', iconName: 'play', label: t('home.newGame'), hint: t('home.newGameHint'), primary: !active }),
             tile({ to: '/game', iconName: 'resume', label: t('home.continue'), hint: active ? t('home.continueHint') : t('home.continueNone'), primary: active, disabled: !active }),
           ),
+          // tools used before a game
+          h('div', { class: 'tiles tiles--tool' }, tile({ to: '/map', iconNode: mapIcon(), label: t('home.map'), hint: t('home.mapHint') })),
           h(
             'div',
             { class: 'tiles tiles--secondary' },

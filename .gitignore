@@ -7,3 +7,6 @@ Thumbs.db
 
 # User-owned / official source material: personal reference only, NEVER commit
 local/
+
+# Official team rules PDFs supplied by the user: personal reference only, NEVER commit
+ressources/

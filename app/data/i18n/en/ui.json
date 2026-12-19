@@ -57,6 +57,8 @@
     "teamsHint": "Manage kill teams",
     "settings": "Settings",
     "settingsHint": "Language, dice, data",
+    "map": "Map generator",
+    "mapHint": "Fair map for your terrain",
     "baseline": "Rules baseline"
   },
   "placeholder": {

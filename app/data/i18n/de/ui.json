@@ -57,6 +57,8 @@
     "teamsHint": "Kill Teams verwalten",
     "settings": "Einstellungen",
     "settingsHint": "Sprache, Würfel, Daten",
+    "map": "Kartengenerator",
+    "mapHint": "Faire Karte für dein Gelände",
     "baseline": "Regelstand"
   },
   "placeholder": {

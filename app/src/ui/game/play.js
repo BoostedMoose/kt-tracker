@@ -315,7 +315,8 @@ export function renderPlay({ el, ctx }) {
     const e = g.engine;
     const roster = g.rosters?.[p.player];
     const pl = e.players[p.player];
-    const ploys = roster?.ploys?.strategy || [];
+    const ploysOn = e.rules.options?.ploys !== false;
+    const ploys = ploysOn ? roster?.ploys?.strategy || [] : [];
     const req = p.required || [];
     const body = [];
     if (req.includes('primary-op')) {
@@ -348,7 +349,7 @@ export function renderPlay({ el, ctx }) {
               );
             }),
           )
-        : h('p', { class: 'muted' }, t('game.prompt.noPloys')),
+        : h('p', { class: 'muted' }, t(ploysOn ? 'game.prompt.noPloys' : 'game.prompt.ploysOff')),
       button(t('game.prompt.otherGambit'), () => act({ type: 'gambit/use', player: p.player, gambitId: `other-${e.log.length}`, cp: 0 }, t('game.undo.gambitOther')), { small: true }),
     );
     return stepPanel({
@@ -766,8 +767,8 @@ export function renderPlay({ el, ctx }) {
             { class: ['team-ref', p === 'A' ? 'player-a' : 'player-b'] },
             h('h3', { class: 'section-title' }, playerTag(e, p), ' · ', r.name),
             group(t('game.tools.factionRules'), r.factionRules),
-            group(t('game.tools.strategyPloys'), r.ploys?.strategy, cp),
-            group(t('game.tools.firefightPloys'), r.ploys?.firefight, cp),
+            e.rules.options?.ploys === false ? null : group(t('game.tools.strategyPloys'), r.ploys?.strategy, cp),
+            e.rules.options?.ploys === false ? null : group(t('game.tools.firefightPloys'), r.ploys?.firefight, cp),
             group(t('game.tools.equipment'), teamEq),
             coreEq.length ? h('p', { class: 'team-ref__core-eq' }, coreEq.map((id) => h('span', { class: 'badges badges--compact' }, i18n.text('core', 'equipment', id, 'name'), ' ', ruleButton(`core/equipment:${id}`)))) : null,
             group(t('game.tools.teamRules'), r.teamRules),
@@ -787,7 +788,7 @@ export function renderPlay({ el, ctx }) {
           fill(body, 
             ...['A', 'B'].map((p) => {
               const used = e.players[p].firefightPloysUsed;
-              const ploys = gg.rosters?.[p]?.ploys?.firefight || [];
+              const ploys = e.rules.options?.ploys === false ? [] : gg.rosters?.[p]?.ploys?.firefight || [];
               return h(
                 'div',
                 { class: ['ploy-group', p === 'A' ? 'player-a' : 'player-b'] },

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createGame, reduce, setupStep, initiativeStanding, killGradeOf, scoreOf, requiredGambitsMissing, nextPrompt, deploymentPlan, availableActions } from '../../app/src/engine/game.js';
-import { missionRulesFromPack, coreRules, liteRules, killGradeRow, killzoneTags, applyGameOptions } from '../../app/src/engine/game-rules.js';
+import { missionRulesFromPack, coreRules, liteRules, killGradeRow, killzoneTags, applyGameOptions, OPTIONS_BY_SOURCE, GAME_OPTIONS } from '../../app/src/engine/game-rules.js';
 
 const load = (p) => JSON.parse(readFileSync(new URL(`../../app/data/packs/${p}.json`, import.meta.url), 'utf8')).collections;
 const core = load('core');
@@ -363,7 +363,7 @@ describe('Kill Op (approved-ops opTypes:kill-op, killGrade:kill-grade-table)', (
 describe('applyGameOptions (simpler games: leave out whole components)', () => {
   it('defaults keep the full pack and record the options', () => {
     const r = applyGameOptions(rules);
-    assert.deepEqual(r.options, { initiativeCards: true, equipment: true, tacOps: true, primaryOp: true });
+    assert.deepEqual(r.options, { initiativeCards: true, equipment: true, ploys: true, tacOps: true, primaryOp: true });
     assert.deepEqual({ ...r, options: undefined }, { ...JSON.parse(JSON.stringify(rules)), options: undefined });
   });
   it('does not mutate the input', () => {
@@ -397,6 +397,33 @@ describe('applyGameOptions (simpler games: leave out whole components)', () => {
     const r = applyGameOptions(rules, { tacOps: false });
     assert.ok(!r.primaryOp.options.includes('tac-op'));
     assert.deepEqual(r.requiredGambits, rules.requiredGambits);
+  });
+  it('ploys off: only recorded (the UI hides the teams\' own ploys); the flow is unchanged', () => {
+    const r = applyGameOptions(rules, { ploys: false });
+    assert.equal(r.options.ploys, false);
+    assert.deepEqual(r.sequence, JSON.parse(JSON.stringify(rules.sequence)));
+  });
+  it('a core game offers equipment and ploys; equipment off drops both equipment steps', () => {
+    assert.deepEqual(OPTIONS_BY_SOURCE.core, ['equipment', 'ploys']);
+    const base = coreRules(core);
+    const withEq = base.sequence.filter((s) => s.maxOptions || s.scope === 'equipment-set-up-before-battle');
+    assert.ok(withEq.length > 0, 'core has equipment steps');
+    assert.equal(withEq.find((s) => s.maxOptions).maxOptions, 4); // core: up to 4 options, team equipment included
+    const r = applyGameOptions(base, { equipment: false, ploys: false });
+    assert.equal(r.sequence.length, base.sequence.length - withEq.length);
+    assert.deepEqual(r.options, { initiativeCards: true, equipment: false, ploys: false, tacOps: true, primaryOp: true });
+  });
+  it('Lite offers only the ploys option and never gains equipment steps', () => {
+    assert.deepEqual(OPTIONS_BY_SOURCE.lite, ['ploys']);
+    const base = liteRules(core);
+    const r = applyGameOptions(base, { ploys: false });
+    assert.equal(r.lite, true);
+    assert.equal(r.options.ploys, false);
+    assert.deepEqual(r.sequence, base.sequence);
+    assert.ok(!r.sequence.some((s) => s.maxOptions));
+  });
+  it('every offered option is a known game option', () => {
+    for (const list of Object.values(OPTIONS_BY_SOURCE)) for (const k of list) assert.ok(GAME_OPTIONS.includes(k), k);
   });
 });
 

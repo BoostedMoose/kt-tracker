@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const EDGE = process.env.KT_BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const DBG = 9333;
+const DBG = Number(process.env.KT_SMOKE_PORT) || 9333; // a second run in parallel needs its own port and KT_SMOKE_OUT
 // output stays inside the project: local/ is git-ignored
 const ROOT = process.env.KT_SMOKE_OUT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../local/smoke');
 const OUT = path.join(ROOT, 'shots');

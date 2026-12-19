@@ -3,5 +3,5 @@
   "defaultLocale": "de",
   "locales": [ "de", "en" ],
   "packs": [ "core", "approved-ops-2026" ],
-  "ui": [ "ui", "ui-game", "ui-roster", "ui-combat" ]
+  "ui": [ "ui", "ui-game", "ui-roster", "ui-combat", "ui-map" ]
 }

@@ -255,7 +255,8 @@
       "splashTitle": "Devastating: other operatives",
       "splashHint": "Choose each other operative visible to and within {distance} of {name}. Each chosen operative suffers {n} damage.",
       "splashApply": "Inflict damage on {n} operatives",
-      "splashNone": "None affected"
+      "splashNone": "None affected",
+      "ploysOff": "No team ploys (game option)."
     },
     "reason": {
       "exclusiveWith": "not in the same activation as {action}",
@@ -389,18 +390,21 @@
       "pointBlank": "Within control range of an enemy it shoots point-blank: the target must be within its control range and the Hit stat is worsened by 1. Set this in the assistant."
     },
     "options": {
-      "title": "Scope",
-      "hint": "Everything on is the full mission pack. Unticked parts are left out. This is a simplification, not an official game mode.",
+      "title": "Extensions (your own selection)",
+      "hint": "Choose what you play with. Everything on is the full rules; what you untick is left out. Your own selection is a simplification, not an official game mode.",
       "initiativeCards": "Initiative cards",
       "initiativeCardsHint": "Off: plain initiative roll-off every turning point.",
       "equipment": "Equipment",
-      "equipmentHint": "Off: no equipment selection or set-up.",
+      "equipmentHint": "Off: no equipment selection and no setting up of equipment. On: at most 4 equipment options per player, team equipment included.",
       "tacOps": "Tac ops",
       "tacOpsHint": "Off: only the crit op and kill op score.",
       "primaryOp": "Primary op",
       "primaryOpHint": "Off: no secret choice and no end-of-battle bonus.",
       "all": "Full",
-      "minimal": "Simple"
+      "minimal": "Simple",
+      "hintLite": "Lite Rules: no equipment and no mission pack, and by default without the teams' ploys. The official Lite Rules allow ploys: tick them if you play with them.",
+      "ploys": "Team ploys",
+      "ploysHint": "Off: no strategy or firefight ploys of the kill teams. Command Re-roll stays."
     },
     "view": {
       "title": "How to track",

@@ -263,10 +263,10 @@
       "title": "Eigene Teamregeln (z. B. deutsch)",
       "entryHint": "Die Texte aus dem Import sind englisch. Hier kannst du Fraktionsregeln, Listen und Fraktionsausrüstung durch den Text deiner eigenen Teamregeln ersetzen, etwa aus dem deutschen Teamregeln-PDF von Games Workshop.",
       "open": "Text einfügen",
-      "hint": "Öffne deine Teamregeln, markiere den ganzen Text (Strg+A), kopiere ihn und füge ihn hier ein. Die App erkennt die Karten an ihren Zeilen „Fraktionsregel“, „Strategielist“, „Gefechtslist“ und „Fraktionsausrüstung“.",
+      "hint": "Lade die PDFs deiner Teamregeln (mehrere auf einmal möglich: Fraktionsregeln, Strategielisten, Gefechtslisten, Fraktionsausrüstung) oder füge den Text ein. Die App erkennt die Karten an ihrer Kartenart oder am Dateinamen (z. B. „… - Strategielisten.pdf“).",
       "privacy": "Der Text bleibt auf diesem Gerät und wird nirgends hochgeladen. Exportierst du das Team, steht er in der Exportdatei.",
       "placeholder": "Text der Teamregeln hier einfügen",
-      "loadFile": "Textdatei laden",
+      "loadFile": "PDFs oder Textdateien laden",
       "read": "Karten erkennen",
       "none": "Keine Karten erkannt. Enthält der Text die Zeilen „Strategielist“ oder „Gefechtslist“?",
       "reviewHint": "{n} Karten erkannt. Prüfe jede Zuordnung: links der bisherige Eintrag, rechts die Karte, die ihn ersetzt. Die Vorschläge beruhen auf Zahlen im Text und ähnlichen Namen.",
@@ -283,7 +283,11 @@
         "sp": "Strategielisten",
         "fp": "Gefechtslisten",
         "eq": "Fraktionsausrüstung"
-      }
+      },
+      "pdfEncrypted": "{name}: Das PDF ist verschlüsselt und kann nicht gelesen werden.",
+      "pdfFailed": "{name}: konnte nicht gelesen werden. Füge den Text stattdessen ein.",
+      "filesRead": "{n} Dateien gelesen.",
+      "filesEmpty": "In den Dateien wurden keine Karten gefunden."
     }
   }
 }

@@ -5,11 +5,38 @@ import { t } from '../../core/i18n.js';
 import { renderMarkdown } from '../../core/markdown.js';
 import { openSheet } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
-import { parseTeamCards, proposeMatches, applyCards, CARD_KINDS } from '../../core/team-text.js';
+import { parseTeamCards, proposeMatches, applyCards, pagesToCardText, kindFromFileName, CARD_KINDS } from '../../core/team-text.js';
+import { extractPdfText } from '../../core/pdf-text.js';
+
+/** Read the chosen files (PDF or text) into card text. PDFs are read on the device; nothing is uploaded. */
+async function readFiles(files) {
+  const parts = [];
+  const failed = [];
+  for (const f of files) {
+    try {
+      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') parts.push(pagesToCardText(await extractPdfText(new Uint8Array(await f.arrayBuffer())), kindFromFileName(f.name)));
+      else parts.push(await f.text());
+    } catch (err) {
+      failed.push({ name: f.name, code: String(err?.message || '') });
+    }
+  }
+  return { text: parts.filter((x) => x.trim()).join('\n\n'), failed };
+}
 
 export function openTeamTextImport(session, onDone) {
   const area = h('textarea', { class: 'own-text__input', rows: 8, placeholder: t('roster.ownText.placeholder'), 'aria-label': t('roster.ownText.title') });
-  const file = h('input', { type: 'file', accept: '.txt,text/plain', class: 'visually-hidden', onChange: async (ev) => { const f = ev.target.files?.[0]; if (f) area.value = await f.text(); } });
+  const file = h('input', {
+    type: 'file', accept: '.pdf,application/pdf,.txt,text/plain', multiple: true, class: 'visually-hidden',
+    onChange: async (ev) => {
+      const files = [...(ev.target.files || [])];
+      if (!files.length) return;
+      const { text, failed } = await readFiles(files);
+      if (text) area.value = [area.value.trim(), text].filter(Boolean).join('\n\n');
+      ev.target.value = '';
+      for (const x of failed) toast(t(x.code === 'pdf-encrypted' ? 'roster.ownText.pdfEncrypted' : 'roster.ownText.pdfFailed', { name: x.name }), { tone: 'warn' });
+      if (!failed.length) toast(t(text ? 'roster.ownText.filesRead' : 'roster.ownText.filesEmpty', { n: files.length }), { tone: text ? 'success' : 'warn' });
+    },
+  });
   openSheet({
     title: t('roster.ownText.title'),
     content: (body, sheet) => {

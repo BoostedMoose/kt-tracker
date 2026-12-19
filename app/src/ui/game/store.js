@@ -62,8 +62,8 @@ export function ensureGameSlice() {
 
 /** Build the game's rules snapshot from the loaded packs. */
 export function rulesFor(mission, options) {
-  if (mission === 'lite') return liteRules(collections('core'));
-  if (mission === 'core') return coreRules(collections('core'));
+  if (mission === 'lite') return applyGameOptions(liteRules(collections('core')), { ploys: options?.ploys });
+  if (mission === 'core') return applyGameOptions(coreRules(collections('core')), { equipment: options?.equipment, ploys: options?.ploys });
   return applyGameOptions(missionRulesFromPack(collections(mission), collections('core')), options);
 }
 

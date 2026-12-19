@@ -129,6 +129,44 @@ export function parseTeamCards(input) {
   return merged;
 }
 
+const KIND_LABEL = { fr: 'FRAKTIONSREGEL', sp: 'STRATEGIELIST', fp: 'GEFECHTSLIST', eq: 'FRAKTIONSAUSRÜSTUNG' };
+
+/** Card kind a file name stands for ('… - Strategielisten.pdf'), or null. */
+export function kindFromFileName(name) {
+  const n = String(name ?? '').normalize('NFC').toLowerCase();
+  if (/strategielist|strategy.?ploy/.test(n)) return 'sp';
+  if (/gefechtslist|firefight.?ploy/.test(n)) return 'fp';
+  if (/fraktionsregel|faction.?rule/.test(n)) return 'fr';
+  if (/ausr(ü|ue)stung|equipment/.test(n)) return 'eq';
+  return null;
+}
+
+/**
+ * Pages of one PDF → text for parseTeamCards. Some PDFs draw the card type as a graphic, so the type line is missing
+ * from the text: then every page is taken as one card of `kind` (from the file name). Pages that carry their own
+ * type lines are passed through. Returns '' when there is neither.
+ */
+export function pagesToCardText(pages, kind = null) {
+  const out = [];
+  for (const page of pages || []) {
+    const lines = String(page ?? '').split('\n');
+    if (lines.some((l) => labelLine(l)?.some((x) => x.kind))) { out.push(page); continue; }
+    if (!kind) continue;
+    // "TEAM NAME" header, then the card name in capitals: the header goes, the name stays
+    const caps = [];
+    for (let i = 0; i < lines.length && caps.length < 2; i++) {
+      const t = lines[i].trim();
+      if (!t) continue;
+      if (UPPER.test(t)) caps.push(i);
+      else break;
+    }
+    if (!caps.length) continue;
+    const body = caps.length === 2 ? lines.filter((_, i) => i !== caps[0]) : lines;
+    out.push(`${KIND_LABEL[kind]}\n${body.join('\n')}`);
+  }
+  return out.join('\n\n');
+}
+
 /** Numbers and dice in a text, language-neutral ('W3' = 'D3', '6 Zoll' = '6"'). */
 function figures(text) {
   const out = new Map();

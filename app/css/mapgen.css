@@ -1,0 +1,357 @@
+/* Map generator (#/map). Owner: mapgen workstream. Uses the tokens and components from app.css (panel, btn,
+   section-title, callout, badge) and .input from game.css. Everything is prefixed mg- / mapgen. */
+
+/* home tile row with a single tool */
+.tiles--tool {
+  grid-template-columns: 1fr;
+}
+.tiles--tool .tile {
+  min-height: 64px;
+}
+
+.mapgen .mg-intro {
+  margin: 0;
+}
+
+/* ---------- board ---------- */
+.mg-map {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+}
+.mg-board {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  background: #201f1c;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mg-board:focus-visible {
+  outline: 2px solid var(--brass-strong);
+  outline-offset: 2px;
+}
+.mg-board[aria-busy="true"] {
+  opacity: 0.6;
+}
+.mg-board__inner {
+  container-type: inline-size;
+  width: 100%;
+  min-height: 120px;
+}
+.mg-board.is-big .mg-board__inner {
+  width: 1000px;
+}
+.mg-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mg-ax {
+  fill: var(--muted);
+  font: 500 0.45px var(--font-body);
+}
+.mg-zone {
+  font: 700 1.4px var(--font-display);
+  font-stretch: condensed;
+  opacity: 0.75;
+}
+.mg-zone--a {
+  fill: var(--player-a-strong);
+}
+.mg-zone--b {
+  fill: var(--player-b-strong);
+}
+.mg-pl {
+  fill: #fff;
+  stroke: #17140f;
+  stroke-width: 0.12px;
+  paint-order: stroke;
+  font: 700 0.5px var(--font-display);
+  font-stretch: condensed;
+}
+/* small boards: fewer, larger axis numbers and piece labels */
+@container (max-width: 640px) {
+  .mg-ax {
+    font-size: 0.9px;
+  }
+  .mg-ax--odd {
+    display: none;
+  }
+  .mg-pl {
+    font-size: 0.72px;
+    stroke-width: 0.16px;
+  }
+}
+
+.mg-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.mg-seg {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 6px;
+}
+.mg-seg .btn[aria-pressed="true"],
+.mg-zoom[aria-pressed="true"] {
+  background: var(--brass-tint);
+  box-shadow: inset 0 0 0 1px var(--brass);
+  color: var(--brass-strong);
+}
+@media (max-width: 520px) {
+  .mg-tools {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .mg-seg {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.mg-status {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--bone-dim);
+  font-variant-numeric: tabular-nums;
+}
+.mg-generate {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+.mg-seedrow {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+.mg-seedrow .btn {
+  flex: none;
+}
+
+/* ---------- fields ---------- */
+.mg-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.mg-field--grow {
+  flex: 1;
+}
+.mg-field__label {
+  font: 700 0.78rem/1.2 var(--font-display);
+  font-stretch: condensed;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--bone-dim);
+}
+.mapgen select.input {
+  appearance: auto;
+  color: var(--bone);
+}
+.mapgen .input {
+  color: var(--bone);
+  font-size: 1rem;
+}
+.mg-num {
+  font-variant-numeric: tabular-nums;
+}
+.mg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  gap: 10px 12px;
+}
+.mg-grid > .mg-field {
+  align-self: end;
+}
+.mg-field--wide {
+  grid-column: 1 / -1;
+}
+.mg-options {
+  display: grid;
+  gap: 8px;
+}
+.mg-note {
+  margin: 8px 0 0;
+}
+
+/* ---------- legend ---------- */
+.mg-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 6px 14px;
+  font-size: 0.9rem;
+  color: var(--bone-dim);
+}
+.mg-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+.mg-legend__sw {
+  display: inline-flex;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.mg-legend__sw svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- metrics ---------- */
+.mg-metrics {
+  display: grid;
+  gap: 8px;
+}
+.mg-metric {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 2px 10px;
+  align-items: baseline;
+  padding: 10px 12px;
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--line), inset 3px 0 0 var(--ok);
+  clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+}
+.mg-metric.is-warn {
+  box-shadow: inset 0 0 0 1px rgba(231, 176, 74, 0.35), inset 3px 0 0 var(--warn);
+}
+.mg-metric__dot {
+  width: 10px;
+  height: 10px;
+  align-self: center;
+  background: var(--ok);
+  transform: rotate(45deg);
+}
+.is-warn .mg-metric__dot {
+  background: var(--warn);
+}
+.mg-metric__name {
+  font-weight: 600;
+}
+.mg-metric__val {
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--bone);
+}
+.mg-metric__hint {
+  grid-column: 2 / 4;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+@media (max-width: 380px) {
+  .mg-metric {
+    grid-template-columns: auto 1fr;
+  }
+  .mg-metric__val {
+    grid-column: 2;
+  }
+  .mg-metric__hint {
+    grid-column: 2;
+  }
+}
+
+/* ---------- set-up table ---------- */
+.mg-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.mg-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.mg-table th,
+.mg-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.mg-table thead th {
+  font: 700 0.75rem/1.2 var(--font-display);
+  font-stretch: condensed;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+}
+.mg-table tbody th {
+  font-weight: 700;
+}
+.mg-chip {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  background: var(--chip, var(--muted));
+  box-shadow: 0 0 0 1px #140d07;
+}
+
+/* ---------- pieces / measures ---------- */
+.mg-details {
+  padding-top: 4px;
+}
+.mg-details__summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  cursor: pointer;
+  font: 700 1rem/1.2 var(--font-display);
+  font-stretch: condensed;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bone);
+}
+.mg-details__summary::marker {
+  color: var(--brass);
+}
+.mg-fieldset {
+  margin: 12px 0 0;
+  padding: 8px 12px 12px;
+  border: 0;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mg-fieldset__legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+  font: 700 0.9rem/1.2 var(--font-display);
+  font-stretch: condensed;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bone);
+}
+.mg-fieldset__legend + * {
+  clear: both;
+}
+.mg-dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+.mg-dl dt {
+  color: var(--muted);
+}
+.mg-dl dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

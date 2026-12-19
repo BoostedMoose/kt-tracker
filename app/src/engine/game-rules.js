@@ -105,7 +105,9 @@ export function killGradeRow(killGrade, enemyStart) {
 }
 
 /** Parts of a mission pack a game can leave out to play a simpler game. All default to on (= the full pack). */
-export const GAME_OPTIONS = ['initiativeCards', 'equipment', 'tacOps', 'primaryOp'];
+export const GAME_OPTIONS = ['initiativeCards', 'equipment', 'ploys', 'tacOps', 'primaryOp'];
+/** Which of them a rules source offers: a core game has no mission pack parts, Lite never has equipment. */
+export const OPTIONS_BY_SOURCE = { mission: GAME_OPTIONS, core: ['equipment', 'ploys'], lite: ['ploys'] };
 
 /**
  * Simplify a rules snapshot. This removes whole components only; it never changes how a kept rule works.
@@ -113,6 +115,7 @@ export const GAME_OPTIONS = ['initiativeCards', 'equipment', 'tacOps', 'primaryO
  * - equipment off: no equipment selection/set-up steps
  * - tacOps off: no tac op selection; the tac op is no primary op choice
  * - primaryOp off: no secret primary op, no end-of-battle bonus
+ * - ploys off: the kill teams' own strategy and firefight ploys are not offered (Command Re-roll stays: core rule)
  * The chosen options are kept in `rules.options` so the UI can hide what is not in play.
  * @returns a new rules object (input untouched)
  */

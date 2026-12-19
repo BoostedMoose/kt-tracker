@@ -12,6 +12,7 @@ import { setupStep, deploymentPlan, other } from '../../engine/game.js';
 import { killzoneTags, GAME_OPTIONS } from '../../engine/game-rules.js';
 import { ensureGameSlice, gameState, newGame, act, playerName, MISSIONS, VIEWS } from './store.js';
 import { deriveLimits, checkSelection } from '../../core/composition.js';
+import { OPTIONS_BY_SOURCE } from '../../engine/game-rules.js';
 import { stepPanel, button, diceInput, secretGate, checkList, radioList, playerTag } from './parts.js';
 
 const PLAYERS = ['A', 'B'];
@@ -76,12 +77,13 @@ export function renderWizard({ el, ctx }) {
     const on = new Set(GAME_OPTIONS);
     const optBox = h('div', { class: 'stack game-options' });
     const drawOpts = () => {
-      optBox.hidden = mission !== 'approved-ops-2026';
+      // the parts this kind of game can switch: full list for the mission pack, fewer for core and Lite
+      const offered = OPTIONS_BY_SOURCE[mission === 'core' || mission === 'lite' ? mission : 'mission'];
       fill(optBox,
         h('h3', { class: 'section-title' }, t('game.options.title')),
-        h('p', { class: 'muted small' }, t('game.options.hint')),
-        checkList({ items: GAME_OPTIONS.map((k) => ({ value: k, label: t(`game.options.${k}`), hint: t(`game.options.${k}Hint`) })), selected: on, onToggle: (k) => { on.has(k) ? on.delete(k) : on.add(k); drawOpts(); } }),
-        h('div', { class: 'btn-row' }, button(t('game.options.all'), () => { GAME_OPTIONS.forEach((k) => on.add(k)); drawOpts(); }, { small: true, primary: on.size === GAME_OPTIONS.length }), button(t('game.options.minimal'), () => { on.clear(); drawOpts(); }, { small: true, primary: on.size === 0 })),
+        h('p', { class: 'muted small' }, t(mission === 'lite' ? 'game.options.hintLite' : 'game.options.hint')),
+        checkList({ items: offered.map((k) => ({ value: k, label: t(`game.options.${k}`), hint: t(`game.options.${k}Hint`) })), selected: on, onToggle: (k) => { on.has(k) ? on.delete(k) : on.add(k); drawOpts(); } }),
+        h('div', { class: 'btn-row' }, button(t('game.options.all'), () => { GAME_OPTIONS.forEach((k) => on.add(k)); drawOpts(); }, { small: true, primary: offered.every((k) => on.has(k)) }), button(t('game.options.minimal'), () => { on.clear(); drawOpts(); }, { small: true, primary: !offered.some((k) => on.has(k)) })),
       );
     };
     drawOpts();
@@ -94,7 +96,8 @@ export function renderWizard({ el, ctx }) {
           radioList({
             name: 'mission',
             value: mission,
-            onChange: (v) => { mission = v; drawOpts(); },
+            // Lite starts without the teams' own ploys (they can be ticked); every other game starts with them
+            onChange: (v) => { mission = v; if (v === 'lite') on.delete('ploys'); else on.add('ploys'); drawOpts(); },
             items: MISSIONS.map((m) => ({ value: m, label: t(`game.mission.${m}`), hint: t(`game.mission.${m}Hint`) })),
           }),
           optBox,

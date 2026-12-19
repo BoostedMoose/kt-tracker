@@ -185,3 +185,27 @@ user confirms every row, then name and text are written into the local team. Ids
 Why: no team text ships with the app (D5); words cannot be matched across languages, so the proposal is reviewed.
 Not covered: operative names, weapons, abilities (datacard layout does not survive text export reliably).
 The reminders panel lists team items again (hand of cards stays): ploys only while unused and affordable.
+
+## D21: Own rules PDFs are read on the device; extensions are selectable for every rules source (2026-12-19)
+Context: the user owns the official German team rules PDFs and wants to load them directly; and wants a custom game
+with a free choice of extensions (equipment, ploys, …). Lite has no equipment.
+Decision: `core/pdf-text.js` is a small own PDF text reader (Flate through `DecompressionStream`, ToUnicode maps, text
+operators, layout rebuilt from positions; no library, D2 holds). The team editor takes several PDF/text files at once;
+where a PDF draws the card type as a graphic, each page is one card and the kind comes from the file name
+(`pagesToCardText`, `kindFromFileName`). Encrypted, object-stream-only or image-only PDFs are refused with a reason.
+Game options gain `ploys` (the kill teams' own strategy and firefight ploys; Command Re-roll stays, it is a core rule).
+`OPTIONS_BY_SOURCE` says what each source offers: Approved Ops all five, core equipment + ploys, Lite ploys only.
+Why: the PDFs stay on the device and out of the repo (`ressources/` is git-ignored, D5). The official Lite text does
+give CP for ploys, so ploys default to on in Lite and can be switched off; equipment is never part of Lite.
+The limit of 4 equipment options (core and team equipment counted together) was already enforced by wizard and engine.
+
+## D22: Map generator as a pre-game tool with data-driven terrain sets (2026-12-19)
+Context: the user's own map generator (30"×22" board, own MDF walls, best of N seeded candidates rated for sight
+lines, cover, paths and reachability) should live in the tracker and later cover other terrain.
+Decision: pure generator in `engine/mapgen.js` (seeded, no DOM, tested), screen `#/map` from the home screen, with
+legend, overlays, set-up table and a map number that reproduces a map. Terrain comes from terrain sets (pieces with a
+shape builder: L, T, I, rect, custom; walls and footprint; `solid` for pieces one cannot enter). Shipped: the user's
+MDF set and an editable own set (stored on the device).
+Why: a helper for building a table, not an official layout; nothing here is GW data. Simplified on purpose: sight is
+yes/no per wall, no heights or vantage. Official terrain sets and tournament maps wait for the research
+(`docs/research/killzone-terrain.md`) and the redistribution question.

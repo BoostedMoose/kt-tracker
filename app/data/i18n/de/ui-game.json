@@ -255,7 +255,8 @@
       "splashTitle": "Verheerend: weitere Kämpfer",
       "splashHint": "Wähle jeden anderen Kämpfer, der für {name} sichtbar und innerhalb von {distance} ist. Jeder gewählte Kämpfer erleidet {n} Schaden.",
       "splashApply": "{n} Kämpfern Schaden zufügen",
-      "splashNone": "Keiner betroffen"
+      "splashNone": "Keiner betroffen",
+      "ploysOff": "Ohne Listen des Teams (Spieloption)."
     },
     "reason": {
       "exclusiveWith": "nicht in derselben Aktivierung wie {action}",
@@ -389,18 +390,21 @@
       "pointBlank": "In Kontrollreichweite eines Feindes schießt er aus nächster Nähe: Das Ziel muss in seiner Kontrollreichweite sein und der Trefferwert ist um 1 verschlechtert. Stelle das im Assistenten ein."
     },
     "options": {
-      "title": "Umfang",
-      "hint": "Alles aktiv ist das vollständige Missionspaket. Abgewählte Teile werden weggelassen. Das ist eine Vereinfachung, kein offizieller Spielmodus.",
+      "title": "Erweiterungen (eigene Auswahl)",
+      "hint": "Wähle, womit ihr spielt. Alles aktiv ist das vollständige Regelwerk; Abgewähltes wird weggelassen. Eine eigene Auswahl ist eine Vereinfachung, kein offizieller Spielmodus.",
       "initiativeCards": "Initiativekarten",
       "initiativeCardsHint": "Aus: einfacher Initiativewurf in jedem Wendepunkt.",
       "equipment": "Ausrüstung",
-      "equipmentHint": "Aus: keine Ausrüstungswahl und kein Aufstellen von Ausrüstung.",
+      "equipmentHint": "Aus: keine Ausrüstungswahl und kein Aufstellen von Ausrüstung. An: höchstens 4 Ausrüstungen je Spieler, Teamausrüstung eingeschlossen.",
       "tacOps": "Geheimeinsätze",
       "tacOpsHint": "Aus: es zählen nur kritischer Einsatz und Tötungseinsatz.",
       "primaryOp": "Primäreinsatz",
       "primaryOpHint": "Aus: keine geheime Wahl und kein Bonus am Spielende.",
       "all": "Vollständig",
-      "minimal": "Einfach"
+      "minimal": "Einfach",
+      "hintLite": "Kurzregeln: ohne Ausrüstung und ohne Missionspaket, standardmäßig auch ohne die Listen der Teams. Die offiziellen Kurzregeln erlauben Listen: wählt sie an, wenn ihr mit ihnen spielt.",
+      "ploys": "Listen des Teams",
+      "ploysHint": "Aus: keine Strategie- und Gefechtslisten der Teams. Der Befehlswiederholungswurf bleibt."
     },
     "view": {
       "title": "Spielweise",

@@ -23,10 +23,11 @@ export function teamItems(g, p) {
   const timing = g.memo?.[p]?.timing || {};
   const chosen = g.engine.players[p].equipment || [];
   const mk = (kind, list) => (list || []).map((x) => ({ key: `${kind}:${x.id}`, kind, id: x.id, name: x.name, text: x.text || '', cp: kind === 'sp' || kind === 'fp' ? x.cp ?? 1 : null, timing: timing[`${kind}:${x.id}`] || DEFAULT_TIMING[kind] }));
+  const ploys = g.engine.rules?.options?.ploys !== false; // game option: the teams' own ploys can be left out
   return [
     ...mk('fr', r.factionRules),
-    ...mk('sp', r.ploys?.strategy),
-    ...mk('fp', r.ploys?.firefight),
+    ...(ploys ? mk('sp', r.ploys?.strategy) : []),
+    ...(ploys ? mk('fp', r.ploys?.firefight) : []),
     // equipment: only what was chosen at setup, or all of it when no equipment step was played
     ...mk('eq', (r.equipment || []).filter((x) => !chosen.length || chosen.includes(`team:${x.id}`))),
   ];
