@@ -34,6 +34,8 @@ const SHELL = [
   'src/ui/screens/placeholder.js',
   'src/ui/screens/rules.js',
   'src/ui/screens/settings.js',
+  'src/ui/screens/teams.js',
+  'src/ui/screens/game.js',
   'src/core/data-service.js',
   'src/core/i18n.js',
   'src/core/kv.js',
@@ -54,7 +56,7 @@ async function precacheData(cache) {
     await cache.put(scopeUrl('data/manifest.json'), res.clone());
     const m = await res.json();
     const urls = [];
-    for (const loc of m.locales || []) urls.push(`data/i18n/${loc}/ui.json`);
+    for (const loc of m.locales || []) for (const f of m.ui || ['ui']) urls.push(`data/i18n/${loc}/${f}.json`);
     for (const id of m.packs || []) {
       urls.push(`data/packs/${id}.json`);
       for (const loc of m.locales || []) urls.push(`data/i18n/${loc}/${id}.json`);

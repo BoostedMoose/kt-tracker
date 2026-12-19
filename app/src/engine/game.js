@@ -153,7 +153,9 @@ export function turnKind(s) {
   return 'none';
 }
 
-const hasSilentWeapon = (op) => op.weapons.some((w) => (w.wr || []).some((t) => String(t).split(':')[0] === 'silent'));
+// weapons come as ktpack weapons ({profiles:[{wr}]}) or flat ({wr}); a Silent profile allows Shoot under Conceal
+const weaponTokens = (w) => [...(w.wr || []), ...(w.profiles || []).flatMap((p) => p.wr || [])];
+const hasSilentWeapon = (op) => op.weapons.some((w) => weaponTokens(w).some((t) => String(t).split(':')[0] === 'silent'));
 
 /**
  * Evaluate every action the given operative could take now.

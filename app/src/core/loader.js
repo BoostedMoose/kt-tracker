@@ -258,11 +258,13 @@ export async function loadData({ fetchJson, imported = [], overlays = [], locale
     overlays: overlayTexts(overlays),
     async loadLocale(loc) {
       if (data.texts[loc]) return;
-      const [ui, ...packTexts] = await Promise.all([
-        fetchJson(`i18n/${loc}/ui.json`).catch(() => ({})),
+      // UI strings may be split into several files (manifest.ui), one top-level namespace per file
+      const uiFiles = manifest.ui || ['ui'];
+      const [uiParts, ...packTexts] = await Promise.all([
+        Promise.all(uiFiles.map((f) => fetchJson(`i18n/${loc}/${f}.json`).catch(() => ({})))),
         ...packs.map((p) => (p.origin === 'shipped' ? fetchJson(`i18n/${loc}/${p.id}.json`).catch(() => ({})) : Promise.resolve({}))),
       ]);
-      data.ui[loc] = ui;
+      data.ui[loc] = Object.assign({}, ...uiParts);
       data.texts[loc] = {};
       packs.forEach((p, i) => {
         data.texts[loc][p.id] = mergeTexts(packTexts[i], p.i18n?.[loc]);

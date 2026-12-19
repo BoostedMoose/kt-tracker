@@ -202,9 +202,21 @@ function validateUi(manifest) {
   if (!manifest) return;
   const def = manifest.defaultLocale;
   const ui = {};
+  // UI strings may be split into several files (manifest.ui); each top-level namespace lives in exactly one file
+  const uiFiles = manifest.ui || ['ui'];
   for (const loc of manifest.locales || []) {
-    const p = path.join(DATA, 'i18n', loc, 'ui.json');
-    ui[loc] = fs.existsSync(p) ? readJson(p) || {} : {};
+    ui[loc] = {};
+    const owner = {};
+    for (const f of uiFiles) {
+      const p = path.join(DATA, 'i18n', loc, `${f}.json`);
+      if (!fs.existsSync(p)) { (loc === def ? err : warn)(`manifest.ui lists "${f}" but i18n/${loc}/${f}.json is missing`); continue; }
+      const part = readJson(p) || {};
+      for (const ns of Object.keys(part)) {
+        if (owner[ns]) err(`i18n/${loc}: ui namespace "${ns}" is defined in both ${owner[ns]}.json and ${f}.json`);
+        owner[ns] = f;
+      }
+      Object.assign(ui[loc], part);
+    }
   }
   // plural objects ({one, other, …} per Intl.PluralRules categories) are leaf keys, not namespaces
   const PLURAL = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);

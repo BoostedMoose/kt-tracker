@@ -61,3 +61,36 @@ is stored on-device (IndexedDB, falling back to localStorage), is never exported
 }
 ```
 Each field is optional. Missing fields fall back to the pack's paraphrase. The UI shows a badge "Offizieller Text · aus deinem Besitz".
+
+## Kill team pack (`ktpack`, format version 1), user data only (D5)
+Kill teams are **never** shipped or committed. They come from the roster editor or a user-triggered import and are stored
+on-device. Fixtures in tests use invented operatives. Schema (proposal source: `docs/research/data-sources.md`):
+```jsonc
+{
+  "format": "ktpack", "formatVersion": 1,
+  "id": "my-teams",                 // re-import with the same id replaces
+  "name": "…", "updated": "2026-12-13T00:00:00Z",
+  "source": { "name": "KTDash", "url": "…", "credit": "…" },   // optional
+  "teams": [{
+    "id": "my-team", "name": "…", "faction": "…", "archetypes": ["security", "recon"],   // ids of approved-ops archetypes
+    "composition": "markdown", "factionRules": [{ "id", "name", "text" }],
+    "operatives": [{
+      "id": "my-op", "name": "…", "apl": 2, "move": 6, "save": 4, "wounds": 8,   // move in inches, save N = "N+"
+      "keywords": ["…"], "base": 28, "max": 1,                                    // max: optional selection limit
+      "weapons": [{ "id": "…", "name": "…", "type": "R",                          // R ranged | M melee
+        "profiles": [{ "name": "", "atk": 4, "hit": 3, "dmg": [3, 4], "wr": ["range:8", "piercing:1"] }] }],
+      "abilities": [{ "id", "name", "text" }], "actions": [{ "id", "name", "ap": 1, "text" }],
+      "killOpIgnore": false                                                       // optional, from team rules
+    }],
+    "ploys": { "strategy": [{ "id", "name", "cp": 1, "text" }], "firefight": [{ "id", "name", "cp": 1, "text" }] },
+    "equipment": [{ "id", "name", "text" }],
+    "teamRules": [{ "id": "poison", "name": "…", "text": "…" }]                    // targets of "*poison" tokens
+  }]
+}
+```
+**Weapon rule tokens** use the ids of `core/weaponRules` (`app/src/engine/weapon-rules.js` parses them):
+`accurate:1`, `balanced`, `blast:2`, `brutal`, `ceaseless`, `devastating:3` / `devastating:3@1` (1" Devastating 3),
+`heavy` / `heavy:dash`, `hot`, `lethal:5`, `limited:1`, `piercing:1`, `piercing-crits:1`, `punishing`, `range:8`,
+`relentless`, `rending`, `saturate`, `seek`, `seek-light`, `severe`, `shock`, `silent`, `stun`, `torrent:1`.
+`*name` = team-specific rule (looked up in `teamRules`). Unknown tokens are kept and shown verbatim, never dropped.
+Adapters (e.g. KTDash) map their aliases (`Prc1`, `Tor 1"`, `Sil`, …) to these tokens.

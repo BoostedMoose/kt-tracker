@@ -8,7 +8,12 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = path.join(ROOT, 'app', 'src');
-const read = (loc) => JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'data', 'i18n', loc, 'ui.json'), 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'data', 'manifest.json'), 'utf8'));
+// UI strings may be split into several files (manifest.ui), merged by top-level namespace
+const read = (loc) => Object.assign({}, ...(manifest.ui || ['ui']).map((f) => {
+  const p = path.join(ROOT, 'app', 'data', 'i18n', loc, `${f}.json`);
+  return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {};
+}));
 const ui = { de: read('de'), en: read('en') };
 const get = (o, k) => k.split('.').reduce((a, p) => (a && typeof a === 'object' ? a[p] : undefined), o);
 const flat = (o, pre = '', out = []) => {
