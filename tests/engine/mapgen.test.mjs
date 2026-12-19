@@ -187,3 +187,175 @@ describe('mapgen: metrics and overlays', () => {
     assert.ok(Math.abs(MARKER.ring - MARKER.r - 1) < 1e-9, 'ring = 1" beyond the marker edge');
   });
 });
+
+// ───────────── official killzone sets, grid mode, layouts ─────────────
+import { createHash } from 'node:crypto';
+import { layoutToMap, symmetryPlan, cutDoors, gridEdge, edgeKeys, centreOf, setDefaults, pieceLabel, anchorOf, OFFICIAL_SETS } from '../../app/src/engine/mapgen.js';
+import { LAYOUTS, PACKS, layoutsFor } from '../../app/src/engine/mapgen-layouts.js';
+import { VOLKUS_SET, TOMB_WORLD_SET, HIVESPRAWL_SET } from '../../app/src/engine/mapgen-sets.js';
+
+const inside = (m, tol = 1e-6) => m.pieces.every((p) => pts(p).every(([x, y]) => x >= -tol && y >= -tol && x <= m.board.w + tol && y <= m.board.h + tol));
+
+describe('mapgen: MDF results stay the same', () => {
+  // Hashes recorded with the engine before the official sets were added (2026-12-19): the MDF path must keep its
+  // RNG order and geometry exactly.
+  const core = (m) => createHash('sha256').update(JSON.stringify({ o: m.objectives, p: m.pieces.map((p) => [p.type, p.x, p.y, p.a]), s: m.metrics.score })).digest('hex').slice(0, 16);
+  test('seed 4242 default, seed 1, asymmetric seed 77, short/90° seed 9', () => {
+    assert.equal(core(generate(normalizeConfig({}), 4242)), '9e68f022f1b3a916');
+    assert.equal(core(generate(normalizeConfig({ candidates: 40 }), 1)), 'e7712d33a2758778');
+    assert.equal(core(generate(normalizeConfig({ symmetric: false, candidates: 40 }), 77)), '84d57d044f051acc');
+    assert.equal(core(generate(normalizeConfig({ deploy: 'short', angleStep: 90, candidates: 40 }), 9)), '52fa78b48a5a946f');
+  });
+});
+
+describe('mapgen: official killzone sets', () => {
+  test('every official set is uncertain, measured and named in German and English', () => {
+    assert.deepEqual(OFFICIAL_SETS.map((s) => s.id), ['volkus', 'hivesprawl', 'tomb-world', 'octarius']);
+    assert.deepEqual(TERRAIN_SETS.slice(1), OFFICIAL_SETS);
+    for (const s of OFFICIAL_SETS) {
+      assert.equal(s.confidence, 'uncertain', s.id);
+      assert.ok(s.measured && s.src.length, s.id);
+      assert.ok(s.name.de && s.name.en && s.note.de && s.note.en, s.id);
+      for (const p of s.pieces) assert.ok(p.name.de && p.name.en && p.code, `${s.id}/${p.id}`);
+    }
+    assert.equal(MDF_SET.confidence, undefined);
+    assert.equal(VOLKUS_SET.name.de, 'Killzone: Volkus');
+    assert.equal(HIVESPRAWL_SET.name.de, 'Killzone: Makropolweite');
+    assert.equal(TOMB_WORLD_SET.name.de, 'Killzone: Gruftwelt');
+  });
+
+  test('custom pieces are re-anchored on a wall corner with the main wall along +x', () => {
+    const a = VOLKUS_SET.pieces.find((p) => p.id === 'stronghold-a');
+    assert.deepEqual(a.walls[1], [0, 0, 5.79, 0]);
+    const b = VOLKUS_SET.pieces.find((p) => p.id === 'stronghold-b');
+    assert.deepEqual(b.walls[1], [0, 0, 7.8, 0]);
+    assert.equal(anchorOf(a), 'corner');
+    assert.equal(anchorOf('rect'), 'centre');
+  });
+
+  for (const set of OFFICIAL_SETS) {
+    test(`${set.id}: a valid, deterministic map with the full box from a seed, inside the board`, () => {
+      const c = normalizeConfig({ terrain: set, ...setDefaults(set), candidates: 80 });
+      const m1 = generate(c, 21);
+      assert.ok(m1, set.id);
+      assert.deepEqual(generate(c, 21), m1);
+      assert.equal(m1.metrics.ok, true);
+      assert.equal(m1.pieces.length, set.pieces.reduce((n, p) => n + p.count, 0), 'asymmetric default places every piece');
+      assert.ok(inside(m1));
+      for (const p of m1.pieces) for (const o of m1.objectives) if (!p.edge) assert.ok(Math.min(...outline(p).map((s) => ptSeg(o[0], o[1], s))) >= c.objClear - 1e-9);
+      assert.deepEqual(JSON.parse(JSON.stringify(m1)), m1);
+    });
+  }
+
+  test('point symmetry pairs different pieces (stronghold A ↔ B) and reports leftovers', () => {
+    const c = normalizeConfig({ terrain: VOLKUS_SET, symmetric: true, candidates: 60 });
+    const plan = symmetryPlan(c);
+    assert.deepEqual(plan.units.slice(0, 1).map(([a, b]) => [a.id, b.id]), [['stronghold-a', 'stronghold-b']]);
+    assert.deepEqual(plan.dropped, ['light-rubble-k']);
+    const m = generate(c, 5);
+    assert.ok(m);
+    const a = m.pieces.find((p) => p.type === 'stronghold-a');
+    const b = m.pieces.find((p) => p.type === 'stronghold-b');
+    assert.ok(Math.abs(a.x + b.x - 30) < 1e-6 && Math.abs(a.y + b.y - 22) < 1e-6 && b.a === (a.a + 180) % 360);
+    assert.equal(m.pieces.length, 10);
+  });
+
+  test('doors are cut out of walls for movement; walkable buildings block sight, not movement', () => {
+    assert.deepEqual(cutDoors([[0, 0, 10, 0]], [[3, 0.05, 5, 0.05]]), [[0, 0, 3, 0], [5, 0, 10, 0]]);
+    assert.deepEqual(cutDoors([[0, 0, 10, 0]], [[3, 1, 5, 1]]), [[0, 0, 10, 0]], 'door off the wall line');
+    const terrain = { id: 't', name: 't', pieces: [{ id: 'H', code: 'H', name: 'H', shape: 'rect', params: { w: 6, d: 4 }, count: 1, solid: true, walkable: true }] };
+    const c = normalizeConfig({ terrain, symmetric: false, objectives: 1, candidates: 1 });
+    const m = layoutToMap({ id: 'x', zones: { A: [0, 0, 30, 3], B: [0, 19, 30, 22] }, objectives: [[15, 11]], pieces: [{ piece: 'H', x: 15, y: 11, rot: 0 }] }, terrain);
+    assert.ok(m.metrics.oA[0] < 1e8, 'marker inside a walkable building is reachable');
+    assert.equal(fireLanes(m).filter(([a, b]) => Math.abs(a[0] - 15) < 2 && Math.abs(b[0] - 15) < 2).length, 0, 'no straight lane through the building');
+    assert.equal(c.terrain.pieces[0].walkable, true);
+  });
+});
+
+describe('mapgen: grid boards (Tomb World)', () => {
+  const g = TOMB_WORLD_SET.grid;
+  const onLine = (v, o) => Math.abs((v - o) / g.cell - Math.round((v - o) / g.cell)) < 1e-6;
+
+  test('normalizeConfig: wall length from cells, 90° steps, grid centre', () => {
+    const c = normalizeConfig({ terrain: TOMB_WORLD_SET, angleStep: 45 });
+    assert.equal(c.angleStep, 90);
+    assert.ok(Math.abs(c.terrain.pieces.find((p) => p.id === 'A1').params.l - 7.62) < 1e-9);
+    assert.ok(Math.abs(c.terrain.pieces.find((p) => p.id === 'B1').params.l - 3.81) < 1e-9);
+    assert.deepEqual(centreOf(c), [13.855, 11.92]);
+    assert.deepEqual(normalizeConfig(c), c);
+  });
+
+  for (const symmetric of [false, true]) {
+    test(`every wall stands on interior grid edges, no two share an edge (symmetric ${symmetric})`, () => {
+      const c = normalizeConfig({ terrain: TOMB_WORLD_SET, symmetric, candidates: 60 });
+      const m = generate(c, 8);
+      assert.ok(m);
+      assert.deepEqual(m.grid, g);
+      const walls = m.pieces.filter((p) => p.edge);
+      assert.equal(walls.length, 16);
+      const keys = new Set();
+      for (const p of walls) {
+        const [x1, y1, x2, y2] = p.walls[0];
+        for (const [x, y] of [[x1, y1], [x2, y2]]) assert.ok(onLine(x, g.x0) && onLine(y, g.y0), `${p.type} end ${x}|${y} on a grid point`);
+        assert.ok(x1 === x2 || y1 === y2, 'axis-parallel');
+        const len = Math.hypot(x2 - x1, y2 - y1) / g.cell;
+        assert.ok(Math.abs(len - (p.type.startsWith('A') ? 2 : 1)) < 1e-6);
+        assert.deepEqual(p.edge, gridEdge(p.walls[0], g));
+        const [i, j, o] = p.edge;
+        if (o === 'h') assert.ok(j >= 1 && j <= g.rows - 1);
+        else assert.ok(i >= 1 && i <= g.cols - 1);
+        for (const k of edgeKeys(p.edge)) {
+          assert.ok(!keys.has(k), `edge ${k} used twice`);
+          keys.add(k);
+        }
+      }
+      assert.ok(inside(m));
+      assert.equal(m.metrics.ok, true);
+    });
+  }
+
+  test('labels: codes ending in a digit get a dot', () => {
+    assert.equal(pieceLabel('A1', 2), 'A1.2');
+    assert.equal(pieceLabel('GT', 2), 'GT2');
+  });
+});
+
+describe('mapgen: official layouts', () => {
+  test('the shipped layouts: Hivesprawl 1–6, Volkus Adversary 01–06, Octarius 1–6', () => {
+    assert.deepEqual(layoutsFor('hivesprawl').map((l) => l.n), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(layoutsFor('volkus').map((l) => l.n), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(layoutsFor('octarius').map((l) => l.n), [1, 2, 3, 4, 5, 6]);
+    assert.equal(new Set(LAYOUTS.map((l) => l.id)).size, LAYOUTS.length);
+  });
+
+  for (const l of LAYOUTS) {
+    test(`${l.id}: converts deterministically, pieces inside the board, zones and markers as in the layout`, () => {
+      const set = TERRAIN_SETS.find((s) => s.id === l.set);
+      assert.ok(set && PACKS[l.pack] && l.confidence === 'uncertain' && /#p\d+$/.test(l.src));
+      const m = layoutToMap(l, set);
+      assert.deepEqual(layoutToMap(l, set), m);
+      assert.equal(m.layout, l.id);
+      assert.equal(m.pieces.length, l.pieces.length);
+      assert.ok(inside(m, 0.15), 'inside the board within the ±0.1" measurement');
+      assert.deepEqual(m.objectives, l.objectives);
+      assert.equal(m.objectives.length, 3);
+      assert.deepEqual(Object.keys(m.zones), ['A', 'B']);
+      assert.deepEqual(m.zones, l.zones);
+      for (const z of Object.values(m.zones)) assert.ok(z[0] >= 0 && z[1] >= 0 && z[2] <= 30 && z[3] <= 22 && z[0] < z[2] && z[1] < z[3]);
+      assert.equal(assessMetrics(m.metrics).length, 6);
+      assert.ok(visibleFrom(m, 'A').length > 0);
+      assert.ok(m.metrics.reach > 0.97, 'the whole floor is reachable');
+      assert.ok(m.metrics.oA.every((v) => v < 1e8) && m.metrics.oB.every((v) => v < 1e8), 'every marker reachable');
+      for (const p of l.pieces) assert.ok(set.pieces.some((d) => d.id === p.piece), p.piece);
+    });
+  }
+
+  test('frame conversion: a stronghold anchors on its wall corner', () => {
+    const l = layoutsFor('volkus')[0];
+    const m = layoutToMap(l, VOLKUS_SET);
+    const a = m.pieces.find((p) => p.type === 'stronghold-a');
+    // research frame: corner at local (0.11, 0); placed at (28, 18.87) rotated 180° → (27.89, 18.87), angle 180
+    assert.deepEqual([a.x, a.y, a.a], [27.89, 18.87, 180]);
+    assert.deepEqual(a.walls[1].slice(0, 2), [27.89, 18.87]);
+  });
+});

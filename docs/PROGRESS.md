@@ -109,3 +109,7 @@ Append one dated entry per work session: what changed, what's next, any blockers
 - 2026-12-19 (ninth pass): map generator ported from the user's own tool (D22): `#/map`, legend, overlays, own terrain
   set; 16 engine tests, smoke `mapgen` OK at 390 and 320 px. Lite games now start without the teams' ploys.
 - Next: terrain sets for official killzones and tournament maps (after research), link from the terrain set-up step.
+- 2026-12-19 (tenth pass): official terrain sets (Volkus, Hivesprawl, Octarius, Tomb World with grid mode) and 18
+  measured tournament maps in the map generator (D23); link from the terrain set-up step; consistent button line
+  breaks. Check green (559 tests), smoke OK incl. `mapgen`.
+- Next: card-pack maps of Approved Ops 2026 (raster only), co-op/compound zone models, open questions M1-M6.

@@ -184,6 +184,8 @@ export function renderWizard({ el, ctx }) {
       const plan = deploymentPlan(e);
       return { body: [h('h3', { class: 'section-title' }, t('game.wizard.deployOrder')), h('ol', { class: 'deploy-plan' }, plan.map((x) => h('li', {}, playerTag(e, x.player), ' ', t('game.wizard.deployCount', { n: x.count }))))] };
     }
+    // the game is persisted by the store, so the map screen can be opened and left without losing the setup step
+    if (st.id === 'set-up-terrain') return { body: [h('div', { class: 'btn-row' }, h('a', { class: 'btn', href: href('/map') }, t('game.wizard.mapGenerator')))] };
     return { body: [] };
   }
 

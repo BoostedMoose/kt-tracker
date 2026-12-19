@@ -2,7 +2,7 @@
   "map": {
     "title": "Kartengenerator",
     "subtitle": "Faire Karte für dein Gelände",
-    "intro": "Zufällige, faire Karten für dein eigenes Gelände. Jede Karte ist die beste von vielen geprüften Kandidaten. Ein Hilfsmittel für den Aufbau vor dem Spiel, keine offizielle Kartenvorgabe.",
+    "intro": "Zufällige, faire Karten für dein eigenes Gelände oder das Gelände einer offiziellen Killzone, dazu offizielle Turnierkarten zum Nachbauen. Zufallskarten sind ein Hilfsmittel für den Aufbau, keine offizielle Kartenvorgabe.",
     "generate": "Neue Karte",
     "seed": "Kartennummer",
     "load": "Laden",
@@ -13,7 +13,8 @@
       "working": "Prüfe {n} von {total} Kandidaten …",
       "done": "Karte {seed} · beste von {total} Kandidaten ({valid} gültig) · {ms} ms",
       "none": "Keine gültige Karte gefunden. Weniger Teile, ein kleinerer Mindestabstand oder Randabstand helfen.",
-      "empty": "Noch keine Karte."
+      "empty": "Noch keine Karte.",
+      "layout": "{name} · {pack}"
     },
     "overlay": {
       "label": "Overlay",
@@ -35,7 +36,8 @@
       "asym": "Asymmetrisch, ausgeglichen",
       "angle": "Winkel",
       "angle45": "45°-Schritte",
-      "angle90": "Nur 90°"
+      "angle90": "Nur 90°",
+      "legacySet": "{name} (ältere Killzone)"
     },
     "legend": {
       "title": "Legende",
@@ -49,7 +51,16 @@
       "visible": "Overlay Sicht: Feld ist aus der Landezone sichtbar",
       "lane": "Overlay Schusslinien: freie Sichtlinie zwischen den Landezonen",
       "footprint": "Grundfläche",
-      "solid": "Grundfläche, massiv"
+      "solid": "Grundfläche, massiv",
+      "cellsN": {
+        "one": "1 Feld",
+        "other": "{n} Felder"
+      },
+      "door": "Tür (weiße Striche): betretbar, blockiert hier die Sicht",
+      "upper": "Obergeschoss (schraffiert)",
+      "access": "Schott oder Durchbruchspunkt (weiß, gestrichelt = Durchbruch): hier geschlossen",
+      "omitted": "Gelände der Karte, das das Set nicht enthält (nur Umriss)",
+      "cells": "Rasterfelder {cell} Zoll: Spalten A–{last}, Reihen 1–{rows}"
     },
     "metrics": {
       "title": "Bewertung der Karte",
@@ -72,7 +83,8 @@
       "reach": "Erreichbarkeit",
       "reachHint": "Freie Fläche, die eine Base mit dem eingestellten Radius erreicht. Teile stehen mindestens {gap} auseinander.",
       "dropped": "Ungerade Anzahl",
-      "droppedHint": "Punktsymmetrie braucht Paare: je ein Teil bleibt weg bei {names}."
+      "droppedHint": "Punktsymmetrie braucht Paare: je ein Teil bleibt weg bei {names}.",
+      "reachHintLayout": "Freie Fläche, die eine Base erreicht (Türen sind passierbar)."
     },
     "setup": {
       "title": "Aufbau am Tisch",
@@ -85,14 +97,18 @@
       "copy": "Aufbau kopieren",
       "copied": "Aufbau kopiert.",
       "copyFail": "Kopieren nicht möglich.",
-      "copyHead": "Kill-Team-Karte {seed} ({w} × {h} Zoll, Landezonen: {deploy}, Gelände: {terrain})"
+      "copyHead": "Kill-Team-Karte {seed} ({w} × {h} Zoll, Landezonen: {deploy}, Gelände: {terrain})",
+      "anchorGrid": "Kante bzw. Anker x | y",
+      "noteGrid": "Wände: Feldkante zwischen zwei Reihen (waagerecht) oder Spalten (senkrecht); Spalten A, B … von links, Reihen 1, 2 … von unten. Andere Teile: x von der linken Kante, y von der unteren Kante, in Klammern das Feld.",
+      "copyHeadLayout": "Kill-Team-Karte {name} ({pack}), Gelände: {terrain}"
     },
     "anchor": {
       "corner": "{name} = Knick",
       "cross": "{name} = Kreuzungspunkt",
       "middle": "{name} = Wandmitte",
       "centre": "{name} = Mitte der Grundfläche",
-      "origin": "{name} = Bezugspunkt"
+      "origin": "{name} = Bezugspunkt",
+      "end": "{name} = Wandende (Pfeil = erster Mauerabschnitt)"
     },
     "pieces": {
       "title": "Teile, Maße und Abstände",
@@ -104,7 +120,9 @@
       "spacing": "Abstände",
       "apply": "Übernehmen und neu berechnen",
       "reset": "Standardwerte",
-      "resetDone": "Standardwerte wiederhergestellt."
+      "resetDone": "Standardwerte wiederhergestellt.",
+      "sight": "Sicht",
+      "traits": "Geländearten"
     },
     "param": {
       "a": "Schenkel 1 (Zoll)",
@@ -120,7 +138,53 @@
       "baseR": "Basenradius (Zoll)",
       "objClear": "Gelände zu Marker (Zoll)",
       "depth": "Tiefe Landezone (Zoll)",
-      "candidates": "Kandidaten pro Karte"
+      "candidates": "Kandidaten pro Karte",
+      "r": "Radius (Zoll)"
+    },
+    "boardAriaGrid": "Killzone {w} × {h} Zoll mit Rasterfeldern, Gelände, Landezonen und Missionszielmarkern",
+    "mode": {
+      "label": "Kartenart",
+      "random": "Zufallskarte",
+      "layout": "Turnierkarte"
+    },
+    "official": {
+      "source": "Maße aus den Vektordaten der offiziellen GW-Kartendiagramme gemessen (±0,1 Zoll), Höhen unbekannt. Laut GW entsprechen die Kartendiagramme nicht unbedingt exakten Maßen."
+    },
+    "layout": {
+      "killzone": "Killzone",
+      "map": "Karte",
+      "note": "Positionen aus dem offiziellen Kartendiagramm gemessen (±0,1 Zoll). Maßgeblich ist die gedruckte Karte von GW.",
+      "inferred": "Landezone {zones} ist auf dieser Karte nicht eingefärbt: hier als Spiegelbild von Landezone A angenommen.",
+      "omitted": "Nur als Umriss mit Buchstabe oder „?“ gezeigt, nicht bewertet: {list}.",
+      "strongholdTerrain": "Stützpunkt-Gelände {keys}",
+      "infestation": {
+        "one": "1 Teil Tyranid-Befall-Gelände",
+        "other": "{n} Teile Tyranid-Befall-Gelände"
+      },
+      "src": "Quelle: {src} · Gelände: {set}"
+    },
+    "sight": {
+      "blocks": "blockiert Sicht",
+      "walls": "Wände blockieren Sicht",
+      "open": "Sicht frei"
+    },
+    "trait": {
+      "heavy": "schwer",
+      "light": "leicht",
+      "vantage": "Aussichtspunkt",
+      "ceiling": "Decke",
+      "accessible": "betretbar",
+      "exposed": "exponiert",
+      "insignificant": "unbedeutend",
+      "wall": "Wand",
+      "electrified": "elektrisiert",
+      "obscuring": "verdeckend"
+    },
+    "grid": {
+      "h": "Reihe {a}|{b} · Spalte {cols}",
+      "v": "Spalte {a}|{b} · Reihe {rows}",
+      "dirH": "waagerecht",
+      "dirV": "senkrecht"
     }
   }
 }

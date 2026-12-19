@@ -89,3 +89,13 @@ Remove an entry when the entity is set to `verified`, and mention it in PROGRESS
 | A6 | May a Conceal operative with a Silent weapon Guard? | Guard is treated as Shoot; Silent allows Shoot on Conceal; sources do not combine them | Barred |
 | A7 | "With multiple re-rolls, one at a time": several dice of one source, or several sources? | core-rules.md §3 | Read as both: Relentless/Ceaseless die by die (D17) |
 
+
+## Map generator (2026-12-19)
+- M1: Volkus small ruin E: legs swapped against `docs/research/killzone-terrain.md` §7.2 (the shipped version matches
+  the maps; the research doc needs the fix). Stronghold walls differ per map, so layouts carry their own walls.
+- M2: Doors, Tomb World hatchways and breach points count as closed (block sight and movement); widths unknown.
+- M3: Hivesprawl ruins are whole art rectangles (no wall lines in the source); Octarius oil pump treated as walk-in.
+- M4: Octarius piece names are our own (German AO 2025 companion not checked).
+- M5: Tomb World drop zones and objective positions are not taken from the rules (free settings, marked unverified).
+- M6: Typhon layouts leave out the Tyranid infestation pieces (placeholders only); Hivesprawl source pages assumed.
+- M7: Heights and vantage are not modelled; sight is yes/no per piece.

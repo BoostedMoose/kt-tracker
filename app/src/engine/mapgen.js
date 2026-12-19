@@ -1,11 +1,13 @@
-// Map generator: random, fair Kill Team boards for the player's own terrain. Pure: no DOM, no Math.random.
-// A helper for setting up a table before a game; it does not model any official killzone or mission layout.
+// Map generator: random, fair Kill Team boards for the player's own terrain or an official killzone's terrain set,
+// plus official tournament layouts converted to the same map structure. Pure: no DOM, no Math.random.
+// A helper for setting up a table before a game; generated maps are not official mission maps.
 //
-//   import { generate, normalizeConfig, TERRAIN_SETS } from './mapgen.js';
+//   import { generate, normalizeConfig, TERRAIN_SETS, layoutToMap } from './mapgen.js';
 //   const cfg = normalizeConfig({ terrain: TERRAIN_SETS[0], deploy: 'long', objectives: 3 });
 //   const map = generate(cfg, 12345);   // best of cfg.candidates candidates, or null if none fits
 //   assessMetrics(map.metrics, cfg);     // [{ id, ok, … }] for the UI
 //   visibleFrom(map, 'A');  fireLanes(map);   // overlay data
+//   layoutToMap(LAYOUTS[0]);            // an official layout (mapgen-layouts.js) as the same map structure
 //
 // Coordinates are inches, x from the left board edge, y from the BOTTOM edge (as on the 1" grid).
 // Same seed + same config → same map (seeded mulberry32 RNG; candidates are drawn in a fixed order, so the
@@ -17,29 +19,50 @@
 //     id: 'mdf-walls',                       // kebab-case, unique
 //     name: { de: '…', en: '…' },            // localized display name (string allowed too)
 //     note?: { de, en },                     // optional one-line hint shown with the set
+//     confidence?: 'uncertain', src?: […],   // measured official sets: shown with the "unbestätigt" badge
 //     board?: { w: 30, h: 22 },              // inches; default 30 × 22
+//     grid?: { cols, rows, cell, x0, y0 },   // grid board (Tomb World): pieces with `cells` stand on grid edges
+//                                            // only (interior grid lines, 90° steps); x0/y0 = first grid line
+//     defaults?: { gap, edge, symmetric, … },// this set's defaults for the generator options
 //     pieces: [{
 //       id: 'L',                             // unique within the set (also the stable key for counts)
-//       code: 'L',                           // short label on the map / in the set-up table ("GT" → GT1, GT2 …)
+//       code: 'L',                           // short label on the map / in the set-up table ("GT" → GT1, GT2 …;
+//                                            // a code ending in a digit gets a dot: "A1" → A1.1, A1.2)
 //       name: { de, en },
-//       shape: 'L' | 'T' | 'I' | 'rect' | 'custom',   // geometry builder, see SHAPES below
+//       shape: 'L' | 'T' | 'I' | 'rect' | 'disc' | 'custom',   // geometry builder, see SHAPES below
 //       params: { … },                       // measures in inches for the shape (SHAPES[shape].params)
 //       walls?: [[x1, y1, x2, y2], …],       // shape 'custom' only: wall segments in local inches, anchor = (0, 0)
 //       footprint?: [[x, y], …],             // shape 'custom' only: footprint polygon in local inches
+//       doors?: [[x1, y1, x2, y2], …],       // doors (any shape): passable for movement where they lie on a wall,
+//                                            // block sight like the walls of the piece
+//       upper?: [[x, y], …],                 // higher level, drawn only
 //       count: 2,                            // how many to place (with point symmetry: pairs, an odd one is left out)
+//       pair?: 'other-id',                   // point symmetry: this piece's partner is the other piece (A ↔ B)
+//       cells?: 2,                           // grid sets: wall length in cells (shape 'I', l = cells × cell)
 //       blocksLos?: true,                    // walls block line of sight (default true)
 //       solid?: false,                       // footprint is solid (container, crate stack): its outline blocks
 //                                            // line of sight and its inside is not walkable. false = walkable
 //                                            // floor (ruins); the footprint then only counts for spacing.
+//       walkable?: false,                    // with solid: the outline blocks sight but the inside can be entered
+//                                            // (a building with a ground floor)
+//       anchor?: 'corner' | 'end' | …,       // where (0, 0) sits, if not the shape's default (set-up note)
+//       secondDir?: 90,                      // second wall direction for the set-up table (like L)
+//       frame?: { origin, rot },             // custom pieces: research frame → local frame (mapgen-sets.js)
+//       traits?: ['heavy', …], look?: 'rubble' | …, access?: 'hatch' | 'breach',   // display only
 //       color?: '#8a5532',                   // wall colour on the map
 //     }],
 //   }
 // Every piece has an anchor at local (0, 0) and a main direction along local +x; the generator rotates it
 // (45° or 90° steps) and reports anchor x|y and angle for set-up. Walls and footprints both count for the
 // minimum gap, the board edge, the clearance to objective markers and the "empty mid-field" metric.
+// Sight is yes/no per segment: walls of blocksLos pieces, their doors and the outline of solid footprints block it.
 // To add terrain: push a set into TERRAIN_SETS (or pass any set object as config.terrain). A new shape
 // family = one entry in SHAPES with build(params) → { walls, footprint|null } and its params list.
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+import { OFFICIAL_SETS, reframeGeometry } from './mapgen-sets.js';
+
+export { OFFICIAL_SETS };
 
 /** Geometry builders. params: [name, default] in inches. anchor: where (0, 0) sits (for the set-up note). */
 export const SHAPES = {
@@ -69,6 +92,12 @@ export const SHAPES = {
     anchor: 'centre',
     build: ({ w, d }) => ({ walls: [], footprint: [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]] }),
   },
+  // disc: round footprint of radius r (16-gon), anchor in its centre (teleport pad).
+  disc: {
+    params: [['r', 1.2]],
+    anchor: 'centre',
+    build: ({ r }) => ({ walls: [], footprint: Array.from({ length: 16 }, (_, i) => [round6(r * Math.cos((i * Math.PI) / 8)), round6(r * Math.sin((i * Math.PI) / 8))]) }),
+  },
   // custom: walls and footprint given on the piece itself.
   custom: {
     params: [],
@@ -90,8 +119,8 @@ export const MDF_SET = Object.freeze({
   ],
 });
 
-/** Shipped terrain sets. Other sets (official killzones, …) are added here; see the format above. */
-export const TERRAIN_SETS = [MDF_SET];
+/** Shipped terrain sets: the MDF set first, then the measured official killzones (mapgen-sets.js). */
+export const TERRAIN_SETS = [MDF_SET, ...OFFICIAL_SETS];
 
 export const DEPLOYS = ['long', 'short', 'corner'];
 export const OBJECTIVE_COUNTS = [1, 3, 5];
@@ -119,13 +148,29 @@ const num = (v, d, lo, hi) => {
 };
 
 /** Fill in defaults and clamp numbers. Returns a new JSON object (never mutates the input). */
+function normalizeGrid(g) {
+  if (!g || ![g.cols, g.rows, g.cell].every((v) => Number.isFinite(+v) && +v > 0)) return null;
+  return { cols: Math.round(num(g.cols, 1, 1, 40)), rows: Math.round(num(g.rows, 1, 1, 40)), cell: num(g.cell, 1, 0.5, 20), x0: num(g.x0, 0, 0, 20), y0: num(g.y0, 0, 0, 20) };
+}
+
+/** Option defaults for a terrain set: DEFAULTS overridden by the set's own `defaults`. */
+export function setDefaults(set) {
+  const out = { ...DEFAULTS };
+  for (const [k, v] of Object.entries(set?.defaults || {})) if (k in DEFAULTS) out[k] = v;
+  return out;
+}
+
+/** Fill in defaults and clamp numbers. Returns a new JSON object (never mutates the input). */
 export function normalizeConfig(c = {}) {
   const set = c.terrain || MDF_SET;
+  const D = setDefaults(set);
   const board = { w: num(set.board?.w, 30, 6, 60), h: num(set.board?.h, 22, 6, 60) };
+  const grid = normalizeGrid(set.grid);
   const pieces = (set.pieces || []).map((p) => {
     const shape = SHAPES[p.shape] ? p.shape : 'custom';
     const params = {};
     for (const [k, d] of SHAPES[shape].params) params[k] = num(p.params?.[k], d, 0, 40);
+    if (grid && p.cells > 0 && shape === 'I') params.l = Math.round(p.cells) * grid.cell; // grid wall: length from the cells
     return {
       ...p,
       shape,
@@ -135,25 +180,62 @@ export function normalizeConfig(c = {}) {
       solid: p.solid === true,
     };
   });
+  const terrain = { ...set, board, pieces };
+  if (grid) terrain.grid = grid;
+  else delete terrain.grid;
   return {
-    terrain: { ...set, board, pieces },
-    deploy: DEPLOYS.includes(c.deploy) ? c.deploy : DEFAULTS.deploy,
-    depth: num(c.depth, DEFAULTS.depth, 1, Math.floor(board.h / 2) - 1),
-    objectives: OBJECTIVE_COUNTS.includes(+c.objectives) ? +c.objectives : DEFAULTS.objectives,
-    symmetric: c.symmetric === undefined ? DEFAULTS.symmetric : !!c.symmetric && c.symmetric !== '0',
-    angleStep: +c.angleStep === 90 ? 90 : 45,
-    gap: num(c.gap, DEFAULTS.gap, 0, 10),
-    edge: num(c.edge, DEFAULTS.edge, 0, 10),
-    baseR: num(c.baseR, DEFAULTS.baseR, 0.2, 2),
-    objClear: num(c.objClear, DEFAULTS.objClear, 0, 10),
-    candidates: Math.round(num(c.candidates, DEFAULTS.candidates, 1, 2000)),
+    terrain,
+    deploy: DEPLOYS.includes(c.deploy) ? c.deploy : D.deploy,
+    depth: num(c.depth, D.depth, 1, Math.floor(board.h / 2) - 1),
+    objectives: OBJECTIVE_COUNTS.includes(+c.objectives) ? +c.objectives : D.objectives,
+    symmetric: c.symmetric === undefined ? !!D.symmetric : !!c.symmetric && c.symmetric !== '0',
+    angleStep: grid || +c.angleStep === 90 ? 90 : 45, // grid boards: 90° steps only
+    gap: num(c.gap, D.gap, 0, 10),
+    edge: num(c.edge, D.edge, 0, 10),
+    baseR: num(c.baseR, D.baseR, 0.2, 2),
+    objClear: num(c.objClear, D.objClear, 0, 10),
+    candidates: Math.round(num(c.candidates, D.candidates, 1, 2000)),
   };
 }
 
-/** Pieces that point symmetry cannot place (one of each odd count). */
+/**
+ * Placement units in generation order: [def, partner|null]. Without symmetry every piece is its own unit. With point
+ * symmetry a piece is paired with its `pair` partner first, then with itself; what is left over is dropped.
+ * The order (set order, one def after the other) is part of the deterministic RNG sequence.
+ */
+export function symmetryPlan(cfg) {
+  const defs = cfg.terrain.pieces;
+  const left = new Map(defs.map((d) => [d.id, d.count]));
+  const units = [];
+  for (const def of defs) {
+    if (!cfg.symmetric) {
+      for (let i = 0; i < def.count; i++) units.push([def, null]);
+      continue;
+    }
+    const mate = def.pair && def.pair !== def.id ? defs.find((d) => d.id === def.pair) : null;
+    if (mate) {
+      const n = Math.min(left.get(def.id), left.get(mate.id));
+      for (let i = 0; i < n; i++) units.push([def, mate]);
+      left.set(def.id, left.get(def.id) - n);
+      left.set(mate.id, left.get(mate.id) - n);
+    }
+    const k = Math.floor(left.get(def.id) / 2);
+    for (let i = 0; i < k; i++) units.push([def, def]);
+    left.set(def.id, left.get(def.id) - 2 * k);
+  }
+  return { units, dropped: cfg.symmetric ? defs.filter((d) => left.get(d.id) > 0).map((d) => d.id) : [] };
+}
+
+/** Pieces that point symmetry cannot place (one of each odd count that has no partner piece left). */
 export function droppedBySymmetry(cfg) {
-  if (!cfg.symmetric) return [];
-  return cfg.terrain.pieces.filter((p) => p.count % 2).map((p) => p.id);
+  return symmetryPlan(cfg).dropped;
+}
+
+/** Centre of point symmetry: the grid centre on grid boards, else the board centre. */
+export function centreOf(cfg) {
+  const g = cfg.terrain.grid;
+  const { w, h } = cfg.terrain.board;
+  return g ? [round6(g.x0 + (g.cols * g.cell) / 2), round6(g.y0 + (g.rows * g.cell) / 2)] : [w / 2, h / 2];
 }
 
 // ───────────── RNG and geometry ─────────────
@@ -182,7 +264,10 @@ function rotate(x, y, ang) {
 
 /** Local geometry of a (normalized) piece. */
 export function pieceGeometry(piece) {
-  return SHAPES[piece.shape].build(piece.params, piece);
+  const g = SHAPES[piece.shape].build(piece.params, piece);
+  if (piece.doors?.length) g.doors = piece.doors.map((s) => s.slice(0, 4));
+  if (piece.upper?.length >= 3) g.upper = piece.upper.map((p) => p.slice(0, 2));
+  return g;
 }
 
 function placeGeometry(geo, x, y, ang) {
@@ -190,9 +275,49 @@ function placeGeometry(geo, x, y, ang) {
     const [rx, ry] = rotate(px, py, ang);
     return [round6(x + rx), round6(y + ry)]; // drop float noise (cos 90° ≠ 0) so saved maps stay readable
   };
-  const walls = geo.walls.map(([a, b, c, d]) => [...tr(a, b), ...tr(c, d)]);
+  const seg = ([a, b, c, d]) => [...tr(a, b), ...tr(c, d)];
+  const walls = geo.walls.map(seg);
   const footprint = geo.footprint ? geo.footprint.map(([a, b]) => tr(a, b)) : null;
-  return { walls, footprint };
+  const out = { walls, footprint };
+  if (geo.doors) out.doors = geo.doors.map(seg);
+  if (geo.upper) out.upper = geo.upper.map(([a, b]) => tr(a, b));
+  return out;
+}
+
+/** Wall segments with the door spans cut out (a door counts if both its ends lie within 0.15" of the wall line). */
+export function cutDoors(walls, doors) {
+  if (!doors?.length) return walls;
+  const out = [];
+  for (const w of walls) {
+    const L = Math.hypot(w[2] - w[0], w[3] - w[1]);
+    if (!L) continue;
+    const ux = (w[2] - w[0]) / L;
+    const uy = (w[3] - w[1]) / L;
+    const off = (px, py) => Math.abs((px - w[0]) * uy - (py - w[1]) * ux);
+    const along = (px, py) => (px - w[0]) * ux + (py - w[1]) * uy;
+    const cuts = [];
+    for (const d of doors) {
+      if (off(d[0], d[1]) > 0.15 || off(d[2], d[3]) > 0.15) continue;
+      const t1 = along(d[0], d[1]);
+      const t2 = along(d[2], d[3]);
+      const a = Math.max(0, Math.min(t1, t2));
+      const b = Math.min(L, Math.max(t1, t2));
+      if (b > a) cuts.push([a, b]);
+    }
+    if (!cuts.length) {
+      out.push(w);
+      continue;
+    }
+    cuts.sort((p, q) => p[0] - q[0]);
+    let s = 0;
+    const at = (t) => [round6(w[0] + ux * t), round6(w[1] + uy * t)];
+    for (const [a, b] of cuts) {
+      if (a > s + 1e-6) out.push([...at(s), ...at(a)]);
+      s = Math.max(s, b);
+    }
+    if (L > s + 1e-6) out.push([...at(s), w[2], w[3]]);
+  }
+  return out;
 }
 
 const polyEdges = (poly) => poly.map((p, i) => [p[0], p[1], poly[(i + 1) % poly.length][0], poly[(i + 1) % poly.length][1]]);
@@ -265,17 +390,18 @@ export function losSegments(pieces) {
   const out = [];
   for (const p of pieces) {
     if (p.blocksLos) out.push(...p.walls);
+    if (p.blocksLos && p.doors) out.push(...p.doors);
     if (p.solid && p.footprint) out.push(...polyEdges(p.footprint));
   }
   return out;
 }
 
-/** Segments that block movement: every wall plus the outline of solid footprints. */
+/** Segments that block movement: every wall (minus its doors) plus the outline of solid, not walkable footprints. */
 function moveSegments(pieces) {
   const out = [];
   for (const p of pieces) {
-    out.push(...p.walls);
-    if (p.solid && p.footprint) out.push(...polyEdges(p.footprint));
+    out.push(...cutDoors(p.walls, p.doors));
+    if (p.solid && !p.walkable && p.footprint) out.push(...polyEdges(p.footprint));
   }
   return out;
 }
@@ -294,11 +420,53 @@ function clearOf(p, o) {
   return d;
 }
 
+// ───────────── grid boards ─────────────
+
+/** Grid edge of a straight wall on a grid: [i, j, 'h' | 'v', cells] (h: line j from the bottom, from column i). */
+export function gridEdge(seg, g) {
+  const [x1, y1, x2, y2] = seg;
+  if (Math.abs(y1 - y2) < 1e-3) return [Math.round((Math.min(x1, x2) - g.x0) / g.cell), Math.round((y1 - g.y0) / g.cell), 'h', Math.round(Math.abs(x2 - x1) / g.cell)];
+  return [Math.round((x1 - g.x0) / g.cell), Math.round((Math.min(y1, y2) - g.y0) / g.cell), 'v', Math.round(Math.abs(y2 - y1) / g.cell)];
+}
+
+/** Unit cell edges a grid wall occupies ("h3:2" = line 3, column 2). */
+export const edgeKeys = (e) => Array.from({ length: e[3] }, (_, k) => (e[2] === 'h' ? `h${e[1]}:${e[0] + k}` : `v${e[0]}:${e[1] + k}`));
+
+const sharesEdge = (a, b) => a[2] === b[2] && edgeKeys(a).some((k) => edgeKeys(b).includes(k));
+
+// Bounding box of a placed piece, cached outside the piece so results stay plain JSON. Every outline point lies in
+// it, so the box distance is a lower bound of pieceDist / clearOf: pairs whose boxes are far enough apart are skipped
+// without changing any result.
+const BOXES = new WeakMap();
+function boxOf(p) {
+  let b = BOXES.get(p);
+  if (!b) {
+    b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const [x, y] of points(p)) {
+      if (x < b[0]) b[0] = x;
+      if (y < b[1]) b[1] = y;
+      if (x > b[2]) b[2] = x;
+      if (y > b[3]) b[3] = y;
+    }
+    BOXES.set(p, b);
+  }
+  return b;
+}
+const boxGap = (a, b) => Math.hypot(Math.max(0, a[0] - b[2], b[0] - a[2]), Math.max(0, a[1] - b[3], b[1] - a[3]));
+
 function fits(p, list, objectives, cfg) {
   const { w: W, h: H } = cfg.terrain.board;
   for (const [x, y] of points(p)) if (x < cfg.edge - EPS || x > W - cfg.edge + EPS || y < cfg.edge - EPS || y > H - cfg.edge + EPS) return false;
-  for (const o of objectives) if (clearOf(p, o) < cfg.objClear) return false;
-  for (const q of list) if (pieceDist(p, q) < cfg.gap) return false;
+  const bp = boxOf(p);
+  for (const o of objectives) if (boxGap(bp, [o[0], o[1], o[0], o[1]]) < cfg.objClear && clearOf(p, o) < cfg.objClear) return false;
+  for (const q of list) {
+    // grid walls may meet at grid points, they only must not share a cell edge
+    if (p.edge && q.edge) {
+      if (sharesEdge(p.edge, q.edge)) return false;
+      continue;
+    }
+    if (boxGap(bp, boxOf(q)) < cfg.gap && pieceDist(p, q) < cfg.gap) return false;
+  }
   return true;
 }
 
@@ -306,13 +474,14 @@ function fits(p, list, objectives, cfg) {
 
 function genObjectives(cfg, R, Z) {
   const { w: W, h: H } = cfg.terrain.board;
+  const [cx, cy] = centreOf(cfg);
   const o = [];
-  if (cfg.objectives % 2) o.push([W / 2, H / 2]);
+  if (cfg.objectives % 2) o.push([cx, cy]);
   let n = 0;
   while (o.length < cfg.objectives) {
     if (++n > 600) return null;
     const p = [snap(2.5 + R() * (W - 5)), snap(2.5 + R() * (H - 5))];
-    const m = [W - p[0], H - p[1]];
+    const m = [round6(2 * cx - p[0]), round6(2 * cy - p[1])];
     if (Math.hypot(p[0] - m[0], p[1] - m[1]) < 6) continue;
     if ([p, m].some((q) => rectDist(q[0], q[1], Z.A) < 3 || rectDist(q[0], q[1], Z.B) < 3 || o.some((e) => Math.hypot(e[0] - q[0], e[1] - q[1]) < 6))) continue;
     o.push(p, m);
@@ -320,34 +489,63 @@ function genObjectives(cfg, R, Z) {
   return o;
 }
 
-function makePiece(def, geo, x, y, a) {
+function makePiece(def, geo, x, y, a, grid) {
   const g = placeGeometry(geo, x, y, a);
-  return { type: def.id, x, y, a, walls: g.walls, footprint: g.footprint, blocksLos: def.blocksLos, solid: def.solid };
+  const p = { type: def.id, x, y, a, walls: g.walls, footprint: g.footprint, blocksLos: def.blocksLos, solid: def.solid };
+  // optional keys only when used, so maps of sets without them keep their exact shape
+  if (g.doors) p.doors = g.doors;
+  if (g.upper) p.upper = g.upper;
+  if (def.walkable && def.solid) p.walkable = true;
+  if (grid && def.cells > 0 && g.walls.length) p.edge = gridEdge(g.walls[0], grid);
+  return p;
+}
+
+/** Random anchor on a grid edge for a wall of n cells (interior grid lines only). */
+function gridSpot(g, n, R) {
+  if (R() < 0.5) {
+    const j = 1 + ((R() * (g.rows - 1)) | 0);
+    const i = (R() * (g.cols - n + 1)) | 0;
+    return [round6(g.x0 + (i + n / 2) * g.cell), round6(g.y0 + j * g.cell), 0];
+  }
+  const i = 1 + ((R() * (g.cols - 1)) | 0);
+  const j = (R() * (g.rows - n + 1)) | 0;
+  return [round6(g.x0 + i * g.cell), round6(g.y0 + (j + n / 2) * g.cell), 90];
 }
 
 function genPieces(cfg, R, objectives) {
   const { w: W, h: H } = cfg.terrain.board;
+  const grid = cfg.terrain.grid || null;
+  const [cx, cy] = centreOf(cfg);
   const list = [];
   const angs = cfg.angleStep === 90 ? [0, 90, 180, 270] : [0, 45, 90, 135, 180, 225, 270, 315];
-  for (const def of cfg.terrain.pieces) {
-    const geo = pieceGeometry(def);
+  const geos = new Map();
+  const geoOf = (d) => {
+    if (!geos.has(d.id)) geos.set(d.id, pieceGeometry(d));
+    return geos.get(d.id);
+  };
+  for (const [def, mate] of symmetryPlan(cfg).units) {
+    const geo = geoOf(def);
     if (!geo.walls.length && !geo.footprint) continue;
-    const reps = cfg.symmetric ? Math.floor(def.count / 2) : def.count;
-    for (let i = 0; i < reps; i++) {
-      let ok = false;
-      for (let t = 0; t < 80 && !ok; t++) {
-        const x = snap(cfg.edge + R() * (W - 2 * cfg.edge));
-        const y = snap(cfg.edge + R() * (H - 2 * cfg.edge));
-        const a = angs[(R() * angs.length) | 0];
-        const add = [makePiece(def, geo, x, y, a)];
-        if (cfg.symmetric) add.push(makePiece(def, geo, W - x, H - y, (a + 180) % 360));
-        if (add.every((p, j) => fits(p, list.concat(add.slice(0, j)), objectives, cfg))) {
-          list.push(...add);
-          ok = true;
-        }
+    const onGrid = grid && def.cells > 0;
+    let ok = false;
+    for (let t = 0; t < 80 && !ok; t++) {
+      let x;
+      let y;
+      let a;
+      if (onGrid) [x, y, a] = gridSpot(grid, Math.round(def.cells), R);
+      else {
+        x = snap(cfg.edge + R() * (W - 2 * cfg.edge));
+        y = snap(cfg.edge + R() * (H - 2 * cfg.edge));
+        a = angs[(R() * angs.length) | 0];
       }
-      if (!ok) return null;
+      const add = [makePiece(def, geo, x, y, a, grid)];
+      if (mate) add.push(makePiece(mate, geoOf(mate), round6(2 * cx - x), round6(2 * cy - y), (a + 180) % 360, grid));
+      if (add.every((p, j) => fits(p, list.concat(add.slice(0, j)), objectives, cfg))) {
+        list.push(...add);
+        ok = true;
+      }
     }
+    if (!ok) return null;
   }
   return list;
 }
@@ -439,7 +637,7 @@ export function evaluate(cfg, Z, objectives, pieces) {
   const mseg = moveSegments(pieces);
   const allSeg = pieces.flatMap(outline);
   const feet = pieces.filter((p) => p.footprint);
-  const solids = feet.filter((p) => p.solid);
+  const solids = feet.filter((p) => p.solid && !p.walkable);
   const m = {};
   const pa = samples(Z.A, 2);
   const pb = samples(Z.B, 2);
@@ -478,11 +676,6 @@ export function evaluate(cfg, Z, objectives, pieces) {
         const v = ptSeg(x, y, s);
         if (v < d) d = v;
       }
-      let dAny = d;
-      if (feet.length) {
-        for (const s of allSeg) dAny = Math.min(dAny, ptSeg(x, y, s));
-        if (feet.some((p) => pointInPoly(x, y, p.footprint))) dAny = 0;
-      }
       const inSolid = solids.some((p) => pointInPoly(x, y, p.footprint));
       const ed = Math.min(x, y, W - x, H - y);
       free[k] = !inSolid && d >= cfg.baseR + 0.06 && ed >= cfg.baseR - 0.01 ? 1 : 0;
@@ -492,7 +685,18 @@ export function evaluate(cfg, Z, objectives, pieces) {
       const inB = rectDist(x, y, Z.B) === 0;
       if (inA) srcA.push(k);
       if (inB) srcB.push(k);
-      if (!inA && !inB) emptyR = Math.max(emptyR, Math.min(dAny, ed + 2));
+      if (inA || inB) continue;
+      // emptyR = max over cells of min(distance to any terrain, edge distance + 2). The distance to all outlines is
+      // only computed while it can still raise the maximum (same result, far fewer segment tests on detailed sets).
+      let v = Math.min(d, ed + 2);
+      if (v > emptyR && feet.length) {
+        for (const s of allSeg) {
+          const t = ptSeg(x, y, s);
+          if (t < v && (v = t) <= emptyR) break;
+        }
+        if (v > emptyR && feet.some((p) => pointInPoly(x, y, p.footprint))) v = 0;
+      }
+      if (v > emptyR) emptyR = v;
     }
   }
   m.emptyR = emptyR;
@@ -568,7 +772,9 @@ export function createSearch(config, seed) {
       if (!best) return null;
       const counter = {};
       const pieces = best.pieces.map((p) => ({ ...p, n: (counter[p.type] = (counter[p.type] || 0) + 1) }));
-      return { seed: seed >>> 0, board: { ...cfg.terrain.board }, zones: Z, objectives: best.objectives, pieces, metrics: best.metrics, tried, valid, dropped: droppedBySymmetry(cfg) };
+      const out = { seed: seed >>> 0, board: { ...cfg.terrain.board }, zones: Z, objectives: best.objectives, pieces, metrics: best.metrics, tried, valid, dropped: droppedBySymmetry(cfg) };
+      if (cfg.terrain.grid) out.grid = { ...cfg.terrain.grid };
+      return out;
     },
   };
 }
@@ -632,9 +838,57 @@ export function fireLanes(map) {
 
 /** Direction(s) of a placed piece for the set-up table: main angle and, for L, the second leg. */
 export function pieceDirections(piece, def) {
-  const second = SHAPES[def?.shape]?.secondDir;
+  const second = def?.secondDir ?? SHAPES[def?.shape]?.secondDir;
   return second === undefined ? [piece.a] : [piece.a, (piece.a + second) % 360];
 }
 
-/** Where the anchor sits for a shape ('corner' | 'cross' | 'middle' | 'centre' | 'origin'). */
-export const anchorOf = (shape) => SHAPES[shape]?.anchor || 'origin';
+/** Where the anchor sits ('corner' | 'cross' | 'middle' | 'centre' | 'end' | 'origin'): a piece's own `anchor`
+ *  wins over its shape's. Accepts a piece definition or a shape name. */
+export const anchorOf = (def) => (typeof def === 'string' ? SHAPES[def]?.anchor : def?.anchor || SHAPES[def?.shape]?.anchor) || 'origin';
+
+/** Label of a placed piece: code + number ("GT2"); a code ending in a digit gets a dot ("A1.2"). */
+export const pieceLabel = (code, n) => (/\d$/.test(code) ? `${code}.${n}` : `${code}${n}`);
+
+// ───────────── official layouts ─────────────
+
+/**
+ * An official map layout (mapgen-layouts.js) as the map structure generate() returns, so metrics, overlays, legend
+ * and set-up table work the same. Placements are in the research frame of each piece (killzone-terrain.md §7) and
+ * converted with the piece's `frame`: anchor = (x, y) + rotate(frame.origin, rot), angle = rot + frame.rot.
+ *   layout: { id, set, zones: { A, B }, objectives: [[x, y]], pieces: [{ piece, x, y, rot, params?, walls? }],
+ *             gridWalls?: [{ piece, edge: [i, j, 'h' | 'v'] }], omitted?: [...] }
+ *   set:    the terrain set object (normalized here).
+ */
+export function layoutToMap(layout, set, options = {}) {
+  const cfg = normalizeConfig({ ...options, terrain: set });
+  const defs = Object.fromEntries(cfg.terrain.pieces.map((p) => [p.id, p]));
+  const grid = cfg.terrain.grid || null;
+  const pieces = [];
+  for (const pl of layout.pieces || []) {
+    const def = defs[pl.piece];
+    if (!def) throw new Error(`layout ${layout.id}: unknown piece ${pl.piece}`);
+    let d = def;
+    if (pl.params) d = { ...d, params: { ...d.params, ...pl.params } };
+    if (pl.walls) d = { ...d, ...reframeGeometry({ walls: pl.walls }, def.frame) }; // walls as drawn on this map
+    const fr = def.frame || { origin: [0, 0], rot: 0 };
+    const [ox, oy] = rotate(fr.origin[0], fr.origin[1], pl.rot);
+    const a = (((pl.rot + fr.rot) % 360) + 360) % 360;
+    pieces.push(makePiece(d, pieceGeometry(d), round6(pl.x + ox), round6(pl.y + oy), round6(a), grid));
+  }
+  for (const gw of layout.gridWalls || []) {
+    const def = defs[gw.piece];
+    if (!def || !grid) throw new Error(`layout ${layout.id}: bad grid wall ${gw.piece}`);
+    const [i, j, o] = gw.edge;
+    const n = Math.round(def.cells);
+    const [x, y, a] = o === 'h' ? [grid.x0 + (i + n / 2) * grid.cell, grid.y0 + j * grid.cell, 0] : [grid.x0 + i * grid.cell, grid.y0 + (j + n / 2) * grid.cell, 90];
+    pieces.push(makePiece(def, pieceGeometry(def), round6(x), round6(y), a, grid));
+  }
+  const counter = {};
+  const numbered = pieces.map((p) => ({ ...p, n: (counter[p.type] = (counter[p.type] || 0) + 1) }));
+  const Z = { A: layout.zones.A.slice(), B: layout.zones.B.slice() };
+  const objectives = layout.objectives.map((o) => o.slice(0, 2));
+  const out = { layout: layout.id, seed: null, board: { ...cfg.terrain.board }, zones: Z, objectives, pieces: numbered, metrics: evaluate(cfg, Z, objectives, numbered), tried: 0, valid: 1, dropped: [] };
+  if (grid) out.grid = { ...grid };
+  if (layout.omitted?.length) out.omitted = layout.omitted.map((o) => ({ ...o }));
+  return out;
+}

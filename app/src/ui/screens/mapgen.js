@@ -1,21 +1,26 @@
-// Map generator (#/map): random, fair boards for the player's own terrain, used before a game.
-// Rules-free helper. Geometry, search and metrics live in engine/mapgen.js; this file is DOM only.
-// Preferences (options, own terrain set, last map number) are stored on this device under localStorage "kt.mapgen".
+// Map generator (#/map): random, fair boards for the player's own terrain or an official killzone's terrain set
+// ("Zufallskarte"), and the official tournament layouts measured from GW's map PDFs ("Turnierkarte").
+// Rules-free helper. Geometry, search, layouts and metrics live in engine/mapgen*.js; this file is DOM only.
+// Preferences (mode, options, own terrain set, last map number / layout) are stored on this device under
+// localStorage "kt.mapgen". URL state: #/map?seed=<n> or #/map?layout=<id>.
 import { h, icon, fill } from '../dom.js';
 import { t, i18n } from '../../core/i18n.js';
 import { setQuery } from '../router.js';
 import { toast } from '../components/toast.js';
+import { confidenceBadge } from '../components/badges.js';
 import {
-  createSearch, normalizeConfig, assessMetrics, visibleFrom, fireLanes, pieceDirections, anchorOf,
+  createSearch, normalizeConfig, assessMetrics, visibleFrom, fireLanes, pieceDirections, anchorOf, pieceLabel, layoutToMap, setDefaults,
   TERRAIN_SETS, MDF_SET, SHAPES, DEFAULTS, DEPLOYS, OBJECTIVE_COUNTS, droppedBySymmetry,
 } from '../../engine/mapgen.js';
-import { boardSvg, swatch, pieceSwatch, pieceColor } from '../mapgen/board.js';
+import { LAYOUTS, PACKS } from '../../engine/mapgen-layouts.js';
+import { boardSvg, swatch, pieceSwatch, pieceColor, cellName } from '../mapgen/board.js';
 
 const STORE_KEY = 'kt.mapgen';
 const CUSTOM_ID = 'custom';
 const CHUNK = 20; // candidates per slice, then yield to the browser
 const SPACING = ['gap', 'edge', 'baseR', 'objClear', 'depth', 'candidates'];
 const ARROW = { 0: '→', 45: '↗', 90: '↑', 135: '↖', 180: '←', 225: '↙', 270: '↓', 315: '↘' };
+const COLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 /** Inline map icon for the home tile (the shared icon set has none). */
 export const MAP_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" focusable="false"><path d="M3 4h18v16H3z"/><path d="M8 4v6M3 14h6M15 20v-7h6"/><circle cx="14" cy="9" r="1.5"/></svg>';
@@ -32,7 +37,7 @@ export function mapIcon(cls = '') {
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 function loadPrefs() {
-  const base = { setId: MDF_SET.id, custom: null, overlay: '', seed: null, ...DEFAULTS };
+  const base = { mode: 'random', layoutId: null, setId: MDF_SET.id, custom: null, overlay: '', seed: null, ...DEFAULTS };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
     return { ...base, ...(saved && typeof saved === 'object' ? saved : {}) };
@@ -50,7 +55,7 @@ function savePrefs(p) {
 }
 
 /** Localized value: plain string or { de, en, … }. */
-const loc = (v) => (typeof v === 'string' ? v : v?.[i18n.locale] ?? v?.[i18n.defaultLocale] ?? Object.values(v || {})[0] ?? '');
+const loc = (v) => (typeof v === 'string' ? v : v?.[i18n.locale] ?? v?.[i18n.defaultLocale] ?? Object.values(v || {}).find(Boolean) ?? '');
 const fmt = (n, d = 1) => i18n.number(Math.round(n * 10 ** d) / 10 ** d);
 const inch = (n) => i18n.distance(Math.round(n * 10) / 10);
 const pct = (v, d = 0) => t('map.metrics.pct', { n: fmt(v * 100, d) });
@@ -60,9 +65,12 @@ function customFrom(set) {
 }
 
 const setName = (set) => (set.id === CUSTOM_ID ? t('map.pieces.custom') : loc(set.name));
+const setOf = (id) => TERRAIN_SETS.find((s) => s.id === id);
+const TRAITS = ['heavy', 'light', 'vantage', 'ceiling', 'accessible', 'exposed', 'insignificant', 'wall', 'electrified', 'obscuring'];
+const traitText = (p) => (p.traits || []).filter((k) => TRAITS.includes(k)).map((k) => t(`map.trait.${k}`)).join(', ');
 
-function anchorText(shape, name) {
-  switch (anchorOf(shape)) {
+function anchorText(def, name) {
+  switch (anchorOf(def)) {
     case 'corner':
       return t('map.anchor.corner', { name });
     case 'cross':
@@ -71,17 +79,30 @@ function anchorText(shape, name) {
       return t('map.anchor.middle', { name });
     case 'centre':
       return t('map.anchor.centre', { name });
+    case 'end':
+      return t('map.anchor.end', { name });
     default:
       return t('map.anchor.origin', { name });
   }
 }
 
+/** Sight model of a piece in one phrase (the generator's yes/no view). */
+function sightText(p) {
+  if (p.solid && p.footprint?.length) return t('map.sight.blocks');
+  if (p.shape === 'rect' || p.shape === 'disc') return p.solid ? t('map.sight.blocks') : t('map.sight.open');
+  if (p.blocksLos) return p.footprint?.length ? t('map.sight.walls') : t('map.sight.blocks');
+  return t('map.sight.open');
+}
+
 const deployLabel = (d) => ({ long: t('map.opt.deployLong'), short: t('map.opt.deployShort'), corner: t('map.opt.deployCorner') })[d];
 
 function paramLabel(k) {
-  const L = { a: t('map.param.a'), b: t('map.param.b'), m: t('map.param.m'), c: t('map.param.c'), e: t('map.param.e'), l: t('map.param.l'), w: t('map.param.w'), d: t('map.param.d'), gap: t('map.param.gap'), edge: t('map.param.edge'), baseR: t('map.param.baseR'), objClear: t('map.param.objClear'), depth: t('map.param.depth'), candidates: t('map.param.candidates') };
+  const L = { a: t('map.param.a'), b: t('map.param.b'), m: t('map.param.m'), c: t('map.param.c'), e: t('map.param.e'), l: t('map.param.l'), w: t('map.param.w'), d: t('map.param.d'), r: t('map.param.r'), gap: t('map.param.gap'), edge: t('map.param.edge'), baseR: t('map.param.baseR'), objClear: t('map.param.objClear'), depth: t('map.param.depth'), candidates: t('map.param.candidates') };
   return L[k] || k;
 }
+
+/** Measure params shown/edited for a piece: none for custom outlines and grid walls (length = cells). */
+const paramsOf = (p, grid) => (grid && p.cells > 0 ? [] : SHAPES[p.shape].params);
 
 const readNum = (input) => {
   const n = parseFloat(String(input.value).replace(',', '.'));
@@ -98,6 +119,19 @@ function numField(label, value, { step = 0.1, min = 0, max, name } = {}) {
   return { el: h('label', { class: 'mg-field' }, h('span', { class: 'mg-field__label' }, label), input), input };
 }
 
+/** Name of a terrain set plus its "unbestätigt" badge and notes (measured official sets only get the badge). */
+function setInfo(set, { note = true } = {}) {
+  if (!set) return null;
+  const badge = set.confidence ? confidenceBadge(set) : null;
+  return h(
+    'div',
+    { class: 'mg-setinfo' },
+    h('p', { class: 'mg-setinfo__head' }, h('strong', {}, setName(set)), badge),
+    note && set.note ? h('p', { class: 'muted small' }, loc(set.note)) : null,
+    set.measured ? h('p', { class: 'muted small' }, t('map.official.source')) : null,
+  );
+}
+
 export const mapgenScreen = {
   id: 'map',
   path: '/map',
@@ -105,6 +139,7 @@ export const mapgenScreen = {
   render({ el, query, ctx }) {
     ctx.shell.setHeader({ title: t('map.title'), subtitle: t('map.subtitle'), back: '/' });
     const prefs = loadPrefs();
+    if (!['random', 'layout'].includes(prefs.mode)) prefs.mode = 'random';
     let map = null; // last result
     let mapCfg = null; // normalized config of that result
     let job = 0;
@@ -116,14 +151,22 @@ export const mapgenScreen = {
       job++;
     });
 
-    const currentSet = () => (prefs.setId === CUSTOM_ID && prefs.custom ? prefs.custom : TERRAIN_SETS.find((s) => s.id === prefs.setId) || MDF_SET);
+    const currentSet = () => (prefs.setId === CUSTOM_ID && prefs.custom ? prefs.custom : setOf(prefs.setId) || MDF_SET);
+    const currentLayout = () => LAYOUTS.find((l) => l.id === prefs.layoutId) || LAYOUTS[0];
     const buildConfig = () => normalizeConfig({ ...prefs, terrain: currentSet() });
     const persist = () => savePrefs(prefs);
+    const isLayout = () => prefs.mode === 'layout';
 
     // ───── elements ─────
     const boardInner = h('div', { class: 'mg-board__inner' });
     const board = h('div', { class: 'mg-board', tabindex: '0', 'aria-label': t('map.title') }, boardInner);
     const status = h('p', { class: 'mg-status small', role: 'status', 'aria-live': 'polite' }, t('map.status.empty'));
+    const modeButtons = [
+      ['random', t('map.mode.random')],
+      ['layout', t('map.mode.layout')],
+    ].map(([v, l]) => h('button', { class: 'btn btn--small', type: 'button', 'aria-pressed': String(prefs.mode === v), dataset: { mode: v }, onClick: () => setMode(v) }, l));
+    const modeBox = h('div', { class: 'mg-seg mg-mode', role: 'group', 'aria-label': t('map.mode.label') }, modeButtons);
+    const layoutBox = h('div', { class: 'mg-layoutpick' });
     const ovButtons = [
       ['', t('map.overlay.none')],
       ['A', t('map.overlay.A')],
@@ -134,11 +177,14 @@ export const mapgenScreen = {
     const genBtn = h('button', { class: 'btn btn--primary mg-generate', type: 'button', onClick: () => run(randomSeed()) }, icon('refresh'), t('map.generate'));
     const seedInput = h('input', { class: 'input mg-seed', type: 'number', inputmode: 'numeric', min: '0', step: '1', 'aria-label': t('map.seed'), onKeydown: (e) => e.key === 'Enter' && loadSeed() });
     const loadBtn = h('button', { class: 'btn', type: 'button', onClick: () => loadSeed() }, t('map.load'));
+    const seedRow = h('div', { class: 'mg-seedrow' }, h('label', { class: 'mg-field mg-field--grow' }, h('span', { class: 'mg-field__label' }, t('map.seed')), seedInput), loadBtn);
     const legendBox = h('ul', { class: 'mg-legend' });
     const optionsBox = h('div', { class: 'mg-options' });
     const metricsBox = h('div', { class: 'mg-metrics' });
     const setupBox = h('div', { class: 'mg-setup' });
     const piecesBox = h('div', { class: 'mg-pieces' });
+    const optionsSection = h('section', {}, h('h2', { class: 'section-title' }, t('map.opt.title')), optionsBox);
+    const piecesDetails = h('details', { class: 'panel mg-details' }, h('summary', { class: 'mg-details__summary' }, t('map.pieces.title')), piecesBox);
 
     fill(
       el,
@@ -149,19 +195,44 @@ export const mapgenScreen = {
         h(
           'section',
           { class: 'panel mg-map' },
+          modeBox,
+          layoutBox,
           board,
           h('div', { class: 'mg-tools' }, h('div', { class: 'mg-seg', role: 'group', 'aria-label': t('map.overlay.label') }, ovButtons), zoomBtn),
           status,
           genBtn,
-          h('div', { class: 'mg-seedrow' }, h('label', { class: 'mg-field mg-field--grow' }, h('span', { class: 'mg-field__label' }, t('map.seed')), seedInput), loadBtn),
+          seedRow,
         ),
         h('section', {}, h('h2', { class: 'section-title' }, t('map.legend.title')), legendBox),
-        h('section', {}, h('h2', { class: 'section-title' }, t('map.opt.title')), optionsBox),
+        optionsSection,
         h('section', {}, h('h2', { class: 'section-title' }, t('map.metrics.title')), metricsBox),
         h('section', {}, h('h2', { class: 'section-title' }, t('map.setup.title')), setupBox),
-        h('details', { class: 'panel mg-details' }, h('summary', { class: 'mg-details__summary' }, t('map.pieces.title')), piecesBox),
+        piecesDetails,
       ),
     );
+
+    // ───── mode ─────
+    function applyMode() {
+      const lay = isLayout();
+      for (const b of modeButtons) b.setAttribute('aria-pressed', String(b.dataset.mode === prefs.mode));
+      layoutBox.hidden = !lay;
+      genBtn.hidden = lay;
+      seedRow.hidden = lay;
+      optionsSection.hidden = lay;
+      piecesDetails.hidden = lay;
+    }
+
+    function setMode(v) {
+      if (prefs.mode === v) return;
+      prefs.mode = v;
+      persist();
+      applyMode();
+      if (v === 'layout') showLayout();
+      else {
+        drawLegend();
+        run(prefs.seed ?? randomSeed());
+      }
+    }
 
     // ───── generation ─────
     function randomSeed() {
@@ -171,6 +242,13 @@ export const mapgenScreen = {
     function loadSeed() {
       const n = parseInt(seedInput.value, 10);
       run(Number.isFinite(n) && n >= 0 ? n : 0);
+    }
+
+    function clearResult(text) {
+      status.textContent = text;
+      fill(boardInner);
+      fill(metricsBox);
+      fill(setupBox);
     }
 
     function run(seed) {
@@ -197,20 +275,80 @@ export const mapgenScreen = {
         map = search.result();
         mapCfg = cfg;
         cache = {};
-        if (!map) {
-          status.textContent = t('map.status.none');
-          fill(boardInner);
-          fill(metricsBox);
-          fill(setupBox);
-          return;
-        }
+        if (!map) return clearResult(t('map.status.none'));
         status.textContent = t('map.status.done', { seed, total: search.total, valid: map.valid, ms: Math.round(performance.now() - t0) });
-        drawBoard();
-        drawMetrics();
-        drawSetup();
-        drawLegend();
+        drawAll();
       };
       setTimeout(step, 30);
+    }
+
+    function drawAll() {
+      drawBoard();
+      drawMetrics();
+      drawSetup();
+      drawLegend();
+    }
+
+    // ───── tournament layouts ─────
+    function showLayout() {
+      job++; // stop a running search
+      board.removeAttribute('aria-busy');
+      const l = currentLayout();
+      prefs.layoutId = l.id;
+      persist();
+      setQuery({ layout: l.id });
+      const set = setOf(l.set);
+      drawLayoutPicker(l, set);
+      try {
+        mapCfg = normalizeConfig({ terrain: set });
+        map = layoutToMap(l, set);
+      } catch {
+        map = null;
+      }
+      cache = {};
+      if (!map) return clearResult(t('map.status.none'));
+      status.textContent = t('map.status.layout', { name: loc(l.name), pack: loc(PACKS[l.pack]) });
+      drawAll();
+    }
+
+    function omittedText(l) {
+      const om = l.omitted || [];
+      if (!om.length) return null;
+      const parts = [];
+      const keys = om.filter((o) => o.kind === 'stronghold-terrain').map((o) => o.key);
+      if (keys.length) parts.push(t('map.layout.strongholdTerrain', { keys: keys.join(', ') }));
+      const inf = om.filter((o) => o.kind === 'infestation').length;
+      if (inf) parts.push(t('map.layout.infestation', { n: inf }));
+      return t('map.layout.omitted', { list: parts.join('; ') });
+    }
+
+    function drawLayoutPicker(l, set) {
+      const zones = [...new Set(LAYOUTS.map((x) => x.set))];
+      const maps = LAYOUTS.filter((x) => x.set === l.set);
+      fill(
+        layoutBox,
+        h(
+          'div',
+          { class: 'mg-grid' },
+          select(t('map.layout.killzone'), l.set, zones.map((id) => [id, loc(setOf(id)?.name) || id]), (v) => {
+            prefs.layoutId = LAYOUTS.find((x) => x.set === v)?.id;
+            showLayout();
+          }),
+          select(t('map.layout.map'), l.id, maps.map((x) => [x.id, loc(x.name)]), (v) => {
+            prefs.layoutId = v;
+            showLayout();
+          }),
+        ),
+        h(
+          'div',
+          { class: 'mg-setinfo' },
+          h('p', { class: 'mg-setinfo__head' }, h('strong', {}, `${loc(l.name)} · ${loc(PACKS[l.pack])}`), confidenceBadge(l)),
+          h('p', { class: 'muted small' }, t('map.layout.note')),
+          l.inferred?.length ? h('p', { class: 'muted small' }, t('map.layout.inferred', { zones: l.inferred.join(', ') })) : null,
+          omittedText(l) ? h('p', { class: 'muted small' }, omittedText(l)) : null,
+          h('p', { class: 'muted small' }, t('map.layout.src', { src: l.src, set: setName(set) })),
+        ),
+      );
     }
 
     // ───── board + overlay ─────
@@ -221,7 +359,7 @@ export const mapgenScreen = {
     function drawBoard() {
       if (!map) return;
       const ov = prefs.overlay || '';
-      const opts = { overlay: ov, aria: t('map.boardAria', { w: map.board.w, h: map.board.h }) };
+      const opts = { overlay: ov, aria: t(map.grid ? 'map.boardAriaGrid' : 'map.boardAria', { w: fmt(map.board.w, 2), h: fmt(map.board.h, 2) }) };
       if (ov === 'A' || ov === 'B') opts.cells = cache[ov] || (cache[ov] = visibleFrom(map, ov));
       if (ov === 'L') opts.lanes = cache.L || (cache.L = fireLanes(map));
       boardInner.innerHTML = boardSvg(map, defsOf(mapCfg), opts);
@@ -242,25 +380,33 @@ export const mapgenScreen = {
     }
 
     // ───── legend ─────
-    function legendItem(svg, label) {
-      return h('li', { class: 'mg-legend__item' }, h('span', { class: 'mg-legend__sw', html: svg }), h('span', {}, label));
+    function legendItem(svg, label, sub) {
+      return h('li', { class: 'mg-legend__item' }, h('span', { class: 'mg-legend__sw', html: svg }), h('span', { class: 'mg-legend__text' }, label, sub ? h('span', { class: 'mg-legend__sub' }, sub) : null));
     }
 
     function drawLegend() {
-      const cfg = mapCfg || buildConfig();
-      const items = cfg.terrain.pieces.filter((p) => p.count > 0).map((p) => {
-        const dims = SHAPES[p.shape].params.map(([k]) => fmt(p.params[k])).join(' × ');
-        const extra = p.footprint || p.shape === 'rect' ? ` · ${p.solid ? t('map.legend.solid') : t('map.legend.footprint')}` : '';
-        return legendItem(pieceSwatch(p), `${p.code} · ${loc(p.name)}${dims ? ` (${dims})` : ''}${extra}`);
+      const cfg = (isLayout() || map) && mapCfg ? mapCfg : buildConfig();
+      const grid = cfg.terrain.grid;
+      const shown = isLayout() && map ? new Set(map.pieces.map((p) => p.type)) : null;
+      const pieces = cfg.terrain.pieces.filter((p) => (shown ? shown.has(p.id) : p.count > 0));
+      const items = pieces.map((p) => {
+        const dims = grid && p.cells > 0 ? t('map.legend.cellsN', { n: p.cells }) : paramsOf(p, grid).map(([k]) => fmt(p.params[k], 2)).join(' × ');
+        const sub = [sightText(p), traitText(p)].filter(Boolean).join(' · ');
+        return legendItem(pieceSwatch(p), `${p.code} · ${loc(p.name)}${dims ? ` (${dims})` : ''}`, sub);
       });
+      const has = (k) => pieces.some((p) => p[k]?.length || (k === 'access' && p.access));
       fill(
         legendBox,
         items,
+        has('doors') ? legendItem(swatch.door(), t('map.legend.door')) : null,
+        has('upper') ? legendItem(swatch.upper(), t('map.legend.upper')) : null,
+        has('access') ? legendItem(swatch.access(), t('map.legend.access')) : null,
+        map?.omitted?.length ? legendItem(swatch.omitted(), t('map.legend.omitted')) : null,
         legendItem(swatch.marker(), t('map.legend.marker')),
         legendItem(swatch.ring(), t('map.legend.ring')),
         legendItem(swatch.zoneA(), t('map.legend.zoneA')),
         legendItem(swatch.zoneB(), t('map.legend.zoneB')),
-        legendItem(swatch.grid(), t('map.legend.grid')),
+        grid ? legendItem(swatch.cells(), t('map.legend.cells', { cell: fmt(grid.cell, 2), last: COLS[grid.cols - 1], rows: grid.rows })) : legendItem(swatch.grid(), t('map.legend.grid')),
         legendItem(swatch.anchor(), t('map.legend.anchor')),
         legendItem(swatch.arrow(), t('map.legend.arrow')),
         legendItem(swatch.visible(), t('map.legend.visible')),
@@ -271,7 +417,7 @@ export const mapgenScreen = {
     // ───── options ─────
     function drawOptions() {
       const set = currentSet();
-      const sets = [...TERRAIN_SETS.map((s) => [s.id, loc(s.name)]), [CUSTOM_ID, t('map.pieces.custom')]];
+      const sets = [...TERRAIN_SETS.map((s) => [s.id, s.legacy ? t('map.opt.legacySet', { name: loc(s.name) }) : loc(s.name)]), [CUSTOM_ID, t('map.pieces.custom')]];
       fill(
         optionsBox,
         h(
@@ -280,6 +426,9 @@ export const mapgenScreen = {
           select(t('map.opt.terrain'), prefs.setId, sets, (v) => {
             if (v === CUSTOM_ID && !prefs.custom) prefs.custom = customFrom(currentSet());
             prefs.setId = v;
+            // the set's own defaults (gaps, layout) replace the previous set's
+            const D = setDefaults(currentSet());
+            for (const k of [...SPACING, 'symmetric']) prefs[k] = D[k];
             changed();
           }, 'mg-field--wide'),
           select(t('map.opt.deploy'), prefs.deploy, DEPLOYS.map((d) => [d, deployLabel(d)]), (v) => {
@@ -294,12 +443,14 @@ export const mapgenScreen = {
             prefs.symmetric = v === '1';
             changed();
           }),
-          select(t('map.opt.angle'), prefs.angleStep, [[45, t('map.opt.angle45')], [90, t('map.opt.angle90')]], (v) => {
-            prefs.angleStep = +v;
-            changed();
-          }),
+          set.grid
+            ? null
+            : select(t('map.opt.angle'), prefs.angleStep, [[45, t('map.opt.angle45')], [90, t('map.opt.angle90')]], (v) => {
+              prefs.angleStep = +v;
+              changed();
+            }),
         ),
-        set.note && h('p', { class: 'muted small mg-note' }, loc(set.note)),
+        set.confidence || set.measured ? setInfo(set) : set.note && h('p', { class: 'muted small mg-note' }, loc(set.note)),
       );
     }
 
@@ -323,11 +474,11 @@ export const mapgenScreen = {
         reach: (r) => pct(r.value),
       };
       const label = { dzVis: t('map.metrics.dzVis'), hidden: t('map.metrics.hidden'), empty: t('map.metrics.empty'), cover: t('map.metrics.cover'), paths: t('map.metrics.paths'), reach: t('map.metrics.reach') };
-      const hint = { dzVis: t('map.metrics.dzVisHint'), hidden: t('map.metrics.hiddenHint'), empty: t('map.metrics.emptyHint'), cover: t('map.metrics.coverHint'), paths: t('map.metrics.pathsHint'), reach: t('map.metrics.reachHint', { gap: inch(mapCfg.gap) }) };
+      const hint = { dzVis: t('map.metrics.dzVisHint'), hidden: t('map.metrics.hiddenHint'), empty: t('map.metrics.emptyHint'), cover: t('map.metrics.coverHint'), paths: t('map.metrics.pathsHint'), reach: isLayout() ? t('map.metrics.reachHintLayout') : t('map.metrics.reachHint', { gap: inch(mapCfg.gap) }) };
       const row = (ok, name, value, text) =>
         h('div', { class: ['mg-metric', ok ? 'is-ok' : 'is-warn'] }, h('span', { class: 'mg-metric__dot', 'aria-hidden': 'true' }), h('span', { class: 'visually-hidden' }, ok ? t('map.metrics.ok') : t('map.metrics.warn')), h('strong', { class: 'mg-metric__name' }, name), h('span', { class: 'mg-metric__val' }, value), h('span', { class: 'mg-metric__hint' }, text));
       const rows = assessMetrics(m).map((r) => row(r.ok, label[r.id], val[r.id](r), hint[r.id]));
-      const dropped = droppedBySymmetry(mapCfg);
+      const dropped = isLayout() ? [] : droppedBySymmetry(mapCfg);
       if (dropped.length) {
         const names = dropped.map((id) => loc(mapCfg.terrain.pieces.find((p) => p.id === id)?.name) || id).join(', ');
         rows.push(row(false, t('map.metrics.dropped'), '', t('map.metrics.droppedHint', { names })));
@@ -337,13 +488,36 @@ export const mapgenScreen = {
 
     // ───── set-up table ─────
     const xy = (x, y) => `${fmt(x)} | ${fmt(y)}`;
-    const dirText = (p, def) => pieceDirections(p, def).map((a) => `${ARROW[a] || ''} ${a}°`.trim()).join(' + ');
+    const COLL = (i) => COLS[i] || '?';
+
+    /** Position text: grid walls by their cell edge, everything else by its anchor (plus the cell on grid boards). */
+    function posText(p) {
+      const g = map.grid;
+      if (g && p.edge) {
+        const [i, j, o, n] = p.edge;
+        if (o === 'h') return t('map.grid.h', { a: j, b: j + 1, cols: n > 1 ? `${COLL(i)}–${COLL(i + n - 1)}` : COLL(i) });
+        return t('map.grid.v', { a: COLL(i - 1), b: COLL(i), rows: n > 1 ? `${j + 1}–${j + n}` : String(j + 1) });
+      }
+      if (g) {
+        const i = Math.floor((p.x - g.x0) / g.cell);
+        const j = Math.floor((p.y - g.y0) / g.cell);
+        if (i >= 0 && j >= 0 && i < g.cols && j < g.rows) return `${xy(p.x, p.y)} (${cellName(i, j)})`;
+      }
+      return xy(p.x, p.y);
+    }
+
+    function dirText(p, def) {
+      if (p.edge) return p.edge[2] === 'h' ? t('map.grid.dirH') : t('map.grid.dirV');
+      return pieceDirections(p, def).map((a) => `${ARROW[a] || ''} ${fmt(a)}°`.trim()).join(' + ');
+    }
 
     function setupText() {
       const defs = defsOf(mapCfg);
-      const head = t('map.setup.copyHead', { seed: map.seed, w: map.board.w, h: map.board.h, deploy: deployLabel(mapCfg.deploy), terrain: setName(mapCfg.terrain) });
+      const head = isLayout()
+        ? t('map.setup.copyHeadLayout', { name: loc(currentLayout().name), pack: loc(PACKS[currentLayout().pack]), terrain: setName(mapCfg.terrain) })
+        : t('map.setup.copyHead', { seed: map.seed, w: fmt(map.board.w, 2), h: fmt(map.board.h, 2), deploy: deployLabel(mapCfg.deploy), terrain: setName(mapCfg.terrain) });
       const markers = t('map.setup.markers', { list: map.objectives.map(([x, y]) => `(${xy(x, y)})`).join(' ') });
-      const lines = map.pieces.map((p) => `${defs[p.type]?.code || p.type}${p.n}: (${xy(p.x, p.y)}) ${dirText(p, defs[p.type])}`);
+      const lines = map.pieces.map((p) => `${pieceLabel(defs[p.type]?.code || p.type, p.n)}: ${posText(p)} ${dirText(p, defs[p.type])}`);
       return [head, markers, ...lines].join('\n');
     }
 
@@ -360,10 +534,11 @@ export const mapgenScreen = {
       const defs = defsOf(mapCfg);
       const seen = new Set();
       const anchors = [];
-      for (const p of mapCfg.terrain.pieces) {
-        if (!p.count || seen.has(p.code)) continue;
-        seen.add(p.code);
-        anchors.push(anchorText(p.shape, p.code));
+      for (const p of map.pieces) {
+        const def = defs[p.type];
+        if (!def || seen.has(def.code) || p.edge) continue;
+        seen.add(def.code);
+        anchors.push(anchorText(def, def.code));
       }
       fill(
         setupBox,
@@ -373,18 +548,18 @@ export const mapgenScreen = {
           h(
             'table',
             { class: 'mg-table' },
-            h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, t('map.setup.piece')), h('th', { scope: 'col' }, t('map.setup.anchor')), h('th', { scope: 'col' }, t('map.setup.dir')))),
+            h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, t('map.setup.piece')), h('th', { scope: 'col' }, map.grid ? t('map.setup.anchorGrid') : t('map.setup.anchor')), h('th', { scope: 'col' }, t('map.setup.dir')))),
             h(
               'tbody',
               {},
               map.pieces.map((p) => {
                 const def = defs[p.type];
-                return h('tr', {}, h('th', { scope: 'row' }, h('span', { class: 'mg-chip', style: { '--chip': pieceColor(def) } }), `${def?.code || p.type}${p.n}`), h('td', { class: 'mg-num-cell' }, xy(p.x, p.y)), h('td', {}, dirText(p, def)));
+                return h('tr', {}, h('th', { scope: 'row' }, h('span', { class: 'mg-chip', style: { '--chip': pieceColor(def) } }), pieceLabel(def?.code || p.type, p.n)), h('td', { class: 'mg-num-cell' }, posText(p)), h('td', {}, dirText(p, def)));
               }),
             ),
           ),
         ),
-        h('p', { class: 'muted small mg-note' }, t('map.setup.note'), ' ', t('map.setup.anchors', { list: anchors.join(', ') })),
+        h('p', { class: 'muted small mg-note' }, t(map.grid ? 'map.setup.noteGrid' : 'map.setup.note'), anchors.length ? ` ${t('map.setup.anchors', { list: anchors.join(', ') })}` : ''),
         h('p', { class: 'small mg-note' }, t('map.setup.markers', { list: map.objectives.map(([x, y]) => `(${xy(x, y)})`).join(', ') })),
         h('div', { class: 'btn-row' }, h('button', { class: 'btn', type: 'button', onClick: copySetup }, icon('download'), t('map.setup.copy'))),
       );
@@ -395,18 +570,20 @@ export const mapgenScreen = {
       const set = currentSet();
       const isCustom = set.id === CUSTOM_ID;
       const cfg = normalizeConfig({ ...prefs, terrain: set });
+      const grid = cfg.terrain.grid;
       const pieceInputs = [];
       const pieceBlocks = cfg.terrain.pieces.map((p, i) => {
-        const params = SHAPES[p.shape].params;
+        const params = paramsOf(p, grid);
         const head = h('legend', { class: 'mg-fieldset__legend' }, h('span', { class: 'mg-legend__sw', html: pieceSwatch(p) }), `${p.code} · ${loc(p.name)}`);
+        const info = [[t('map.pieces.sight'), sightText(p)], ...(p.traits?.length ? [[t('map.pieces.traits'), traitText(p)]] : []), ...(grid && p.cells > 0 ? [[paramLabel('l'), t('map.legend.cellsN', { n: p.cells })]] : [])];
         if (!isCustom) {
-          const rows = [[t('map.pieces.count'), String(p.count)], ...params.map(([k]) => [paramLabel(k), fmt(p.params[k])])];
+          const rows = [[t('map.pieces.count'), String(p.count)], ...params.map(([k]) => [paramLabel(k), fmt(p.params[k], 2)]), ...info];
           return h('fieldset', { class: 'mg-fieldset' }, head, h('dl', { class: 'mg-dl' }, rows.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])));
         }
         const count = numField(t('map.pieces.count'), p.count, { step: 1, min: 0, max: 12 });
         const fields = params.map(([k]) => [k, numField(paramLabel(k), p.params[k], { step: 0.1, min: 0, max: 40 })]);
         pieceInputs.push({ i, count: count.input, fields: fields.map(([k, f]) => [k, f.input]) });
-        return h('fieldset', { class: 'mg-fieldset' }, head, h('div', { class: 'mg-grid' }, count.el, fields.map(([, f]) => f.el)));
+        return h('fieldset', { class: 'mg-fieldset' }, head, h('div', { class: 'mg-grid' }, count.el, fields.map(([, f]) => f.el)), h('dl', { class: 'mg-dl mg-dl--info' }, info.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])));
       });
       const spacing = SPACING.map((k) => [k, numField(paramLabel(k), cfg[k], { step: k === 'candidates' ? 50 : k === 'baseR' ? 0.01 : k === 'depth' ? 0.5 : 0.1, min: k === 'candidates' ? 20 : 0, max: k === 'candidates' ? 1000 : undefined })]);
 
@@ -416,6 +593,7 @@ export const mapgenScreen = {
             const p = prefs.custom.pieces[i];
             const n = readNum(count);
             if (n !== undefined) p.count = Math.max(0, Math.min(12, Math.round(n)));
+            if (!fields.length) continue;
             p.params = { ...p.params };
             for (const [k, input] of fields) {
               const v = readNum(input);
@@ -430,8 +608,9 @@ export const mapgenScreen = {
         changed();
       };
       const reset = () => {
-        for (const k of SPACING) prefs[k] = DEFAULTS[k];
-        if (isCustom) prefs.custom = customFrom(TERRAIN_SETS.find((s) => s.id === prefs.custom.basedOn) || MDF_SET);
+        if (isCustom) prefs.custom = customFrom(setOf(prefs.custom.basedOn) || MDF_SET);
+        const D = setDefaults(currentSet());
+        for (const k of SPACING) prefs[k] = D[k];
         toast(t('map.pieces.resetDone'));
         changed();
       };
@@ -452,11 +631,20 @@ export const mapgenScreen = {
       );
     }
 
+    // ───── start ─────
+    if (query?.layout && LAYOUTS.some((l) => l.id === query.layout)) {
+      prefs.mode = 'layout';
+      prefs.layoutId = query.layout;
+    } else if (query?.seed !== undefined && query?.seed !== '') prefs.mode = 'random';
+    applyMode();
     drawOptions();
-    drawLegend();
     drawPieces();
-    const fromQuery = parseInt(query?.seed, 10);
-    run(Number.isFinite(fromQuery) && fromQuery >= 0 ? fromQuery : prefs.seed ?? randomSeed());
+    if (isLayout()) showLayout();
+    else {
+      drawLegend();
+      const fromQuery = parseInt(query?.seed, 10);
+      run(Number.isFinite(fromQuery) && fromQuery >= 0 ? fromQuery : prefs.seed ?? randomSeed());
+    }
   },
 };
 

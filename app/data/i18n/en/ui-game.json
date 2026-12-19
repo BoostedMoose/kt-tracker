@@ -28,6 +28,7 @@
     },
     "wizard": {
       "title": "New game",
+      "mapGenerator": "Map generator",
       "mission": "Mission pack",
       "players": "Players",
       "start": "Start setup",

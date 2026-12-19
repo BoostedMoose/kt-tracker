@@ -209,3 +209,14 @@ MDF set and an editable own set (stored on the device).
 Why: a helper for building a table, not an official layout; nothing here is GW data. Simplified on purpose: sight is
 yes/no per wall, no heights or vantage. Official terrain sets and tournament maps wait for the research
 (`docs/research/killzone-terrain.md`) and the redistribution question.
+
+## D23: Official killzone terrain sets and tournament maps as own measurements (2026-12-19)
+Context: the user wants the generator to cover official killzones and to offer the official tournament maps.
+Decision (user, 2026-12-19): piece outlines and map layouts measured from the vector geometry of GW's own map PDFs
+are shipped as numbers (`engine/mapgen-sets.js`, `engine/mapgen-layouts.js`): Volkus, Hivesprawl, Octarius (legacy),
+Tomb World (grid mode: walls on grid edges). 18 tournament maps: Hivesprawl 1-6, Volkus Typhon adversary 01-06,
+Octarius 1-6. No GW images, no GW text. Everything is `uncertain` and shown with the "unbestätigt" badge: about
+±0.1", heights unknown, GW notes that diagrams need not match real measures; the printed map is authoritative.
+Why not more: card-pack maps exist only as raster images; co-op maps and Volkus compound maps need another zone model;
+Gallowdark, Armageddon and Bheta-Decima have no reliable footprints. Tomb World drop zones and markers are free
+settings, not rule facts.

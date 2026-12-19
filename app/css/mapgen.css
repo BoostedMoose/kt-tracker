@@ -355,3 +355,47 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- mode switch, set / layout info ---------- */
+.mg-mode {
+  grid-template-columns: 1fr 1fr;
+}
+.mg-layoutpick {
+  display: grid;
+  gap: 8px;
+}
+.mg-layoutpick[hidden],
+.mapgen [hidden] {
+  display: none;
+}
+.mg-setinfo {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mg-setinfo p {
+  margin: 0;
+}
+.mg-setinfo__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.mg-legend__text {
+  display: grid;
+  min-width: 0;
+}
+.mg-legend__sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.mg-om {
+  fill: rgba(232, 226, 212, 0.75);
+  font: 700 0.5px var(--font-display);
+}
+.mg-dl--info {
+  margin-top: 8px;
+}

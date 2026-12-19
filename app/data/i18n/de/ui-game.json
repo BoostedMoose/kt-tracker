@@ -28,6 +28,7 @@
     },
     "wizard": {
       "title": "Neues Spiel",
+      "mapGenerator": "Kartengenerator",
       "mission": "Missionspaket",
       "players": "Spieler",
       "start": "Aufbau beginnen",

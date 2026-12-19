@@ -2,7 +2,7 @@
   "map": {
     "title": "Map generator",
     "subtitle": "A fair map for your terrain",
-    "intro": "Random, fair maps for your own terrain. Every map is the best of many checked candidates. A set-up helper before the game, not an official map layout.",
+    "intro": "Random, fair maps for your own terrain or an official killzone's terrain, plus official tournament maps to set up. Random maps are a set-up helper, not an official map layout.",
     "generate": "New map",
     "seed": "Map number",
     "load": "Load",
@@ -13,7 +13,8 @@
       "working": "Checking {n} of {total} candidates …",
       "done": "Map {seed} · best of {total} candidates ({valid} valid) · {ms} ms",
       "none": "No valid map found. Fewer pieces, a smaller minimum gap or edge distance help.",
-      "empty": "No map yet."
+      "empty": "No map yet.",
+      "layout": "{name} · {pack}"
     },
     "overlay": {
       "label": "Overlay",
@@ -35,7 +36,8 @@
       "asym": "Asymmetric, balanced",
       "angle": "Angles",
       "angle45": "45° steps",
-      "angle90": "90° only"
+      "angle90": "90° only",
+      "legacySet": "{name} (legacy killzone)"
     },
     "legend": {
       "title": "Legend",
@@ -49,7 +51,16 @@
       "visible": "Sight overlay: square is visible from the drop zone",
       "lane": "Fire lanes overlay: clear line of sight between the drop zones",
       "footprint": "Footprint",
-      "solid": "Footprint, solid"
+      "solid": "Footprint, solid",
+      "cellsN": {
+        "one": "1 cell",
+        "other": "{n} cells"
+      },
+      "door": "Door (white dashes): accessible, blocks sight here",
+      "upper": "Upper level (hatched)",
+      "access": "Hatchway or breach point (white, dashed = breach): closed here",
+      "omitted": "Terrain on the map that the set does not contain (outline only)",
+      "cells": "Grid cells {cell} inches: columns A–{last}, rows 1–{rows}"
     },
     "metrics": {
       "title": "Map rating",
@@ -72,7 +83,8 @@
       "reach": "Reachability",
       "reachHint": "Free area a base with the set radius can reach. Pieces stand at least {gap} apart.",
       "dropped": "Odd count",
-      "droppedHint": "Point symmetry needs pairs: one piece is left out for {names}."
+      "droppedHint": "Point symmetry needs pairs: one piece is left out for {names}.",
+      "reachHintLayout": "Free area a base can reach (doors can be passed)."
     },
     "setup": {
       "title": "Table set-up",
@@ -85,14 +97,18 @@
       "copy": "Copy set-up",
       "copied": "Set-up copied.",
       "copyFail": "Copying not possible.",
-      "copyHead": "Kill Team map {seed} ({w} × {h} inches, drop zones: {deploy}, terrain: {terrain})"
+      "copyHead": "Kill Team map {seed} ({w} × {h} inches, drop zones: {deploy}, terrain: {terrain})",
+      "anchorGrid": "Edge or anchor x | y",
+      "noteGrid": "Walls: cell edge between two rows (horizontal) or columns (vertical); columns A, B … from the left, rows 1, 2 … from the bottom. Other pieces: x from the left edge, y from the bottom edge, the cell in brackets.",
+      "copyHeadLayout": "Kill Team map {name} ({pack}), terrain: {terrain}"
     },
     "anchor": {
       "corner": "{name} = corner",
       "cross": "{name} = crossing point",
       "middle": "{name} = middle of the wall",
       "centre": "{name} = centre of the footprint",
-      "origin": "{name} = reference point"
+      "origin": "{name} = reference point",
+      "end": "{name} = wall end (arrow = first wall section)"
     },
     "pieces": {
       "title": "Pieces, measures and gaps",
@@ -104,7 +120,9 @@
       "spacing": "Gaps",
       "apply": "Apply and recalculate",
       "reset": "Defaults",
-      "resetDone": "Defaults restored."
+      "resetDone": "Defaults restored.",
+      "sight": "Sight",
+      "traits": "Terrain types"
     },
     "param": {
       "a": "Leg 1 (inches)",
@@ -120,7 +138,53 @@
       "baseR": "Base radius (inches)",
       "objClear": "Terrain to marker (inches)",
       "depth": "Drop zone depth (inches)",
-      "candidates": "Candidates per map"
+      "candidates": "Candidates per map",
+      "r": "Radius (inches)"
+    },
+    "boardAriaGrid": "Killzone {w} × {h} inches with grid cells, terrain, drop zones and objective markers",
+    "mode": {
+      "label": "Map type",
+      "random": "Random map",
+      "layout": "Tournament map"
+    },
+    "official": {
+      "source": "Measured from the vector data of the official GW map diagrams (±0.1 inch), heights unknown. GW says map diagrams may not correspond exactly to real measurements."
+    },
+    "layout": {
+      "killzone": "Killzone",
+      "map": "Map",
+      "note": "Positions measured from the official map diagram (±0.1 inch). The printed GW map is authoritative.",
+      "inferred": "Drop zone {zones} is not coloured on this map: assumed here as the mirror image of drop zone A.",
+      "omitted": "Shown only as an outline with a letter or \"?\", not rated: {list}.",
+      "strongholdTerrain": "stronghold terrain {keys}",
+      "infestation": {
+        "one": "1 Tyranid Infestation piece",
+        "other": "{n} Tyranid Infestation pieces"
+      },
+      "src": "Source: {src} · Terrain: {set}"
+    },
+    "sight": {
+      "blocks": "blocks sight",
+      "walls": "walls block sight",
+      "open": "sight open"
+    },
+    "trait": {
+      "heavy": "Heavy",
+      "light": "Light",
+      "vantage": "Vantage",
+      "ceiling": "Ceiling",
+      "accessible": "Accessible",
+      "exposed": "Exposed",
+      "insignificant": "Insignificant",
+      "wall": "Wall",
+      "electrified": "Electrified",
+      "obscuring": "Obscuring"
+    },
+    "grid": {
+      "h": "row {a}|{b} · column {cols}",
+      "v": "column {a}|{b} · row {rows}",
+      "dirH": "horizontal",
+      "dirV": "vertical"
     }
   }
 }
