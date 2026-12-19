@@ -1828,3 +1828,19 @@
   font-size: 0.85rem;
   color: var(--bone-dim);
 }
+
+/* "Kampfunfähig" step: three stacked choices, the normal case first */
+.incap-choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.incap-hints {
+  margin: 10px 0;
+}
+.incap-lp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 14px;
+}

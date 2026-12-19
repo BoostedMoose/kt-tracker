@@ -281,6 +281,26 @@ describe('APL and injured', () => {
     s = run(s, { type: 'operative/damage', opId: 'a2', amount: 3 }, { type: 'operative/heal', opId: 'a2', amount: 9 });
     assert.equal(s.operatives.a2.wounds, 10);
   });
+  // core/concepts:incapacitated; update log Nov '26: "would be" rules first, at most one free action before removal
+  it('a "would be incapacitated" rule keeps the operative in play with the given wounds (capped at its Wounds stat)', () => {
+    let s = run(newGame(), { type: 'operative/set', opId: 'a1', carrying: 'obj-1' }, { type: 'operative/damage', opId: 'a1', amount: 12, survive: 1 });
+    assert.equal(s.operatives.a1.incapacitated, false);
+    assert.equal(s.operatives.a1.wounds, 1);
+    assert.equal(s.operatives.a1.carrying, 'obj-1', 'the marker stays with a surviving operative');
+    assert.ok(s.log.some((e) => e.type === 'incapacitation-prevented' && e.wounds === 1));
+    s = run(s, { type: 'operative/damage', opId: 'a2', amount: 99, survive: 99 });
+    assert.equal(s.operatives.a2.wounds, 10);
+    s = run(s, { type: 'operative/damage', opId: 'a2', amount: 2, survive: 5 });
+    assert.equal(s.operatives.a2.wounds, 8, 'survive only matters when the damage would incapacitate');
+    assert.equal(s.log.filter((e) => e.type === 'incapacitation-prevented').length, 2);
+  });
+  it('a free action before removal is recorded; the operative is still incapacitated', () => {
+    const s = run(newGame(), { type: 'operative/damage', opId: 'a1', amount: 12, lastAction: true });
+    assert.equal(s.operatives.a1.incapacitated, true);
+    assert.equal(s.log.filter((e) => e.type === 'last-action' && e.opId === 'a1').length, 1);
+    const t2 = run(newGame(), { type: 'operative/damage', opId: 'a1', amount: 2, lastAction: true });
+    assert.equal(t2.log.some((e) => e.type === 'last-action'), false, 'only when incapacitated');
+  });
 });
 
 describe('counteract', () => {

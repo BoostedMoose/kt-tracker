@@ -362,6 +362,8 @@
       "damage": "{name} erleidet {amount} Schaden",
       "heal": "{name} erhält {amount} LP zurück",
       "apl-mod": "{name}: APG {value}",
+      "last-action": "{name} führt vor dem Entfernen eine kostenlose Aktion aus",
+      "incapacitation-prevented": "{name} bleibt mit {wounds} LP im Spiel",
       "marker-placed": "{name} lässt den Marker fallen",
       "tac-op-revealed": "{who} offenbart den Geheimeinsatz",
       "tac-op-gambit": "{who} setzt das strategische Manöver des Geheimeinsatzes ein",
@@ -380,6 +382,22 @@
       "equipment": "{who} wählt geheim Ausrüstung",
       "tac-op": "{who} wählt geheim einen Geheimeinsatz",
       "operative-set": "{name} geändert"
+    },
+    "incap": {
+      "title": "{name} ist kampfunfähig",
+      "text": "Normalerweise wird der Kämpfer jetzt aus der Killzone entfernt. Greift vorher noch eine Regel?",
+      "order": "Reihenfolge: zuerst Regeln mit „würde kampfunfähig“, dann „wird kampfunfähig“, zuletzt „bevor er entfernt wird“.",
+      "marker": "Der Kämpfer trägt einen Marker: Er platziert ihn vor dem Entfernen für 0 AP.",
+      "hints": "Regeln der Teams, die das erwähnen",
+      "remove": "Entfernen",
+      "lastAction": "Eine kostenlose Aktion, dann entfernen",
+      "lastActionText": "Führt die kostenlose Aktion jetzt am Tisch aus. Erlaubt ist höchstens eine; Marker platzieren zählt nicht mit. Schaden daraus tragt ihr an den Kämpferkarten ein. Danach wird {name} entfernt, auch wenn er dabei Lebenspunkte zurückerhalten hat.",
+      "lastActionDone": "Erledigt – entfernen",
+      "stay": "Bleibt im Spiel",
+      "stayText": "Nur wenn eine Regel verhindert, dass der Kämpfer kampfunfähig wird („würde kampfunfähig“). Mit wie vielen Lebenspunkten bleibt er im Spiel?",
+      "stayLp": "Lebenspunkte",
+      "stayMax": "höchstens {n}",
+      "stayApply": "Im Spiel lassen"
     },
     "guard": {
       "offer": "Ein wachsamer Kämpfer darf jetzt unterbrechen und kostenlos schießen oder kämpfen.",

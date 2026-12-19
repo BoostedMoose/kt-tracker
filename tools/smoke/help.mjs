@@ -3,7 +3,7 @@
 // opens the combat assistant, then switches to the compact view and activates an operative there. The team is invented.
 // Run: KT_SMOKE_PORT=9337 KT_SMOKE_OUT=<dir> node tools/smoke/cdp.mjs tools/smoke/help.mjs  (dev server on :8080)
 const BASE = process.env.KT_BASE || 'http://127.0.0.1:8080/';
-const PACK = {
+export const PACK = {
   format: 'ktpack', formatVersion: 1, id: 'smoke-help-fiktiv', name: 'Smoke Hilfe (fiktiv)',
   teams: [{
     id: 'aschenwacht', name: 'Aschenwacht (fiktiv)', faction: 'Testfraktion', archetypes: ['security', 'seek-and-destroy'],
@@ -19,7 +19,7 @@ const PACK = {
 };
 
 // same click heuristic as game.mjs: one step per call
-const STEP = `(() => {
+export const STEP = `(() => {
   const q = (s, r = document) => [...r.querySelectorAll(s)];
   const txt = (el) => el.textContent.trim();
   const vis = (el) => el.offsetParent !== null && !el.disabled;

@@ -259,3 +259,11 @@ Decision: `ui/game/help.js` (info buttons, "what happens now / what to watch" li
 `settings.newcomerHelp`), tappable rule terms in texts (`linkTerms`), and a diagram generator (`ui/diagrams/`: scenes
 as data → SVG, 22 scenes, gallery at `#/help/diagrams`, "Schaubild" button on rule sheets and combat steps). Diagrams
 are our own drawings of the rule content, no GW artwork; a diagram shows the least confident badge of its rules.
+
+## D28: A step between "incapacitated" and "removed" (2026-12-20)
+Context: incapacitation and removal are separate events; rules can apply in between ("would be incapacitated",
+"before it is removed": at most one free action, Place Marker excluded; update log Nov '26). The app removed at once.
+Decision: when damage would bring an operative to 0 wounds (combat outcome or damage entered by hand), the players
+choose: remove (default, one tap), one free action then remove, or stays in play with n wounds. The choice travels
+with the damage action (`lastAction`, `survive`); the engine only records it. The sheet lists both teams' rules whose
+text mentions incapacitation or removal. The free action itself is played at the table, not in the combat assistant.

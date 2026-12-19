@@ -362,6 +362,8 @@
       "damage": "{name} suffers {amount} damage",
       "heal": "{name} regains {amount} wounds",
       "apl-mod": "{name}: APL {value}",
+      "last-action": "{name} performs a free action before being removed",
+      "incapacitation-prevented": "{name} stays in play with {wounds} wounds",
       "marker-placed": "{name} drops the marker",
       "tac-op-revealed": "{who} reveals their tac op",
       "tac-op-gambit": "{who} uses the tac op's strategic gambit",
@@ -380,6 +382,22 @@
       "equipment": "{who} secretly chooses equipment",
       "tac-op": "{who} secretly chooses a tac op",
       "operative-set": "{name} changed"
+    },
+    "incap": {
+      "title": "{name} is incapacitated",
+      "text": "Normally the operative is now removed from the killzone. Does a rule apply first?",
+      "order": "Order: first rules with \"would be incapacitated\", then \"is incapacitated\", last \"before it is removed\".",
+      "marker": "The operative carries a marker: it performs Place Marker for 0AP before being removed.",
+      "hints": "Team rules that mention this",
+      "remove": "Remove",
+      "lastAction": "One free action, then remove",
+      "lastActionText": "Perform the free action at the table now. At most one is allowed; Place Marker does not count. Enter any damage it causes on the operative cards. Then {name} is removed, even if it regained wounds.",
+      "lastActionDone": "Done – remove",
+      "stay": "Stays in play",
+      "stayText": "Only if a rule prevents the operative from being incapacitated (\"would be incapacitated\"). With how many wounds does it stay in play?",
+      "stayLp": "Wounds",
+      "stayMax": "at most {n}",
+      "stayApply": "Keep in play"
     },
     "guard": {
       "offer": "An operative on guard may interrupt now and Shoot or Fight for free.",

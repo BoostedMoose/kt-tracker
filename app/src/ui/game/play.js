@@ -11,6 +11,7 @@ import { toast } from '../components/toast.js';
 import { nextPrompt, availableActions, effectiveApl, effectiveMove, isInjured, initiativeDecider, other, requiredGambitsMissing, scoreOf, opsOf, readyCpGains } from '../../engine/game.js';
 import { ensureGameSlice, gameState, act, playerName, engineCtx, setMeta } from './store.js';
 import { remindersPanel } from './remind.js';
+import { resolveIncapacitated } from './incap.js';
 import { stepPanel, button, diceInput, secretGate, playerTag, radioList, checkList, helpTips, whyLine, infoButton, newcomerToggle, openGlossarySheet } from './parts.js';
 import { promptHelp, reasonRef, conditionRef, statusRefs, turningPointRef, combatStepHelp, SCORELINE_REFS } from './help.js';
 import { opCard, orderLabel, openOperativeSheet } from './ops.js';
@@ -533,9 +534,8 @@ export function renderPlay({ el, ctx }) {
     const outcome = await runCombat(g, guardOp, kind);
     if (outcome === undefined) return;
     const e = gameState().engine;
-    const follow = outcomeActions(e, outcome);
-    const splash = await askSplash(e, outcome, follow);
-    act([{ type: 'guard/interrupt', opId: guardOp.id }, ...follow, ...splash], t('game.undo.guard', { name: guardOp.name }));
+    const follow = await settle(g, outcome, [...outcomeActions(e, outcome), ...(await askSplash(e, outcome, outcomeActions(e, outcome)))]);
+    act([{ type: 'guard/interrupt', opId: guardOp.id }, ...follow], t('game.undo.guard', { name: guardOp.name }));
   }
 
   /** Why a ploy cannot be played now (the button is greyed out). */
@@ -603,9 +603,8 @@ export function renderPlay({ el, ctx }) {
     if (SHOOT_LIKE.has(o.id) || FIGHT_LIKE.has(o.id)) {
       const outcome = await runCombat(g, op, FIGHT_LIKE.has(o.id) ? 'fight' : 'shoot');
       if (outcome === undefined) return; // cancelled
-      const follow = outcomeActions(g.engine, outcome);
-      const splash = await askSplash(g.engine, outcome, follow);
-      act([base, ...follow, ...splash], t('game.undo.action', { name }));
+      const follow = await settle(g, outcome, [...outcomeActions(g.engine, outcome), ...(await askSplash(g.engine, outcome, outcomeActions(g.engine, outcome)))]);
+      act([base, ...follow], t('game.undo.action', { name }));
       return;
     }
     act(base, t('game.undo.action', { name }));
@@ -735,6 +734,18 @@ export function renderPlay({ el, ctx }) {
     // core/weaponRules:stun — an incapacitated operative gets no APL change
     for (const opId of outcome.stunned || []) if (!down.has(opId)) out.push({ type: 'operative/apl-mod', opId, value: -1, expires: 'end-of-next-activation', source: 'stun' });
     return out;
+  }
+
+  /**
+   * Operatives the damage would bring to 0 wounds: the players decide what happens before removal (incap.js).
+   * An operative that a rule keeps in play is stunned after all (core/weaponRules:stun).
+   */
+  async function settle(g, outcome, actions) {
+    const r = await resolveIncapacitated(g, actions);
+    for (const opId of outcome?.stunned || []) {
+      if (r.survived.has(opId) && !r.actions.some((a) => a.type === 'operative/apl-mod' && a.opId === opId)) r.actions.push({ type: 'operative/apl-mod', opId, value: -1, expires: 'end-of-next-activation', source: 'stun' });
+    }
+    return r.actions;
   }
 
   /**

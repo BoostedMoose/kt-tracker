@@ -850,7 +850,12 @@ export function reduce(state, action, ctx) {
       if (op.incapacitated) fail('operative already incapacitated');
       const amount = Math.max(0, a.amount | 0);
       op.wounds -= amount;
-      if (op.wounds <= 0) {
+      // core/concepts:incapacitated — "would be incapacitated" rules (team rules; the players decide): the operative
+      // stays in play with `survive` wounds instead.
+      const survive = op.wounds <= 0 ? Math.min(op.stats.wounds, Math.max(0, a.survive | 0)) : 0;
+      if (survive > 0) {
+        op.wounds = survive;
+      } else if (op.wounds <= 0) {
         op.wounds = 0;
         op.incapacitated = true; // core/concepts:incapacitated → removed from killzone
         op.ready = false;
@@ -862,6 +867,10 @@ export function reduce(state, action, ctx) {
         }
       }
       log(s, 'damage', { opId: op.id, amount, source: a.source || null, incapacitated: op.incapacitated });
+      if (survive > 0) log(s, 'incapacitation-prevented', { opId: op.id, wounds: survive });
+      // core/concepts:incapacitated (update log Nov '26): a rule may allow at most ONE free action before removal
+      // (Place Marker excluded). The action itself is played at the table; the engine records it.
+      if (op.incapacitated && a.lastAction) log(s, 'last-action', { opId: op.id });
       if (op.incapacitated && !op.killOpIgnore) updateKillGrade(s, other(op.player));
       // core/concepts:incapacitated — an operative removed during its own activation or counteract (fight
       // retaliation, Hot, …) cannot go on: that activation/counteract ends and play passes on.

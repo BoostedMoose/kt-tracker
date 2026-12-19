@@ -10,6 +10,7 @@ import { act, playerName, engineState, gameState } from './store.js';
 import { app } from '../app.js';
 import { button, playerTag, infoButton, whyLine } from './parts.js';
 import { statusRefs } from './help.js';
+import { resolveIncapacitated } from './incap.js';
 
 /** Column head of the weapon table: the abbreviation opens the stat's rule (no hover-only title). */
 const statHead = (key, stat) => h('th', { scope: 'col' }, h('button', { type: 'button', class: 'stat-link', 'aria-label': t('game.help.ruleOf', { name: t(`game.op.${key}Long`) }), onClick: () => openRuleSheet(`core/stats:${stat}`) }, t(`game.op.${key}`)));
@@ -57,6 +58,12 @@ export function weaponTable(op) {
   );
 }
 
+/** Book damage entered by hand; at 0 wounds the players first decide what happens before removal (incap.js). */
+async function bookDamage(op, amount) {
+  const { actions } = await resolveIncapacitated(gameState(), [{ type: 'operative/damage', opId: op.id, amount }]);
+  if (actions.length) act(actions, t('game.undo.damage', { name: op.name }));
+}
+
 function damageInput(op) {
   const input = h('input', { class: 'input input--num', type: 'number', min: 1, max: 99, inputmode: 'numeric', 'aria-label': t('game.op.damageAmount') });
   return h(
@@ -65,7 +72,7 @@ function damageInput(op) {
     input,
     button(t('game.op.applyDamage'), () => {
       const n = Math.floor(Number(input.value));
-      if (n > 0) act({ type: 'operative/damage', opId: op.id, amount: n }, t('game.undo.damage', { name: op.name }));
+      if (n > 0) bookDamage(op, n);
     }, { danger: true }),
   );
 }
@@ -152,7 +159,7 @@ export function openOperativeSheet(engine, opId) {
             : h(
                 'div',
                 { class: 'btn-row' },
-                button(t('game.op.damage1'), () => act({ type: 'operative/damage', opId, amount: 1 }, t('game.undo.damage', { name: op.name })), { danger: true }),
+                button(t('game.op.damage1'), () => bookDamage(op, 1), { danger: true }),
                 button(t('game.op.heal1'), () => act({ type: 'operative/heal', opId, amount: 1 }, t('game.undo.heal', { name: op.name }))),
                 damageInput(op),
               ),

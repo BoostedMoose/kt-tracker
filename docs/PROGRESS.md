@@ -130,3 +130,6 @@ Append one dated entry per work session: what changed, what's next, any blockers
   and displaced icons at every smoke screenshot. All t() keys exist, no hardcoded UI strings found.
 - Next: long operative names in the two-column target picker still break mid-word where the browser has no German
   hyphenation; EN Devastating chip format; Seek Light + Vantage hint.
+- 2026-12-20: "Kampfunfähig" step before removal (D28): `ui/game/incap.js`, engine fields `survive` / `lastAction`,
+  2 engine tests, smoke `incap`. Check green (664 tests), all ten smokes OK. Not covered by a browser test: the same
+  step reached from a combat outcome (only damage entered by hand is clicked through).
