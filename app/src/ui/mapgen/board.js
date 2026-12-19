@@ -30,8 +30,19 @@ export const COLORS = Object.freeze({
 const f = (v) => +(+v).toFixed(3);
 const COLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-/** Colour of a terrain piece definition. */
-export const pieceColor = (def) => (def && /^#[0-9a-f]{3,8}$/i.test(def.color || '') ? def.color : COLORS.defaultWall);
+/** One palette for every terrain set, by what the terrain does (so MDF, killzones and tournament maps read alike):
+ *  Heavy = brass-tan, Light = muted grey-green, hazards = warning yellow, Exposed platforms = teal. */
+export const ROLE_COLORS = Object.freeze({ heavy: '#b98f58', light: '#8d9a8f', hazard: '#d6bd4a', exposed: '#5fc79c' });
+
+/** Colour of a terrain piece definition: by its traits; a piece without traits keeps its own colour. */
+export function pieceColor(def) {
+  const tr = def?.traits || [];
+  if (tr.includes('electrified') || tr.includes('obscuring')) return ROLE_COLORS.hazard;
+  if (tr.includes('exposed')) return ROLE_COLORS.exposed;
+  if (tr.includes('heavy') || tr.includes('wall')) return ROLE_COLORS.heavy;
+  if (tr.includes('light')) return ROLE_COLORS.light;
+  return def && /^#[0-9a-f]{3,8}$/i.test(def.color || '') ? def.color : COLORS.defaultWall;
+}
 
 /** How a piece is drawn: its own `look`, else from its geometry (solid footprint = crate, footprint = floor). */
 export function lookOf(def) {
