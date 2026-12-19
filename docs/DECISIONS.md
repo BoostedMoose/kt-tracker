@@ -264,6 +264,6 @@ are our own drawings of the rule content, no GW artwork; a diagram shows the lea
 Context: incapacitation and removal are separate events; rules can apply in between ("would be incapacitated",
 "before it is removed": at most one free action, Place Marker excluded; update log Nov '26). The app removed at once.
 Decision: when damage would bring an operative to 0 wounds (combat outcome or damage entered by hand), the players
-choose: remove (default, one tap), one free action then remove, or stays in play with n wounds. The choice travels
+choose: remove (default, one tap), one free action then remove, or stays in play with 1 wound (fixed: the official rules of this kind, "Sani!" and the Tomb World reanimation, leave exactly 1; user decision 2026-12-20). The choice travels
 with the damage action (`lastAction`, `survive`); the engine only records it. The sheet lists both teams' rules whose
 text mentions incapacitation or removal. The free action itself is played at the table, not in the combat assistant.

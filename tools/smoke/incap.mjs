@@ -38,18 +38,17 @@ export default async ({ go, ev, shot, sleep, errors }) => {
   const before = await ops();
   check(before.length >= 4 && before.every((o) => !o.down), `in the firefight phase with ${before.length} operatives`);
 
-  // 1. stays in play with 2 wounds
+  // 1. stays in play with 1 wound
   await lethal(0);
   check(/kampfunfähig/.test(await title()), `lethal damage opens the step (${await title()})`);
   check(await ev(`${top}.querySelectorAll('.incap-hints .ability').length >= 1`), 'team rules that mention incapacitation are listed');
   check(await ev(`!!${top}.querySelector('.rule-btn, .info-btn')`), 'the rule is one tap away');
   await shot('incap-ask', true);
   check(await clickText('^Bleibt im Spiel$'), 'choose "stays in play"'); await sleep(300);
-  await ev(`(() => { const i = ${top}.querySelector('input[type=number]'); i.value = '2'; })()`);
   await shot('incap-stay');
-  check(await clickText('^Im Spiel lassen$'), 'confirm'); await sleep(500);
+  check(await clickText('^Mit 1 LP im Spiel lassen$'), 'confirm'); await sleep(500);
   let now = await ops();
-  check(now.filter((o) => o.down).length === 0 && now.some((o) => o.w === 2), 'the operative stays in play with 2 wounds');
+  check(now.filter((o) => o.down).length === 0 && now.some((o) => o.w === 1), 'the operative stays in play with 1 wound');
   await closeAll();
 
   // 2. one free action, then removed

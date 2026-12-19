@@ -27,13 +27,12 @@ export function incapHints(g, op) {
   return out;
 }
 
-/** Ask what happens to an operative at 0 wounds. Resolves {} (remove), { lastAction: true } or { survive: n }. */
+/** Ask what happens to an operative at 0 wounds. Resolves {} (remove), { lastAction: true } or { survive: 1 }. */
 function ask(g, op) {
   const e = g.engine;
   return new Promise((resolve) => {
     let settled = false;
     let mode = 'ask';
-    let lp = 1;
     const done = (r) => {
       settled = true;
       s.close?.();
@@ -54,16 +53,11 @@ function ask(g, op) {
             );
           }
           if (mode === 'stay') {
-            const input = h('input', { class: 'input input--num', type: 'number', min: 1, max: op.stats.wounds, value: String(lp), inputmode: 'numeric', 'aria-label': t('game.incap.stayLp') });
-            const apply = () => {
-              lp = Math.min(op.stats.wounds, Math.max(1, Math.floor(Number(input.value)) || 1));
-              done({ survive: lp });
-            };
+            // the rules of this kind in the official documents ("Sani!", Tomb World reanimation) leave exactly 1 wound
             return fill(
               body,
               h('p', {}, t('game.incap.stayText')),
-              h('label', { class: 'incap-lp' }, h('span', {}, t('game.incap.stayLp')), input, h('span', { class: 'muted' }, t('game.incap.stayMax', { n: op.stats.wounds }))),
-              h('div', { class: 'btn-row' }, button(t('header.back'), () => { mode = 'ask'; draw(); }), button(t('game.incap.stayApply'), apply, { primary: true })),
+              h('div', { class: 'btn-row' }, button(t('header.back'), () => { mode = 'ask'; draw(); }), button(t('game.incap.stayApply'), () => done({ survive: 1 }), { primary: true })),
             );
           }
           fill(

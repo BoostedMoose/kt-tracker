@@ -394,10 +394,8 @@
       "lastActionText": "Führt die kostenlose Aktion jetzt am Tisch aus. Erlaubt ist höchstens eine; Marker platzieren zählt nicht mit. Schaden daraus tragt ihr an den Kämpferkarten ein. Danach wird {name} entfernt, auch wenn er dabei Lebenspunkte zurückerhalten hat.",
       "lastActionDone": "Erledigt – entfernen",
       "stay": "Bleibt im Spiel",
-      "stayText": "Nur wenn eine Regel verhindert, dass der Kämpfer kampfunfähig wird („würde kampfunfähig“). Mit wie vielen Lebenspunkten bleibt er im Spiel?",
-      "stayLp": "Lebenspunkte",
-      "stayMax": "höchstens {n}",
-      "stayApply": "Im Spiel lassen"
+      "stayText": "Nur wenn eine Regel verhindert, dass der Kämpfer kampfunfähig wird („würde kampfunfähig“). Er bleibt dann mit 1 Lebenspunkt im Spiel.",
+      "stayApply": "Mit 1 LP im Spiel lassen"
     },
     "guard": {
       "offer": "Ein wachsamer Kämpfer darf jetzt unterbrechen und kostenlos schießen oder kämpfen.",

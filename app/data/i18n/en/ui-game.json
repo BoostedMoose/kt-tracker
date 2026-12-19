@@ -394,10 +394,8 @@
       "lastActionText": "Perform the free action at the table now. At most one is allowed; Place Marker does not count. Enter any damage it causes on the operative cards. Then {name} is removed, even if it regained wounds.",
       "lastActionDone": "Done – remove",
       "stay": "Stays in play",
-      "stayText": "Only if a rule prevents the operative from being incapacitated (\"would be incapacitated\"). With how many wounds does it stay in play?",
-      "stayLp": "Wounds",
-      "stayMax": "at most {n}",
-      "stayApply": "Keep in play"
+      "stayText": "Only if a rule prevents the operative from being incapacitated (\"would be incapacitated\"). It then stays in play with 1 wound.",
+      "stayApply": "Keep in play with 1 wound"
     },
     "guard": {
       "offer": "An operative on guard may interrupt now and Shoot or Fight for free.",
