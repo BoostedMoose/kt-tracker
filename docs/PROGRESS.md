@@ -113,3 +113,6 @@ Append one dated entry per work session: what changed, what's next, any blockers
   measured tournament maps in the map generator (D23); link from the terrain set-up step; consistent button line
   breaks. Check green (559 tests), smoke OK incl. `mapgen`.
 - Next: card-pack maps of Approved Ops 2026 (raster only), co-op/compound zone models, open questions M1-M6.
+- 2026-12-19 (eleventh pass): map rating with Light/Heavy terrain, cover, obscured and Vantage (D24), new ratings
+  and overlay, MDF traits as the user plays them; tests `mapgen-sight`. Check green (570 tests), smoke `mapgen` OK.
+- Next: Approved Ops 2026 maps from Wahapedia (agent at work), coherent drawing style for all sets, newcomer help.

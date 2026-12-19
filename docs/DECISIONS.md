@@ -220,3 +220,16 @@ Octarius 1-6. No GW images, no GW text. Everything is `uncertain` and shown with
 Why not more: card-pack maps exist only as raster images; co-op maps and Volkus compound maps need another zone model;
 Gallowdark, Armageddon and Bheta-Decima have no reliable footprints. Tomb World drop zones and markers are free
 settings, not rule facts.
+
+## D24: Map rating knows Light/Heavy terrain, cover, obscured and Vantage (2026-12-19)
+Context: official terrain is more than walls: Light terrain gives cover without blocking sight, Heavy terrain can
+obscure, upper levels are Vantage points. The yes/no sight model rated such maps wrongly.
+Decision: lines are classed as blocked / obscured / target in cover / open (`sightClass` in `engine/mapgen.js`, after
+the core pack's cover, obscured, Vantage and Exposed rules) and weighted by `EXPOSURE` (open 1, obscured 0.5, cover
+0.3: our heuristic for comparing maps, not rules values). New ratings: Vantage points (how much of a drop zone the
+enemy overlooks from Vantage points it reaches first or as fast) and fire onto the markers from the enemy drop zone.
+Both feed the candidate score, so generated maps balance them; official layouts are rated the same way. New overlay
+"Aussichtspunkte"; the sight overlays shade by exposure. MDF set (user, 2026-12-19): the low small T is Light terrain
+(cover, no sight block), L and large T are Heavy.
+Limits: positions are points, heights are unknown (every Vantage counts as 2"+ high, no Accurate 2 band), cover from
+the end of a wall is approximated by the base radius, climbing costs are not modelled.

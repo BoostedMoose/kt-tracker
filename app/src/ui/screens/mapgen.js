@@ -9,7 +9,7 @@ import { setQuery } from '../router.js';
 import { toast } from '../components/toast.js';
 import { confidenceBadge } from '../components/badges.js';
 import {
-  createSearch, normalizeConfig, assessMetrics, visibleFrom, fireLanes, pieceDirections, anchorOf, pieceLabel, layoutToMap, setDefaults,
+  createSearch, normalizeConfig, assessMetrics, visibleFrom, fireLanes, vantageView, hasTraits, pieceDirections, anchorOf, pieceLabel, layoutToMap, setDefaults,
   TERRAIN_SETS, MDF_SET, SHAPES, DEFAULTS, DEPLOYS, OBJECTIVE_COUNTS, droppedBySymmetry,
 } from '../../engine/mapgen.js';
 import { LAYOUTS, PACKS } from '../../engine/mapgen-layouts.js';
@@ -86,12 +86,15 @@ function anchorText(def, name) {
   }
 }
 
-/** Sight model of a piece in one phrase (the generator's yes/no view). */
+/** Sight model of a piece in one phrase (as the generator rates it: blocks, or is intervening for cover / obscuring). */
 function sightText(p) {
-  if (p.solid && p.footprint?.length) return t('map.sight.blocks');
-  if (p.shape === 'rect' || p.shape === 'disc') return p.solid ? t('map.sight.blocks') : t('map.sight.open');
-  if (p.blocksLos) return p.footprint?.length ? t('map.sight.walls') : t('map.sight.blocks');
-  return t('map.sight.open');
+  const walls = ['L', 'T', 'I'].includes(p.shape) || p.walls?.length > 0;
+  if (p.solid && (p.footprint?.length || p.shape === 'rect' || p.shape === 'disc')) return t('map.sight.blocks');
+  if (p.blocksLos && walls) return p.footprint?.length ? t('map.sight.walls') : t('map.sight.blocks');
+  const tr = p.traits || [];
+  if (tr.includes('exposed')) return t('map.sight.exposed');
+  if (tr.includes('heavy') || tr.includes('obscuring')) return t('map.sight.obscures');
+  return tr.length ? t('map.sight.cover') : t('map.sight.open');
 }
 
 const deployLabel = (d) => ({ long: t('map.opt.deployLong'), short: t('map.opt.deployShort'), corner: t('map.opt.deployCorner') })[d];
@@ -172,6 +175,7 @@ export const mapgenScreen = {
       ['A', t('map.overlay.A')],
       ['B', t('map.overlay.B')],
       ['L', t('map.overlay.L')],
+      ['V', t('map.overlay.V')],
     ].map(([v, l]) => h('button', { class: 'btn btn--small', type: 'button', 'aria-pressed': String((prefs.overlay || '') === v), dataset: { ov: v }, onClick: () => setOverlay(v) }, l));
     const zoomBtn = h('button', { class: 'btn btn--small mg-zoom', type: 'button', 'aria-pressed': 'false', onClick: () => toggleZoom() }, t('map.zoomIn'));
     const genBtn = h('button', { class: 'btn btn--primary mg-generate', type: 'button', onClick: () => run(randomSeed()) }, icon('refresh'), t('map.generate'));
@@ -362,6 +366,7 @@ export const mapgenScreen = {
       const opts = { overlay: ov, aria: t(map.grid ? 'map.boardAriaGrid' : 'map.boardAria', { w: fmt(map.board.w, 2), h: fmt(map.board.h, 2) }) };
       if (ov === 'A' || ov === 'B') opts.cells = cache[ov] || (cache[ov] = visibleFrom(map, ov));
       if (ov === 'L') opts.lanes = cache.L || (cache.L = fireLanes(map));
+      if (ov === 'V') Object.assign(opts, cache.V || (cache.V = vantageView(map)));
       boardInner.innerHTML = boardSvg(map, defsOf(mapCfg), opts);
     }
 
@@ -409,7 +414,8 @@ export const mapgenScreen = {
         grid ? legendItem(swatch.cells(), t('map.legend.cells', { cell: fmt(grid.cell, 2), last: COLS[grid.cols - 1], rows: grid.rows })) : legendItem(swatch.grid(), t('map.legend.grid')),
         legendItem(swatch.anchor(), t('map.legend.anchor')),
         legendItem(swatch.arrow(), t('map.legend.arrow')),
-        legendItem(swatch.visible(), t('map.legend.visible')),
+        legendItem(swatch.visible(), t(map && hasTraits(map.pieces) ? 'map.legend.visibleLevels' : 'map.legend.visible')),
+        map?.pieces.some((p) => p.upper || p.traits?.includes('vantage')) ? legendItem(swatch.vantage(), t('map.legend.vantage')) : null,
         legendItem(swatch.lane(), t('map.legend.lane')),
       );
     }
@@ -472,9 +478,12 @@ export const mapgenScreen = {
         cover: (r) => t('map.metrics.of', { n: r.value, total: r.total }),
         paths: (r) => t('map.metrics.pair', { a: inch(r.a), b: inch(r.b) }),
         reach: (r) => pct(r.value),
+        vantage: (r) => t('map.metrics.pair', { a: pct(r.a), b: pct(r.b) }),
+        objExp: (r) => t('map.metrics.pair', { a: pct(r.a), b: pct(r.b) }),
       };
-      const label = { dzVis: t('map.metrics.dzVis'), hidden: t('map.metrics.hidden'), empty: t('map.metrics.empty'), cover: t('map.metrics.cover'), paths: t('map.metrics.paths'), reach: t('map.metrics.reach') };
-      const hint = { dzVis: t('map.metrics.dzVisHint'), hidden: t('map.metrics.hiddenHint'), empty: t('map.metrics.emptyHint'), cover: t('map.metrics.coverHint'), paths: t('map.metrics.pathsHint'), reach: isLayout() ? t('map.metrics.reachHintLayout') : t('map.metrics.reachHint', { gap: inch(mapCfg.gap) }) };
+      const label = { dzVis: t('map.metrics.dzVis'), hidden: t('map.metrics.hidden'), empty: t('map.metrics.empty'), cover: t('map.metrics.cover'), paths: t('map.metrics.paths'), reach: t('map.metrics.reach'), vantage: t('map.metrics.vantage'), objExp: t('map.metrics.objExp') };
+      const rich = hasTraits(map.pieces);
+      const hint = { vantage: t('map.metrics.vantageHint'), objExp: t('map.metrics.objExpHint'), dzVis: t(rich ? 'map.metrics.dzVisHintRich' : 'map.metrics.dzVisHint'), hidden: t(rich ? 'map.metrics.hiddenHintRich' : 'map.metrics.hiddenHint'), empty: t('map.metrics.emptyHint'), cover: t('map.metrics.coverHint'), paths: t('map.metrics.pathsHint'), reach: isLayout() ? t('map.metrics.reachHintLayout') : t('map.metrics.reachHint', { gap: inch(mapCfg.gap) }) };
       const row = (ok, name, value, text) =>
         h('div', { class: ['mg-metric', ok ? 'is-ok' : 'is-warn'] }, h('span', { class: 'mg-metric__dot', 'aria-hidden': 'true' }), h('span', { class: 'visually-hidden' }, ok ? t('map.metrics.ok') : t('map.metrics.warn')), h('strong', { class: 'mg-metric__name' }, name), h('span', { class: 'mg-metric__val' }, value), h('span', { class: 'mg-metric__hint' }, text));
       const rows = assessMetrics(m).map((r) => row(r.ok, label[r.id], val[r.id](r), hint[r.id]));

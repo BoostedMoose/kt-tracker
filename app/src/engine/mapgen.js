@@ -48,14 +48,25 @@
 //       anchor?: 'corner' | 'end' | …,       // where (0, 0) sits, if not the shape's default (set-up note)
 //       secondDir?: 90,                      // second wall direction for the set-up table (like L)
 //       frame?: { origin, rot },             // custom pieces: research frame → local frame (mapgen-sets.js)
-//       traits?: ['heavy', …], look?: 'rubble' | …, access?: 'hatch' | 'breach',   // display only
+//       traits?: ['heavy' | 'light' | 'vantage' | 'exposed' | 'obscuring' | …],   // terrain traits: used by the
+//                                            // sight model below (and shown in the legend)
+//       look?: 'rubble' | …, access?: 'hatch' | 'breach',   // display only
 //       color?: '#8a5532',                   // wall colour on the map
 //     }],
 //   }
 // Every piece has an anchor at local (0, 0) and a main direction along local +x; the generator rotates it
 // (45° or 90° steps) and reports anchor x|y and angle for set-up. Walls and footprints both count for the
 // minimum gap, the board edge, the clearance to objective markers and the "empty mid-field" metric.
-// Sight is yes/no per segment: walls of blocksLos pieces, their doors and the outline of solid footprints block it.
+// Sight model (core/concepts:cover, core/concepts:obscured, core/terrain:vantage, :exposed, :obscuring):
+//   blocked   the line crosses a wall of a blocksLos piece, its door or the outline of a solid footprint
+//   obscured  the line crosses Heavy (or Obscuring) terrain that does not block, more than 1" from both operatives
+//   cover     terrain is intervening within the target's control range (1" from its base); never within 2" of the
+//             shooter; from a Vantage point Light terrain gives no cover (a Conceal order does not hide there)
+//   open      none of these. Exposed terrain is never intervening.
+// Vantage = the `upper` polygon of a piece, or the footprint of a piece with the trait 'vantage'. Heights are not
+// known, so every Vantage counts as at least 2" above the floor; terrain of the shooter's own feature is ignored.
+// Positions are points (base centre); "within 1\" of the base" is taken as 1" + baseR from the centre.
+// Sets whose pieces carry no traits keep the plain yes/no model.
 // To add terrain: push a set into TERRAIN_SETS (or pass any set object as config.terrain). A new shape
 // family = one entry in SHAPES with build(params) → { walls, footprint|null } and its params list.
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -106,16 +117,17 @@ export const SHAPES = {
   },
 };
 
-/** The user's MDF wall set (measures estimated from a photo; editable in the custom set). */
+/** The user's MDF wall set (measures estimated from a photo; editable in the custom set).
+ *  Traits as the user plays them: the low small T walls are Light terrain (cover, no sight block), L and large T are Heavy. */
 export const MDF_SET = Object.freeze({
   id: 'mdf-walls',
   name: { de: 'MDF-Wände (L und T)', en: 'MDF walls (L and T)' },
-  note: { de: 'Alle Wände gelten als vollständig sichtblockierend.', en: 'All walls count as fully blocking line of sight.' },
+  note: { de: 'L und großes T sind schweres Gelände und blockieren die Sicht. Das niedrige kleine T ist leichtes Gelände: Es gibt Deckung, blockiert aber keine Sicht.', en: 'L and large T are Heavy terrain and block line of sight. The low small T is Light terrain: it grants cover but does not block sight.' },
   board: { w: 30, h: 22 },
   pieces: [
-    { id: 'L', code: 'L', name: { de: 'Großes L', en: 'Large L' }, shape: 'L', params: { a: 5.5, b: 4.5 }, count: 2, blocksLos: true, color: '#9a5c34' },
-    { id: 'T', code: 'GT', name: { de: 'Großes T', en: 'Large T' }, shape: 'T', params: { m: 5.5, c: 2.5, e: 1.3 }, count: 4, blocksLos: true, color: '#8a5532' },
-    { id: 't', code: 'KT', name: { de: 'Kleines T', en: 'Small T' }, shape: 'T', params: { m: 3.5, c: 2.2, e: 0 }, count: 4, blocksLos: true, color: '#b07a4a' },
+    { id: 'L', code: 'L', name: { de: 'Großes L', en: 'Large L' }, shape: 'L', params: { a: 5.5, b: 4.5 }, count: 2, blocksLos: true, color: '#9a5c34', traits: ['heavy'] },
+    { id: 'T', code: 'GT', name: { de: 'Großes T', en: 'Large T' }, shape: 'T', params: { m: 5.5, c: 2.5, e: 1.3 }, count: 4, blocksLos: true, color: '#8a5532', traits: ['heavy'] },
+    { id: 't', code: 'KT', name: { de: 'Kleines T', en: 'Small T' }, shape: 'T', params: { m: 3.5, c: 2.2, e: 0 }, count: 4, blocksLos: false, color: '#b07a4a', traits: ['light'] },
   ],
 });
 
@@ -496,6 +508,7 @@ function makePiece(def, geo, x, y, a, grid) {
   if (g.doors) p.doors = g.doors;
   if (g.upper) p.upper = g.upper;
   if (def.walkable && def.solid) p.walkable = true;
+  if (def.traits?.length) p.traits = def.traits.slice();
   if (grid && def.cells > 0 && g.walls.length) p.edge = gridEdge(g.walls[0], grid);
   return p;
 }
@@ -621,6 +634,110 @@ function dijkstra(free, nx, ny, src) {
 
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 
+// ───────────── sight classes (Light / Heavy terrain, Vantage) ─────────────
+
+/** How exposed a target is on a line of each class. Heuristic weights for comparing maps, not rules values:
+ *  in cover a Conceal order makes an operative no valid target at all, obscured costs the attacker a success. */
+export const EXPOSURE = Object.freeze({ blocked: 0, cover: 0.3, obscured: 0.5, open: 1 });
+
+const has = (p, t) => !!p.traits && p.traits.includes(t);
+
+/** True when the pieces carry terrain traits (then the sight classes apply instead of plain yes/no). */
+export const hasTraits = (pieces) => pieces.some((p) => p.traits && p.traits.length);
+
+/** Sight model of placed pieces: hard = blocking segments [x1, y1, x2, y2, pieceIndex]; soft = pieces that are
+ *  intervening without blocking (Light: cover only; Heavy/Obscuring: cover and obscuring). */
+export function sightModel(pieces, baseR = DEFAULTS.baseR) {
+  const hard = [];
+  const soft = [];
+  pieces.forEach((p, i) => {
+    const n = hard.length;
+    if (p.blocksLos) for (const s of p.walls) hard.push([s[0], s[1], s[2], s[3], i]);
+    if (p.blocksLos && p.doors) for (const s of p.doors) hard.push([s[0], s[1], s[2], s[3], i]);
+    if (p.solid && p.footprint) for (const s of polyEdges(p.footprint)) hard.push([s[0], s[1], s[2], s[3], i]);
+    if (hard.length > n || has(p, 'exposed')) return; // core/terrain:exposed: never intervening
+    const segs = outline(p);
+    if (!segs.length) return;
+    const box = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const q of segs) {
+      box[0] = Math.min(box[0], q[0], q[2]);
+      box[1] = Math.min(box[1], q[1], q[3]);
+      box[2] = Math.max(box[2], q[0], q[2]);
+      box[3] = Math.max(box[3], q[1], q[3]);
+    }
+    soft.push({ i, segs, box, heavy: has(p, 'heavy') || has(p, 'obscuring') });
+  });
+  return { hard, soft, reach: 1 + baseR, baseR };
+}
+
+/** Parameter t in (0, 1) along l where it crosses segment q, or -1. */
+function crossAt(l, q) {
+  const rx = l[2] - l[0];
+  const ry = l[3] - l[1];
+  const sx = q[2] - q[0];
+  const sy = q[3] - q[1];
+  const den = rx * sy - ry * sx;
+  if (!den) return -1;
+  const t = ((q[0] - l[0]) * sy - (q[1] - l[1]) * sx) / den;
+  const u = ((q[0] - l[0]) * ry - (q[1] - l[1]) * rx) / den;
+  return t > 0 && t < 1 && u >= 0 && u <= 1 ? t : -1;
+}
+
+/**
+ * Exposure (EXPOSURE value) of a target at (bx, by) to a shooter at (ax, ay).
+ * from: index of the piece the shooter stands on (its own feature is ignored), high: shooter on a Vantage point.
+ */
+export function sightClass(M, ax, ay, bx, by, from = -1, high = false) {
+  const l = [ax, ay, bx, by];
+  for (const s of M.hard) {
+    if (s[4] === from) continue;
+    if (properCross(l, s) || ptSeg(s[0], s[1], l) < 0.07 || ptSeg(s[2], s[3], l) < 0.07) return EXPOSURE.blocked;
+  }
+  const len = Math.hypot(bx - ax, by - ay);
+  const near = len <= 2 + 2 * M.baseR; // core/concepts:cover: never in cover within 2" of the other operative
+  let cover = false;
+  let obscured = false;
+  for (const sp of M.soft) {
+    if (sp.i === from) continue;
+    const b = sp.box; // the line cannot cross a piece whose box it does not reach
+    if (Math.max(ax, bx) < b[0] || Math.min(ax, bx) > b[2] || Math.max(ay, by) < b[1] || Math.min(ay, by) > b[3]) continue;
+    for (const q of sp.segs) {
+      const t = crossAt(l, q);
+      if (t < 0) continue;
+      if ((1 - t) * len <= M.reach) {
+        if (!near && (sp.heavy || !high)) cover = true; // core/terrain:vantage: no cover from Light terrain
+      } else if (sp.heavy && t * len > M.reach) obscured = true; // core/concepts:obscured: not within 1" of either
+    }
+  }
+  if (!cover && !near) {
+    // a base partly behind the end of a blocking wall: the line passes the wall within a base radius, next to the target
+    for (const s of M.hard) {
+      if (s[4] === from) continue;
+      if (ptSeg(bx, by, s) <= M.reach && segDist(l, s) < M.baseR) {
+        cover = true;
+        break;
+      }
+    }
+  }
+  return cover ? EXPOSURE.cover : obscured ? EXPOSURE.obscured : EXPOSURE.open;
+}
+
+/** Vantage areas of placed pieces: [{ i, poly, pts }] (pts: positions on it, 1.5" apart, at least its centre). */
+export function vantages(pieces) {
+  const out = [];
+  pieces.forEach((p, i) => {
+    const poly = p.upper || (has(p, 'vantage') && !has(p, 'insignificant') ? p.footprint : null);
+    if (!poly || poly.length < 3) return;
+    const xs = poly.map((q) => q[0]);
+    const ys = poly.map((q) => q[1]);
+    const pts = [];
+    for (let x = Math.min(...xs) + 0.5; x < Math.max(...xs); x += 1.5) for (let y = Math.min(...ys) + 0.5; y < Math.max(...ys); y += 1.5) if (pointInPoly(x, y, poly)) pts.push([round6(x), round6(y)]);
+    if (!pts.length) pts.push([round6(sum(xs) / xs.length), round6(sum(ys) / ys.length)]);
+    out.push({ i, poly, pts });
+  });
+  return out;
+}
+
 /**
  * Metrics of one layout (lower score = better):
  *   dzVis   share of drop-zone position pairs (2" grid) with a clear line A ↔ B
@@ -630,6 +747,11 @@ const sum = (a) => a.reduce((x, y) => x + y, 0);
  *   oA/oB   shortest walking distance from each drop zone to within 1.5" of each marker
  *   cover   distance from each marker to the nearest terrain
  *   centre  terrain within 5" of the board centre
+ * With terrain traits (Light/Heavy/Vantage) lines are weighted by EXPOSURE instead of counted yes/no, and:
+ *   vantage { a, b, n }  how exposed each drop zone is to the Vantage points the enemy can reach first (or as fast,
+ *                        within 2"); n = number of Vantage areas
+ *   objExp  { a, b }     fire onto the markers from the enemy drop zone: mean exposure of an operative on a marker
+ *                        over all enemy drop-zone positions (a: player A's operative under fire from zone B)
  */
 export function evaluate(cfg, Z, objectives, pieces) {
   const { w: W, h: H } = cfg.terrain.board;
@@ -643,19 +765,41 @@ export function evaluate(cfg, Z, objectives, pieces) {
   const pb = samples(Z.B, 2);
   const sa = new Uint8Array(pa.length);
   const sb = new Uint8Array(pb.length);
-  let vis = 0;
-  for (let i = 0; i < pa.length; i++) {
-    for (let j = 0; j < pb.length; j++) {
-      if (!losBlocked([pa[i][0], pa[i][1], pb[j][0], pb[j][1]], segs)) {
-        vis++;
-        sa[i] = 1;
-        sb[j] = 1;
+  const rich = hasTraits(pieces);
+  const M = rich ? sightModel(pieces, cfg.baseR) : null;
+  if (!rich) {
+    let vis = 0;
+    for (let i = 0; i < pa.length; i++) {
+      for (let j = 0; j < pb.length; j++) {
+        if (!losBlocked([pa[i][0], pa[i][1], pb[j][0], pb[j][1]], segs)) {
+          vis++;
+          sa[i] = 1;
+          sb[j] = 1;
+        }
       }
     }
+    m.dzVis = vis / (pa.length * pb.length);
+    m.hidA = 1 - sum(sa) / pa.length;
+    m.hidB = 1 - sum(sb) / pb.length;
+  } else {
+    // weighted: each position's exposure is the worst line onto it from the enemy drop zone
+    const ea = new Float64Array(pa.length);
+    const eb = new Float64Array(pb.length);
+    let vis = 0;
+    for (let i = 0; i < pa.length; i++) {
+      for (let j = 0; j < pb.length; j++) {
+        const onB = sightClass(M, pa[i][0], pa[i][1], pb[j][0], pb[j][1]);
+        if (!onB) continue; // blocked both ways
+        const onA = sightClass(M, pb[j][0], pb[j][1], pa[i][0], pa[i][1]);
+        vis += (onA + onB) / 2;
+        if (onA > ea[i]) ea[i] = onA;
+        if (onB > eb[j]) eb[j] = onB;
+      }
+    }
+    m.dzVis = vis / (pa.length * pb.length);
+    m.hidA = 1 - sum(ea) / pa.length;
+    m.hidB = 1 - sum(eb) / pb.length;
   }
-  m.dzVis = vis / (pa.length * pb.length);
-  m.hidA = 1 - sum(sa) / pa.length;
-  m.hidB = 1 - sum(sb) / pb.length;
 
   const g = 0.5;
   const nx = Math.round(W / g);
@@ -727,6 +871,39 @@ export function evaluate(cfg, Z, objectives, pieces) {
   m.ok = m.reach > 0.97 && m.oA.every((v) => v < 1e8) && m.oB.every((v) => v < 1e8);
   let sc = 150 * m.dzVis + 60 * Math.max(0, 0.45 - m.hidA) + 60 * Math.max(0, 0.45 - m.hidB) + 8 * Math.max(0, m.emptyR - 4.5) + 10 * m.cover.filter((d) => d > 4).length + (m.centre ? 0 : 15);
   sc += 80 * Math.abs(m.hidA - m.hidB) + 1.5 * Math.abs(sum(m.oA) - sum(m.oB));
+  if (rich) {
+    // Vantage: who gets there first, and how much of the enemy drop zone it overlooks
+    const V = vantages(pieces);
+    const access = (d, v) => {
+      let b = 1e9;
+      for (let k = 0; k < N; k++) {
+        if (!free[k] || d[k] >= b) continue;
+        const x = ((k % nx) + 0.5) * g;
+        const y = (((k / nx) | 0) + 0.5) * g;
+        if (pointInPoly(x, y, v.poly) || polyEdges(v.poly).some((e) => ptSeg(x, y, e) <= 1)) b = d[k];
+      }
+      return b;
+    };
+    const overlooked = (targets, takenBy) => {
+      const vs = V.filter(takenBy);
+      if (!vs.length || !targets.length) return 0;
+      let tot = 0;
+      for (const q of targets) {
+        let e = 0;
+        for (const v of vs) for (const o of v.pts) e = Math.max(e, sightClass(M, o[0], o[1], q[0], q[1], v.i, true));
+        tot += e;
+      }
+      return tot / targets.length;
+    };
+    for (const v of V) {
+      v.dA = access(dA, v);
+      v.dB = access(dB, v);
+    }
+    m.vantage = { a: overlooked(pa, (v) => v.dB <= v.dA + 2), b: overlooked(pb, (v) => v.dA <= v.dB + 2), n: V.length };
+    const fire = (from, o) => sum(from.map((q) => sightClass(M, q[0], q[1], o[0], o[1]))) / from.length;
+    m.objExp = objectives.length ? { a: sum(objectives.map((o) => fire(pb, o))) / objectives.length, b: sum(objectives.map((o) => fire(pa, o))) / objectives.length } : { a: 0, b: 0 };
+    sc += 40 * Math.abs(m.vantage.a - m.vantage.b) + 25 * Math.max(0, Math.max(m.vantage.a, m.vantage.b) - 0.5) + 60 * Math.abs(m.objExp.a - m.objExp.b);
+  }
   m.score = sc;
   return m;
 }
@@ -789,13 +966,16 @@ export function generate(config, seed) {
 // ───────────── assessment and overlays ─────────────
 
 /** Targets per metric (UI shows ok / warn). Values in inches or shares 0..1. */
-export const TARGETS = Object.freeze({ dzVis: 0.08, hidden: 0.35, hiddenDiff: 0.1, emptyR: 5, cover: 4, pathDiff: 1, reach: 0.97 });
+export const TARGETS = Object.freeze({ dzVis: 0.08, hidden: 0.35, hiddenDiff: 0.1, emptyR: 5, cover: 4, pathDiff: 1, reach: 0.97, vantage: 0.6, vantageDiff: 0.15, objExpDiff: 0.08 });
 
 export function assessMetrics(m) {
   const T = TARGETS;
   const cov = m.cover.filter((d) => d <= T.cover).length;
   const sa = sum(m.oA);
   const sb = sum(m.oB);
+  const extra = [];
+  if (m.vantage?.n) extra.push({ id: 'vantage', ok: Math.max(m.vantage.a, m.vantage.b) <= T.vantage && Math.abs(m.vantage.a - m.vantage.b) <= T.vantageDiff, a: m.vantage.a, b: m.vantage.b, n: m.vantage.n });
+  if (m.objExp) extra.push({ id: 'objExp', ok: Math.abs(m.objExp.a - m.objExp.b) <= T.objExpDiff, a: m.objExp.a, b: m.objExp.b });
   return [
     { id: 'dzVis', ok: m.dzVis <= T.dzVis, value: m.dzVis },
     { id: 'hidden', ok: m.hidA >= T.hidden && m.hidB >= T.hidden && Math.abs(m.hidA - m.hidB) <= T.hiddenDiff, a: m.hidA, b: m.hidB },
@@ -803,15 +983,29 @@ export function assessMetrics(m) {
     { id: 'cover', ok: cov === m.cover.length, value: cov, total: m.cover.length },
     { id: 'paths', ok: Math.abs(sa - sb) <= T.pathDiff, a: sa, b: sb },
     { id: 'reach', ok: m.reach >= T.reach, value: m.reach },
+    ...extra,
   ];
 }
 
-/** 1" cells (centres) outside zone `side` that some position in that zone (1" grid) can see. */
+/** 1" cells (centres) outside zone `side` that some position in that zone (1" grid) can see: [x, y] or, with
+ *  terrain traits, [x, y, exposure] (EXPOSURE of an operative standing there). */
 export function visibleFrom(map, side) {
   const { w: W, h: H } = map.board;
   const segs = losSegments(map.pieces);
   const src = samples(map.zones[side], 1);
   const out = [];
+  if (hasTraits(map.pieces)) {
+    const M = sightModel(map.pieces);
+    for (let x = 0.5; x < W; x++) {
+      for (let y = 0.5; y < H; y++) {
+        if (rectDist(x, y, map.zones[side]) === 0) continue;
+        let e = 0;
+        for (const p of src) if ((e = Math.max(e, sightClass(M, p[0], p[1], x, y))) === 1) break;
+        if (e) out.push([x, y, e]);
+      }
+    }
+    return out;
+  }
   for (let x = 0.5; x < W; x++) {
     for (let y = 0.5; y < H; y++) {
       if (rectDist(x, y, map.zones[side]) === 0) continue;
@@ -824,6 +1018,27 @@ export function visibleFrom(map, side) {
     }
   }
   return out;
+}
+
+/** 1" cells some Vantage point overlooks: [x, y, exposure]; plus the Vantage areas themselves. */
+export function vantageView(map) {
+  const { w: W, h: H } = map.board;
+  const M = sightModel(map.pieces);
+  const V = vantages(map.pieces);
+  const cells = [];
+  if (V.length) {
+    for (let x = 0.5; x < W; x++) {
+      for (let y = 0.5; y < H; y++) {
+        let e = 0;
+        for (const v of V) {
+          if (pointInPoly(x, y, v.poly)) continue;
+          for (const o of v.pts) e = Math.max(e, sightClass(M, o[0], o[1], x, y, v.i, true));
+        }
+        if (e) cells.push([x, y, e]);
+      }
+    }
+  }
+  return { cells, areas: V.map((v) => v.poly) };
 }
 
 /** Clear lines between drop-zone positions (2" grid) of A and B: [[ax, ay], [bx, by]][]. */

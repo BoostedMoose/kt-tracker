@@ -21,7 +21,8 @@
       "none": "Kein Overlay",
       "A": "Sicht aus A",
       "B": "Sicht aus B",
-      "L": "Schusslinien"
+      "L": "Schusslinien",
+      "V": "Aussichtspunkte"
     },
     "opt": {
       "title": "Aufbau",
@@ -60,7 +61,9 @@
       "upper": "Obergeschoss (schraffiert)",
       "access": "Schott oder Durchbruchspunkt (weiß, gestrichelt = Durchbruch): hier geschlossen",
       "omitted": "Gelände der Karte, das das Set nicht enthält (nur Umriss)",
-      "cells": "Rasterfelder {cell} Zoll: Spalten A–{last}, Reihen 1–{rows}"
+      "cells": "Rasterfelder {cell} Zoll: Spalten A–{last}, Reihen 1–{rows}",
+      "visibleLevels": "Overlay Sicht: kräftig = offen, mittel = verdeckt (schweres Gelände dazwischen), schwach = in Deckung",
+      "vantage": "Aussichtspunkt (Obergeschoss); im Overlay „Aussichtspunkte“ umrandet"
     },
     "metrics": {
       "title": "Bewertung der Karte",
@@ -84,7 +87,13 @@
       "reachHint": "Freie Fläche, die eine Base mit dem eingestellten Radius erreicht. Teile stehen mindestens {gap} auseinander.",
       "dropped": "Ungerade Anzahl",
       "droppedHint": "Punktsymmetrie braucht Paare: je ein Teil bleibt weg bei {names}.",
-      "reachHintLayout": "Freie Fläche, die eine Base erreicht (Türen sind passierbar)."
+      "reachHintLayout": "Freie Fläche, die eine Base erreicht (Türen sind passierbar).",
+      "vantage": "Aussichtspunkte: Blick in die Landezone (A / B)",
+      "vantageHint": "Wie stark die Landezone von Aussichtspunkten eingesehen wird, die der Gegner zuerst oder gleich schnell (bis 2 Zoll Unterschied) erreicht. Von oben gibt leichtes Gelände keine Deckung. Ziel: höchstens 60 %, höchstens 15 Punkte Unterschied. Höhen sind nicht bekannt: Jeder Aussichtspunkt gilt als mindestens 2 Zoll hoch.",
+      "objExp": "Beschuss der Marker aus der Landezone (A / B)",
+      "objExpHint": "Wie offen ein Kämpfer auf den Markern für die gegnerische Landezone steht (A: Kämpfer von Spieler A). Offen zählt voll, verdeckt halb, in Deckung zu 30 %. Ziel: höchstens 8 Punkte Unterschied.",
+      "dzVisHintRich": "Sichtlinien zwischen den Landezonen (2-Zoll-Raster), gewichtet: offen zählt voll, verdeckt (schweres Gelände dazwischen) halb, Ziel in Deckung zu 30 %. Ziel: höchstens 8 %.",
+      "hiddenHintRich": "Wie geschützt die eigene Landezone vor der gegnerischen ist: nicht sichtbar zählt voll, in Deckung oder verdeckt anteilig. Ziel: mindestens 35 %, beide Seiten ähnlich."
     },
     "setup": {
       "title": "Aufbau am Tisch",
@@ -166,7 +175,10 @@
     "sight": {
       "blocks": "blockiert Sicht",
       "walls": "Wände blockieren Sicht",
-      "open": "Sicht frei"
+      "open": "Sicht frei",
+      "exposed": "Sicht frei, zählt nie als dazwischen",
+      "obscures": "Sicht frei, verdeckt und gibt Deckung",
+      "cover": "Sicht frei, gibt Deckung"
     },
     "trait": {
       "heavy": "schwer",

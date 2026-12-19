@@ -21,7 +21,8 @@
       "none": "No overlay",
       "A": "Seen from A",
       "B": "Seen from B",
-      "L": "Fire lanes"
+      "L": "Fire lanes",
+      "V": "Vantage points"
     },
     "opt": {
       "title": "Set-up",
@@ -60,7 +61,9 @@
       "upper": "Upper level (hatched)",
       "access": "Hatchway or breach point (white, dashed = breach): closed here",
       "omitted": "Terrain on the map that the set does not contain (outline only)",
-      "cells": "Grid cells {cell} inches: columns A–{last}, rows 1–{rows}"
+      "cells": "Grid cells {cell} inches: columns A–{last}, rows 1–{rows}",
+      "visibleLevels": "Sight overlay: strong = open, medium = obscured (Heavy terrain in between), faint = in cover",
+      "vantage": "Vantage point (upper level); outlined in the \"Vantage points\" overlay"
     },
     "metrics": {
       "title": "Map rating",
@@ -84,7 +87,13 @@
       "reachHint": "Free area a base with the set radius can reach. Pieces stand at least {gap} apart.",
       "dropped": "Odd count",
       "droppedHint": "Point symmetry needs pairs: one piece is left out for {names}.",
-      "reachHintLayout": "Free area a base can reach (doors can be passed)."
+      "reachHintLayout": "Free area a base can reach (doors can be passed).",
+      "vantage": "Vantage points: view into the drop zone (A / B)",
+      "vantageHint": "How much of the drop zone is overlooked from Vantage points the enemy reaches first or as fast (within 2 inches). From above, Light terrain gives no cover. Target: at most 60 %, at most 15 points apart. Heights are not known: every Vantage point counts as at least 2 inches high.",
+      "objExp": "Fire onto the markers from the drop zone (A / B)",
+      "objExpHint": "How exposed an operative on the markers is to the enemy drop zone (A: player A's operative). Open counts fully, obscured half, in cover 30 %. Target: at most 8 points apart.",
+      "dzVisHintRich": "Lines of sight between the drop zones (2-inch grid), weighted: open counts fully, obscured (Heavy terrain in between) half, target in cover 30 %. Target: at most 8 %.",
+      "hiddenHintRich": "How protected the own drop zone is from the enemy one: unseen counts fully, in cover or obscured in part. Target: at least 35 %, both sides similar."
     },
     "setup": {
       "title": "Table set-up",
@@ -166,7 +175,10 @@
     "sight": {
       "blocks": "blocks sight",
       "walls": "walls block sight",
-      "open": "sight open"
+      "open": "sight open",
+      "exposed": "sight clear, never intervening",
+      "obscures": "sight clear, obscures and grants cover",
+      "cover": "sight clear, grants cover"
     },
     "trait": {
       "heavy": "Heavy",

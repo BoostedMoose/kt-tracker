@@ -20,6 +20,8 @@ export const COLORS = Object.freeze({
   wallInk: '#140d07',
   door: '#f2eee4',
   visible: 'rgba(194, 44, 35, 0.5)',
+  visibleRgb: '194, 44, 35', // overlay cells are shaded by exposure: open strongest, obscured, in cover weakest
+  vantage: '#e6c25e',
   lane: 'rgba(255, 120, 108, 0.6)',
   defaultWall: '#9c5f35',
   omitted: 'rgba(232, 226, 212, 0.55)',
@@ -75,7 +77,7 @@ function labelPos(p, def) {
  * @param defs   { [pieceId]: normalized piece definition } (codes, colours, shapes, looks)
  * @param opts   { overlay: '' | 'A' | 'B' | 'L', cells: [[x,y]], lanes: [[[x,y],[x,y]]], aria: string }
  */
-export function boardSvg(map, defs, { overlay = '', cells = [], lanes = [], aria = '' } = {}) {
+export function boardSvg(map, defs, { overlay = '', cells = [], lanes = [], areas = [], aria = '' } = {}) {
   const { w: W, h: H } = map.board;
   const Y = (y) => f(H - y);
   const pts = (poly) => poly.map(([x, y]) => `${f(x)},${Y(y)}`).join(' ');
@@ -103,7 +105,8 @@ export function boardSvg(map, defs, { overlay = '', cells = [], lanes = [], aria
   };
   zone(map.zones.A, COLORS.zoneA, COLORS.zoneAEdge);
   zone(map.zones.B, COLORS.zoneB, COLORS.zoneBEdge);
-  if (overlay === 'A' || overlay === 'B') for (const [x, y] of cells) out.push(`<rect x="${x - 0.5}" y="${Y(y + 0.5)}" width="1" height="1" fill="${COLORS.visible}"/>`);
+  // cells: [x, y] (seen) or [x, y, exposure] with exposure 1 = open, 0.5 = obscured, 0.3 = in cover
+  if (overlay === 'A' || overlay === 'B' || overlay === 'V') for (const [x, y, e = 1] of cells) out.push(`<rect x="${x - 0.5}" y="${Y(y + 0.5)}" width="1" height="1" fill="rgba(${COLORS.visibleRgb}, ${f(0.1 + 0.42 * e)})"/>`);
   const g = map.grid;
   if (g) {
     // grid board: the printed cells, plus a faint 1" grid for measuring scatter
@@ -118,6 +121,7 @@ export function boardSvg(map, defs, { overlay = '', cells = [], lanes = [], aria
   const zl = (r, label, cls) => out.push(`<text class="mg-zone ${cls}" x="${f((r[0] + r[2]) / 2)}" y="${Y((r[1] + r[3]) / 2)}" text-anchor="middle" dominant-baseline="central">${label}</text>`);
   zl(map.zones.A, 'A', 'mg-zone--a');
   zl(map.zones.B, 'B', 'mg-zone--b');
+  if (overlay === 'V') for (const poly of areas) out.push(`<polygon points="${poly.map(([x, y]) => `${f(x)},${f(Y(y))}`).join(' ')}" fill="rgba(230, 194, 94, 0.22)" stroke="${COLORS.vantage}" stroke-width=".12" stroke-dasharray=".35 .2"/>`);
   if (overlay === 'L') for (const [p, q] of lanes) out.push(`<line x1="${p[0]}" y1="${Y(p[1])}" x2="${q[0]}" y2="${Y(q[1])}" stroke="${COLORS.lane}" stroke-width=".05"/>`);
   // terrain on an official map that the set does not model: placeholder outline only
   for (const o of map.omitted || []) {
@@ -198,6 +202,7 @@ const BG = `<rect width="24" height="24" fill="${COLORS.floor}"/>`;
 const STONES = '<rect x="6" y="9" width="4" height="3" fill="rgba(20,13,7,.55)"/><rect x="13" y="13" width="4" height="3" fill="rgba(20,13,7,.45)"/><rect x="14" y="8" width="2" height="2" fill="rgba(255,250,240,.3)"/>';
 
 export const swatch = {
+  vantage: () => sw(`${BG}<rect x="4" y="4" width="16" height="16" fill="rgba(230, 194, 94, 0.22)" stroke="${COLORS.vantage}" stroke-width="1.5" stroke-dasharray="3 2"/>`),
   wall: (color) => sw(`${BG}<line x1="4" y1="12" x2="20" y2="12" stroke="${COLORS.wallInk}" stroke-width="7"/><line x1="4" y1="12" x2="20" y2="12" stroke="${color}" stroke-width="4"/>`),
   barricadeWall: (color) => sw(`${BG}<line x1="4" y1="12" x2="20" y2="12" stroke="${COLORS.wallInk}" stroke-width="5"/><line x1="4" y1="12" x2="20" y2="12" stroke="${color}" stroke-width="2.5" stroke-dasharray="5 1.5"/>`),
   lShape: (color) => sw(`${BG}<path d="M6 4v14h14" fill="none" stroke="${COLORS.wallInk}" stroke-width="6"/><path d="M6 4v14h14" fill="none" stroke="${color}" stroke-width="3.5"/>`),

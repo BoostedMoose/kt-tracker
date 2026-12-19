@@ -159,10 +159,10 @@ describe('mapgen: generate', () => {
 });
 
 describe('mapgen: metrics and overlays', () => {
-  test('assessMetrics returns the six checks with ok flags', () => {
+  test('assessMetrics returns the six checks (plus fire onto the markers for terrain with traits) with ok flags', () => {
     const m = generate(cfg(), 8);
     const rows = assessMetrics(m.metrics);
-    assert.deepEqual(rows.map((r) => r.id), ['dzVis', 'hidden', 'empty', 'cover', 'paths', 'reach']);
+    assert.deepEqual(rows.map((r) => r.id), ['dzVis', 'hidden', 'empty', 'cover', 'paths', 'reach', 'objExp']);
     for (const r of rows) assert.equal(typeof r.ok, 'boolean');
     assert.equal(rows.find((r) => r.id === 'cover').total, 3);
   });
@@ -197,14 +197,14 @@ import { VOLKUS_SET, TOMB_WORLD_SET, HIVESPRAWL_SET } from '../../app/src/engine
 const inside = (m, tol = 1e-6) => m.pieces.every((p) => pts(p).every(([x, y]) => x >= -tol && y >= -tol && x <= m.board.w + tol && y <= m.board.h + tol));
 
 describe('mapgen: MDF results stay the same', () => {
-  // Hashes recorded with the engine before the official sets were added (2026-12-19): the MDF path must keep its
-  // RNG order and geometry exactly.
+  // Hashes recorded 2026-12-19 after the MDF set got its traits (small T = Light, L and large T = Heavy, as the user
+  // plays them): they pin RNG order, geometry and the trait-aware score.
   const core = (m) => createHash('sha256').update(JSON.stringify({ o: m.objectives, p: m.pieces.map((p) => [p.type, p.x, p.y, p.a]), s: m.metrics.score })).digest('hex').slice(0, 16);
   test('seed 4242 default, seed 1, asymmetric seed 77, short/90° seed 9', () => {
-    assert.equal(core(generate(normalizeConfig({}), 4242)), '9e68f022f1b3a916');
-    assert.equal(core(generate(normalizeConfig({ candidates: 40 }), 1)), 'e7712d33a2758778');
-    assert.equal(core(generate(normalizeConfig({ symmetric: false, candidates: 40 }), 77)), '84d57d044f051acc');
-    assert.equal(core(generate(normalizeConfig({ deploy: 'short', angleStep: 90, candidates: 40 }), 9)), '52fa78b48a5a946f');
+    assert.equal(core(generate(normalizeConfig({}), 4242)), '86956a7653992a9a');
+    assert.equal(core(generate(normalizeConfig({ candidates: 40 }), 1)), '26e6ca45308d5942');
+    assert.equal(core(generate(normalizeConfig({ symmetric: false, candidates: 40 }), 77)), '384f3a91778f78c1');
+    assert.equal(core(generate(normalizeConfig({ deploy: 'short', angleStep: 90, candidates: 40 }), 9)), 'c2bbc2327170c29a');
   });
 });
 
@@ -342,7 +342,7 @@ describe('mapgen: official layouts', () => {
       assert.deepEqual(Object.keys(m.zones), ['A', 'B']);
       assert.deepEqual(m.zones, l.zones);
       for (const z of Object.values(m.zones)) assert.ok(z[0] >= 0 && z[1] >= 0 && z[2] <= 30 && z[3] <= 22 && z[0] < z[2] && z[1] < z[3]);
-      assert.equal(assessMetrics(m.metrics).length, 6);
+      assert.ok(assessMetrics(m.metrics).length >= 7, 'six base checks plus the trait checks');
       assert.ok(visibleFrom(m, 'A').length > 0);
       assert.ok(m.metrics.reach > 0.97, 'the whole floor is reachable');
       assert.ok(m.metrics.oA.every((v) => v < 1e8) && m.metrics.oB.every((v) => v < 1e8), 'every marker reachable');

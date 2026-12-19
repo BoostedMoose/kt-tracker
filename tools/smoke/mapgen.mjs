@@ -251,7 +251,7 @@ export default async ({ go, ev, shot, sleep, errors }) => {
       await sleep(300);
       const r = JSON.parse(await ev(`JSON.stringify({ hash: location.hash, status: document.querySelector('.mg-status').textContent, rows: document.querySelectorAll('.mg-table tbody tr').length, badge: !!document.querySelector('.mg-layoutpick .badge'), gen: !document.querySelector('.mg-generate').hidden, markers: document.querySelectorAll('.mg-svg circle[r="0.787"]').length, metrics: document.querySelectorAll('.mg-metric').length })`));
       console.log(' ', id, JSON.stringify(r));
-      check(r.hash.includes('layout=' + id) && r.badge && !r.gen && r.markers === 3 && r.rows > 5 && r.metrics === 6, `layout ${id}: ${JSON.stringify(r)}`);
+      check(r.hash.includes('layout=' + id) && r.badge && !r.gen && r.markers === 3 && r.rows > 5 && r.metrics >= 7, `layout ${id}: ${JSON.stringify(r)}`);
       if (/-1$|-01$/.test(id)) {
         const ov = JSON.parse(await overflow());
         check(ov.doc <= 390 && !ov.bad.length, `layout ${id}: overflow at 390 px ${JSON.stringify(ov)}`);
@@ -269,6 +269,13 @@ export default async ({ go, ev, shot, sleep, errors }) => {
   await ev(`document.querySelector('.mg-seg .btn[data-ov="A"]').click()`);
   await sleep(400);
   check((await ev(`document.querySelectorAll('.mg-svg rect[width="1"]').length`)) > 0, 'overlay on layout drew nothing');
+  await boardShot('layout-octarius-3-sight-a');
+  // Vantage overlay: outlined vantage areas and shaded cells
+  await ev(`document.querySelector('.mg-seg .btn[data-ov="V"]').click()`);
+  await sleep(400);
+  check((await ev(`document.querySelectorAll('.mg-svg polygon[stroke-dasharray=".35 .2"]').length`)) > 0, 'vantage overlay drew no vantage area');
+  await boardShot('layout-octarius-3-vantage');
+  await shot('layout-octarius-3-metrics', true);
   await ev(`document.querySelector('.mg-seg .btn[data-ov=""]').click()`);
   await ev(`document.querySelector('.mg-mode .btn[data-mode="random"]').click()`);
   const st7 = await waitMap();
