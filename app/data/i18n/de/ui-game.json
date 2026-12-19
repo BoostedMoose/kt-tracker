@@ -71,8 +71,10 @@
       "limitGroupExact": "{names}: {have} von {n}",
       "limitGroupUpTo": "{names}: {have}, höchstens {n}",
       "limitsDerived": "Diese Grenzen sind aus den Auswahlregeln des Teams abgeleitet. Bitte mit deinen Teamregeln abgleichen. Im Team-Editor lässt sich „max.“ je Kämpfer festlegen.",
-      "limitsBad": "Die Auswahl passt noch nicht zu den Auswahlregeln des Teams.",
-      "limitsOverride": "Trotzdem übernehmen"
+      "limitsBad": "Die Auswahl ist noch nicht vollständig nach den Auswahlregeln des Teams.",
+      "limitsOverride": "Trotzdem übernehmen",
+      "limitsOff": "Grenzen nicht anwenden",
+      "limitsOn": "Grenzen wieder anwenden"
     },
     "undo": {
       "tacGambit": "Manöver des Geheimeinsatzes",

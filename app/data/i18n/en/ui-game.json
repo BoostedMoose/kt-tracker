@@ -71,8 +71,10 @@
       "limitGroupExact": "{names}: {have} of {n}",
       "limitGroupUpTo": "{names}: {have}, at most {n}",
       "limitsDerived": "These limits are derived from the team's selection rules. Check them against your team rules. The team editor lets you set a max per operative.",
-      "limitsBad": "The selection does not match the team's selection rules yet.",
-      "limitsOverride": "Use anyway"
+      "limitsBad": "The selection is not complete yet according to the team's selection rules.",
+      "limitsOverride": "Use anyway",
+      "limitsOff": "Do not apply limits",
+      "limitsOn": "Apply limits again"
     },
     "undo": {
       "tacGambit": "Tac op gambit",

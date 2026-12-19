@@ -339,7 +339,8 @@ export function renderWizard({ el, ctx }) {
     const roster = g.rosters?.[p] || { operatives: [], equipment: [] };
     const box = h('div', { class: 'stack' });
     // kill team selection rules (operative max, list sizes), read from the composition text; an editor max wins
-    const limits = kind === 'operatives' ? deriveLimits(roster.composition, roster.operatives || []) : null;
+    const derived = kind === 'operatives' ? deriveLimits(roster.composition, roster.operatives || []) : null;
+    let limits = derived; // the player can switch the limits off if the text was read wrongly
     const redraw = () => {
       const bad = limits ? checkSelection(limits, local.counts[p]).length > 0 : false;
       fill(box, ...inner(), bad ? h('p', { class: 'callout callout--warn' }, t('game.wizard.limitsBad')) : null, h('div', { class: 'btn-row btn-row--end' }, button(t(bad ? 'game.wizard.limitsOverride' : 'game.secret.done'), finish, { primary: true, iconName: 'lock' })));
@@ -347,7 +348,10 @@ export function renderWizard({ el, ctx }) {
     const inner = () => {
       if (kind === 'operatives') {
         const counts = local.counts[p];
-        const maxOf = (o) => limits?.max[o.id] ?? o.max ?? null;
+        const maxOf = (o) => (limits ? limits.max[o.id] ?? null : null);
+        const sum = (ids) => ids.reduce((a, id) => a + (counts[id] || 0), 0);
+        // no more than the team rules allow: the operative's own max and every list it belongs to
+        const full = (o) => (maxOf(o) != null && (counts[o.id] || 0) >= maxOf(o)) || (limits?.groups || []).some((g) => g.ops.includes(o.id) && sum(g.ops) >= g.n);
         const opName = (id) => roster.operatives.find((o) => o.id === id)?.name || id;
         const groupLine = (g) => {
           const have = g.ops.reduce((a, id) => a + (counts[id] || 0), 0);
@@ -370,7 +374,7 @@ export function renderWizard({ el, ctx }) {
                   { class: 'stepper' },
                   button('−', () => { counts[o.id] = Math.max(0, (counts[o.id] || 0) - 1); redraw(); }, { small: true }),
                   h('span', { class: 'stepper__value', 'aria-live': 'polite' }, String(counts[o.id] || 0)),
-                  button('+', () => { counts[o.id] = (counts[o.id] || 0) + 1; redraw(); }, { small: true, disabled: maxOf(o) != null && (counts[o.id] || 0) >= maxOf(o) }),
+                  button('+', () => { counts[o.id] = (counts[o.id] || 0) + 1; redraw(); }, { small: true, disabled: full(o) }),
                 ),
               ),
             ),
@@ -378,6 +382,7 @@ export function renderWizard({ el, ctx }) {
           h('p', { class: 'muted small' }, t('game.wizard.selected', { n: Object.values(counts).reduce((a, b) => a + b, 0) })),
           limits?.groups.length ? h('ul', { class: 'limits' }, limits.groups.map(groupLine)) : null,
           limits && roster.composition ? h('p', { class: 'muted small' }, t('game.wizard.limitsDerived')) : null,
+          derived ? button(t(limits ? 'game.wizard.limitsOff' : 'game.wizard.limitsOn'), () => { limits = limits ? null : derived; redraw(); }, { small: true }) : null,
         ];
       }
       if (kind === 'equipment') {
