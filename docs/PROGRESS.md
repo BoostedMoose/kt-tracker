@@ -97,3 +97,7 @@ Append one dated entry per work session: what changed, what's next, any blockers
   teams yield limits, the rest are mission packs or irregular texts); compact initiative without dice; overflow now
   scrolls (phase track, card hand, tables, header lines). Imported team content stays English: KTDash has no German.
 - Next: German team texts need a source the user owns (own-text paste per team item is not built yet).
+- 2026-12-19 (seventh pass): hand as tabs with all cards visible; own team rules text import in the team editor (D20,
+  tried on two local German team rules texts: 13 of 13 cards each, all proposals right); team items back in
+  "Nicht vergessen" (unused and affordable only); compact setup roll-off without dice; picker blocks over-selection.
+- Next: operative names/weapons/abilities in German; reading the PDF directly instead of pasted text.

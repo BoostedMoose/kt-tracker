@@ -258,6 +258,32 @@
       "archetypeUnknown": "Unknown archetype “{value}”.",
       "optionalInvalid": "{field}: invalid value “{value}”.",
       "itemNameMissing": "An entry has no name."
+    },
+    "ownText": {
+      "title": "Own team rules (e.g. another language)",
+      "entryHint": "Imported texts are English. Here you can replace faction rules, ploys and faction equipment with the text of your own team rules, for example the team rules PDF from Games Workshop in your language.",
+      "open": "Paste text",
+      "hint": "Open your team rules, select all text (Ctrl+A), copy it and paste it here. The app recognises the cards by their type lines (faction rule, strategy ploy, firefight ploy, faction equipment).",
+      "privacy": "The text stays on this device and is never exported or uploaded.",
+      "placeholder": "Paste the team rules text here",
+      "loadFile": "Load text file",
+      "read": "Find cards",
+      "none": "No cards found. Does the text contain the lines “Strategy ploy” or “Firefight ploy”?",
+      "reviewHint": "{n} cards found. Check every assignment: the current entry on the left, the card that replaces it on the right. Proposals are based on figures in the text and similar names.",
+      "found": "{n} found in the text",
+      "assign": "Card for {name}",
+      "keep": "— do not replace —",
+      "twice": "This card is assigned more than once.",
+      "preview": "Show text",
+      "back": "Back",
+      "apply": "Replace {n} entries",
+      "applied": "{n} entries replaced. Undo with the button at the top.",
+      "kind": {
+        "fr": "Faction rules",
+        "sp": "Strategy ploys",
+        "fp": "Firefight ploys",
+        "eq": "Faction equipment"
+      }
     }
   }
 }

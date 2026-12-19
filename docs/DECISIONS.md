@@ -175,3 +175,13 @@ Compact view: the initiative roll-off (dice, ties, cards) is played at the table
 `initiative/card-spent`. The dice assistant is no longer offered in the compact activation.
 Why: heuristic, so it warns instead of blocking and the text stays visible; rule 3 (never decide silently) holds.
 Limits the parser cannot express (weapon option limits, "if it also includes") remain the player's job.
+
+## D20: Own team rules text replaces imported English team texts, on the device only (2026-12-19)
+Context: KTDash team data is English only; the user plays in German and GW publishes German team rules PDFs.
+Decision: the team editor takes pasted team rules text (`core/team-text.js`): cards are found by their type lines
+(Fraktionsregel, Strategielist, Gefechtslist, Fraktionsausrüstung), also when two cards stand side by side in a
+layout-preserving export. Each team item gets a proposed card (figures in the text, similar names, then order); the
+user confirms every row, then name and text are written into the local team. Ids, CP costs and mechanics stay.
+Why: no team text ships with the app (D5); words cannot be matched across languages, so the proposal is reviewed.
+Not covered: operative names, weapons, abilities (datacard layout does not survive text export reliably).
+The reminders panel lists team items again (hand of cards stays): ploys only while unused and affordable.

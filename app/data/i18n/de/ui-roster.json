@@ -258,6 +258,32 @@
       "archetypeUnknown": "Unbekannter Archetyp „{value}“.",
       "optionalInvalid": "{field}: ungültiger Wert „{value}“.",
       "itemNameMissing": "Einem Eintrag fehlt der Name."
+    },
+    "ownText": {
+      "title": "Eigene Teamregeln (z. B. deutsch)",
+      "entryHint": "Die Texte aus dem Import sind englisch. Hier kannst du Fraktionsregeln, Listen und Fraktionsausrüstung durch den Text deiner eigenen Teamregeln ersetzen, etwa aus dem deutschen Teamregeln-PDF von Games Workshop.",
+      "open": "Text einfügen",
+      "hint": "Öffne deine Teamregeln, markiere den ganzen Text (Strg+A), kopiere ihn und füge ihn hier ein. Die App erkennt die Karten an ihren Zeilen „Fraktionsregel“, „Strategielist“, „Gefechtslist“ und „Fraktionsausrüstung“.",
+      "privacy": "Der Text bleibt auf diesem Gerät und wird nicht exportiert oder hochgeladen.",
+      "placeholder": "Text der Teamregeln hier einfügen",
+      "loadFile": "Textdatei laden",
+      "read": "Karten erkennen",
+      "none": "Keine Karten erkannt. Enthält der Text die Zeilen „Strategielist“ oder „Gefechtslist“?",
+      "reviewHint": "{n} Karten erkannt. Prüfe jede Zuordnung: links der bisherige Eintrag, rechts die Karte, die ihn ersetzt. Die Vorschläge beruhen auf Zahlen im Text und ähnlichen Namen.",
+      "found": "{n} im Text gefunden",
+      "assign": "Karte für {name}",
+      "keep": "— nicht ersetzen —",
+      "twice": "Diese Karte ist mehrfach zugeordnet.",
+      "preview": "Text ansehen",
+      "back": "Zurück",
+      "apply": "{n} Einträge ersetzen",
+      "applied": "{n} Einträge ersetzt. Rückgängig über den Knopf oben.",
+      "kind": {
+        "fr": "Fraktionsregeln",
+        "sp": "Strategielisten",
+        "fp": "Gefechtslisten",
+        "eq": "Fraktionsausrüstung"
+      }
     }
   }
 }

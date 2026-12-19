@@ -11,6 +11,7 @@ import { openTeamSession, forgetHistory } from './session.js';
 import { textField, textArea, chipToggle } from './fields.js';
 import { rIconButton } from './icons.js';
 import { itemsEditor } from './items.js';
+import { openTeamTextImport } from './team-text.js';
 import { issuesPanel, issuesUnder } from './issues.js';
 import { archetypeOptions, validateOpts, downloadTeams } from './list-view.js';
 
@@ -185,6 +186,7 @@ export const teamEditorScreen = {
               source?.credit ? h('p', { class: 'small muted' }, t('roster.list.credit', { credit: source.credit })) : null,
             ),
           issuesBox,
+          h('section', { class: 'panel own-text-entry' }, h('h2', { class: 'panel__title' }, icon('rules'), t('roster.ownText.title')), h('p', { class: 'muted small' }, t('roster.ownText.entryHint')), h('button', { class: 'btn', type: 'button', onClick: () => openTeamTextImport(session, draw) }, icon('upload'), t('roster.ownText.open'))),
           h(
             'section',
             { class: 'panel' },

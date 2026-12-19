@@ -1,7 +1,7 @@
 // Reminders panel ("Nicht vergessen"): what each player can do or must keep in mind right now.
 // Facts about the game state come from the engine (engine/reminders.js). This module adds the kill team's own
 // items from the on-device roster (ploys, faction rules, equipment), each shown at its moment, plus a free note.
-// The team items themselves are drawn as a hand of cards by table.js; this panel lists the facts and the notes.
+// The team items are also drawn as a hand of cards by table.js; here they are listed while they can be used.
 import { h, icon, fill, add } from '../dom.js';
 import { t, i18n } from '../../core/i18n.js';
 import { renderMarkdown } from '../../core/markdown.js';
@@ -166,12 +166,17 @@ export function remindersPanel(g, { open = false } = {}) {
   const playerBlock = (p) => {
     const mine = [...facts.filter((r) => r.player === p), ...mission.filter((m) => m.player === p).map((m) => ({ ...m, mission: true }))];
     const note = g.memo?.[p]?.note;
-    count += mine.length + (note ? 1 : 0);
+    // the team's own items at their moment; a ploy only while it can still be paid and was not used this turning point
+    const items = teamItems(g, p).filter((it) => itemApplies(it.timing, e, prompt, p) && !itemUsed(e, p, it) && (it.cp == null || e.players[p].cp >= it.cp));
+    count += mine.length + items.length + (note ? 1 : 0);
     return h(
       'div',
       { class: ['remind__player', p === 'A' ? 'player-a' : 'player-b', { 'is-acting': p === actor && !!prompt.player }] },
       h('h4', { class: 'remind__name' }, playerTag(e, p), p === actor && prompt.player ? h('span', { class: 'badge badge--brass' }, t('game.remind.onTurn')) : null),
       mine.length ? h('ul', { class: 'remind__facts' }, mine.map(factLine)) : null,
+      items.length
+        ? h('ul', { class: 'remind__items' }, items.map((it) => h('li', {}, h('button', { type: 'button', class: ['remind-item', `remind-item--${it.kind}`], onClick: () => openItem(g, p, it.key) }, h('span', { class: 'remind-item__kind' }, t(`game.remind.kind.${it.kind}`)), h('span', { class: 'remind-item__name' }, it.name), it.cp != null ? h('span', { class: 'remind-item__cp' }, t('badge.cp', { n: it.cp })) : null))))
+        : null,
       note ? h('p', { class: 'remind__note' }, icon('info'), note) : null,
       g.rosters?.[p] || note ? null : h('p', { class: 'muted small' }, t('game.remind.noTeam')),
       h('div', { class: 'btn-row' }, button(t(note ? 'game.remind.editNote' : 'game.remind.addNote'), () => openNote(g, p), { small: true })),

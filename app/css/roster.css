@@ -691,3 +691,25 @@ button.wr-chip__main:focus-visible,
     transition: none;
   }
 }
+
+/* own team rules text: review of the assignment */
+.own-match__row {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.own-match__row.is-off {
+  opacity: 0.7;
+}
+.own-match__from {
+  font-weight: 700;
+}
+.own-match__select {
+  width: 100%;
+  min-height: var(--tap);
+}
+.own-match__warn {
+  margin: 0;
+  color: var(--warn);
+}

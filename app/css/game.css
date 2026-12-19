@@ -1570,3 +1570,24 @@
 .hand .card__cost {
   white-space: nowrap;
 }
+
+/* team items in the reminders panel: one line each */
+.remind__items {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.remind__items .remind-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  width: 100%;
+  text-align: left;
+}
+.remind-item__kind {
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
