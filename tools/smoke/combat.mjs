@@ -63,9 +63,8 @@ export default async ({ go, ev, shot, sleep, errors }) => {
     const r = await ev(STEP); await sleep(120);
     if (/bereiten Kämpfer aktivieren/.test(r.title)) break;
   }
-  await ev(`document.querySelector('.game-step .ops-grid .op-card').click()`); await sleep(300);
-  await ev(`document.querySelector('input[type=radio][value=engage]').click()`); await sleep(200);
-  console.log('activate', await ev(`(() => { const b = [...document.querySelectorAll('.game-step .btn--primary')].pop(); b.click(); return b.textContent; })()`)); await sleep(500);
+  await ev(`document.querySelector('.token.is-pickable').click()`); await sleep(300);
+  console.log('activate', await ev(`(() => { const b = document.querySelector('.order-btn--engage'); b.click(); return b.textContent; })()`)); await sleep(500);
   const clickText = (txt, scope = 'document') => ev(`(() => { const el = [...${scope}.querySelectorAll('button')].filter(b => b.offsetParent && !b.disabled).find(b => b.textContent.trim().startsWith(${JSON.stringify(txt)})); if (!el) return 'none'; el.click(); return 'ok'; })()`);
   console.log('unique action offered:', await ev(`[...document.querySelectorAll('.action-btn')].some((x) => /Glutruf/.test(x.textContent))`));
   console.log('nein', await ev(`(() => { const b = [...document.querySelectorAll('.situation button')].find(x => x.textContent.trim() === 'Nein'); b.click(); return 'ok'; })()`)); await sleep(300);

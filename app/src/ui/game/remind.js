@@ -1,6 +1,7 @@
 // Reminders panel ("Nicht vergessen"): what each player can do or must keep in mind right now.
 // Facts about the game state come from the engine (engine/reminders.js). This module adds the kill team's own
 // items from the on-device roster (ploys, faction rules, equipment), each shown at its moment, plus a free note.
+// The team items themselves are drawn as a hand of cards by table.js; this panel lists the facts and the notes.
 import { h, icon, fill, add } from '../dom.js';
 import { t, i18n } from '../../core/i18n.js';
 import { renderMarkdown } from '../../core/markdown.js';
@@ -32,7 +33,7 @@ export function teamItems(g, p) {
 }
 
 /** Does an item with this timing apply now, for player p? */
-function applies(timing, e, prompt, p) {
+export function itemApplies(timing, e, prompt, p) {
   if (timing === 'off') return false;
   if (timing === 'always') return true;
   if (timing === 'strategy') return e.phase === 'strategy';
@@ -45,7 +46,7 @@ function applies(timing, e, prompt, p) {
   return false;
 }
 
-const used = (e, p, it) => (it.kind === 'sp' ? e.players[p].gambitsUsed.includes(it.id) : it.kind === 'fp' ? e.players[p].firefightPloysUsed.includes(it.id) : false);
+export const itemUsed = (e, p, it) => (it.kind === 'sp' ? e.players[p].gambitsUsed.includes(it.id) : it.kind === 'fp' ? e.players[p].firefightPloysUsed.includes(it.id) : false);
 
 /** Text for one engine reminder. */
 function factText(g, r) {
@@ -92,7 +93,7 @@ function missionFacts(g, prompt) {
 }
 
 /** Detail sheet for a team item: text, use button for ploys, and when to be reminded of it. */
-function openItem(g0, p, key) {
+export function openItem(g0, p, key) {
   openSheet({
     title: teamItems(g0, p).find((x) => x.key === key)?.name || '',
     content: (body, sheet) => {
@@ -102,7 +103,7 @@ function openItem(g0, p, key) {
         if (!it) return sheet.close();
         const e = g.engine;
         const prompt = nextPrompt(e);
-        const isUsed = used(e, p, it);
+        const isUsed = itemUsed(e, p, it);
         const cp = e.players[p].cp;
         let use = null;
         if (it.kind === 'sp' && prompt.kind === 'gambit') {
@@ -164,23 +165,13 @@ export function remindersPanel(g, { open = false } = {}) {
 
   const playerBlock = (p) => {
     const mine = [...facts.filter((r) => r.player === p), ...mission.filter((m) => m.player === p).map((m) => ({ ...m, mission: true }))];
-    const items = teamItems(g, p).filter((it) => applies(it.timing, e, prompt, p));
     const note = g.memo?.[p]?.note;
-    count += mine.length + items.length + (note ? 1 : 0);
+    count += mine.length + (note ? 1 : 0);
     return h(
       'div',
       { class: ['remind__player', p === 'A' ? 'player-a' : 'player-b', { 'is-acting': p === actor && !!prompt.player }] },
       h('h4', { class: 'remind__name' }, playerTag(e, p), p === actor && prompt.player ? h('span', { class: 'badge badge--brass' }, t('game.remind.onTurn')) : null),
       mine.length ? h('ul', { class: 'remind__facts' }, mine.map(factLine)) : null,
-      items.length
-        ? h(
-            'div',
-            { class: 'remind__items' },
-            items.map((it) =>
-              h('button', { type: 'button', class: ['remind-item', `remind-item--${it.kind}`, { 'is-used': used(e, p, it) }], onClick: () => openItem(g, p, it.key) }, h('span', { class: 'remind-item__name' }, it.name), it.cp != null ? h('span', { class: 'remind-item__cp' }, used(e, p, it) ? t('game.prompt.used') : t('badge.cp', { n: it.cp })) : null),
-            ),
-          )
-        : null,
       note ? h('p', { class: 'remind__note' }, icon('info'), note) : null,
       g.rosters?.[p] || note ? null : h('p', { class: 'muted small' }, t('game.remind.noTeam')),
       h('div', { class: 'btn-row' }, button(t(note ? 'game.remind.editNote' : 'game.remind.addNote'), () => openNote(g, p), { small: true })),

@@ -2,7 +2,7 @@
 //   shell (html/css/js/icons): cache-first, refreshed in the background (stale-while-revalidate)
 //   data (data/**/*.json):     network-first, cache fallback
 // Bump VERSION on release to drop old caches; the page then shows the "new version" toast.
-const VERSION = 'kt-2026-12-19.7';
+const VERSION = 'kt-2026-12-19.8';
 const SHELL_CACHE = `kt-shell-${VERSION}`;
 const DATA_CACHE = `kt-data-${VERSION}`;
 
@@ -76,6 +76,7 @@ const SHELL = [
   'src/ui/game/parts.js',
   'src/ui/game/play.js',
   'src/ui/game/remind.js',
+  'src/ui/game/table.js',
   'src/ui/game/score.js',
   'src/ui/game/store.js',
   'src/ui/game/wizard.js',

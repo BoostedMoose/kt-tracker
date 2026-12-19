@@ -12,7 +12,8 @@ import { nextPrompt, availableActions, effectiveApl, effectiveMove, isInjured, i
 import { ensureGameSlice, gameState, act, playerName, engineCtx, setMeta } from './store.js';
 import { remindersPanel } from './remind.js';
 import { stepPanel, button, diceInput, secretGate, playerTag, radioList, checkList } from './parts.js';
-import { opsOverview, opCard, orderLabel, openOperativeSheet } from './ops.js';
+import { opCard, orderLabel, openOperativeSheet } from './ops.js';
+import { scoreline, battlefield, hand, snapshot, fxFor } from './table.js';
 import { scoringPanel, scoreboard, resultView } from './score.js';
 
 const actionText = (pack, id, field = 'name') => i18n.text(pack, 'actions', id, field);
@@ -71,7 +72,7 @@ async function combatApi() {
 export function renderPlay({ el, ctx }) {
   ensureGameSlice();
   // Situation answers (e.g. in enemy control range) are only valid until the next action: a move can change them.
-  const ui = { key: null, situation: {}, pickOp: null, pickOrder: null, adjust: {} };
+  const ui = { key: null, situation: {}, pickOp: null, adjust: {}, prev: null };
 
   const draw = () => {
     const g = gameState();
@@ -85,18 +86,34 @@ export function renderPlay({ el, ctx }) {
     const key = `${e.tp}:${e.firefight?.active?.opId || e.firefight?.counteract?.opId || ''}:${e.firefight?.active?.actions.length ?? ''}`;
     if (key !== ui.key) ui.situation = {};
     ui.key = key;
-    ctx.shell.setHeader({ title: headerTitle(e), subtitle: [e.phase !== 'ended' ? t(`game.phase.${e.phase}`) : null, p.player ? t('game.play.turnOf', { name: playerName(e, p.player) }) : null].filter(Boolean).join(' · ') || null, back: '/', context: statusStrip(e) });
+    ctx.shell.setHeader({ title: headerTitle(e), subtitle: [e.phase !== 'ended' ? t(`game.phase.${e.phase}`) : null, p.player ? t('game.play.turnOf', { name: playerName(e, p.player) }) : null].filter(Boolean).join(' · ') || null, back: '/', context: scoreline(e, ui.prev) });
     fill(el, 
       h(
         'div',
         { class: 'stack game-screen' },
         phaseTrack(e, p),
+        battlefield(g, p, { ...pickSpec(e, p), prev: ui.prev, onOpen: (op) => openOperativeSheet(e, op.id) }),
         promptView(g, p),
+        hand(g, p),
         remindersPanel(g, { open: g.view === 'compact' }),
         toolsRow(g),
-        opsOverview(e),
       ),
     );
+    const fx = fxFor(e, p, ui.prev);
+    if (fx) el.append(fx);
+    ui.prev = snapshot(e, p);
+  };
+
+  /** Which tokens on the table the current step lets the player tap, and what a tap does. */
+  const pickSpec = (e, p) => {
+    if (p.kind === 'choose-operative') return { pickable: p.ready, picked: pickedOp(e, p)?.id ?? null, onPick: (op) => { ui.pickOp = op.id; draw(); } };
+    if (p.kind === 'counteract-offer') return { pickable: p.candidates, onPick: (op) => act({ type: 'counteract/start', opId: op.id }, t('game.undo.counteract')) };
+    return {};
+  };
+  /** The operative picked for activation. A single ready operative is pre-selected: its order is still chosen. */
+  const pickedOp = (e, p) => {
+    const id = ui.pickOp && p.ready.includes(ui.pickOp) ? ui.pickOp : p.ready.length === 1 ? p.ready[0] : null;
+    return id ? e.operatives[id] : null;
   };
 
   /** Where the turning point stands: Initiative › Bereit › Manöver › Gefecht › Wertung. */
@@ -112,22 +129,6 @@ export function renderPlay({ el, ctx }) {
     if (e.phase === 'ended') return t('game.play.ended');
     return t('game.play.header', { tp: e.tp, total: e.tpCount });
   };
-
-  const statusStrip = (e) =>
-    h(
-      'div',
-      { class: 'status-strip' },
-      ['A', 'B'].map((p) =>
-        h(
-          'span',
-          { class: ['status-chip', p === 'A' ? 'player-a' : 'player-b', { 'has-initiative': e.initiative === p }] },
-          h('span', { class: 'status-chip__name' }, playerName(e, p)),
-          h('span', { class: 'status-chip__val', title: t('badge.cpLong', { n: e.players[p].cp }) }, t('game.play.cp', { n: e.players[p].cp })),
-          h('span', { class: 'status-chip__val' }, t('game.play.vp', { n: scoreOf(e, p, { includeBonus: e.phase === 'ended' }) })),
-          e.initiative === p ? h('span', { class: 'status-chip__init', title: t('game.play.initiative') }, '★') : null,
-        ),
-      ),
-    );
 
   // ---------------------------------------------------------------------------------------------
   function promptView(g, p) {
@@ -158,11 +159,11 @@ export function renderPlay({ el, ctx }) {
       case 'gambit':
         return gambitPrompt(g, p);
       case 'choose-operative':
-        return g.view === 'compact' ? compactChoose(e, p) : chooseOperative(e, p);
+        return chooseOperative(e, p);
       case 'activation':
         return g.view === 'compact' ? compactActivation(g, p, false) : activationPrompt(g, p, false);
       case 'counteract-offer':
-        return g.view === 'compact' ? compactCounteractOffer(e, p) : counteractOffer(e, p);
+        return counteractOffer(e, p);
       case 'counteract-action':
         return g.view === 'compact' ? compactActivation(g, p, true) : activationPrompt(g, p, true);
       case 'end-turning-point':
@@ -330,29 +331,29 @@ export function renderPlay({ el, ctx }) {
     });
   }
 
+  /** Pick on the table, then choose the order: the order tile starts the activation. Same in both views. */
   function chooseOperative(e, p) {
-    const ops = p.ready.map((id) => e.operatives[id]);
-    const picked = ui.pickOp && p.ready.includes(ui.pickOp) ? e.operatives[ui.pickOp] : null;
-    const body = [h('div', { class: 'ops-grid' }, ops.map((o) => opCard(e, o, { highlight: picked?.id === o.id, onClick: () => { ui.pickOp = o.id; ui.pickOrder = o.order; draw(); } })))];
-    if (picked) {
-      body.push(
-        h('h3', { class: 'section-title' }, t('game.prompt.orderFor', { name: picked.name })),
-        radioList({ name: 'order', value: ui.pickOrder, onChange: (v) => (ui.pickOrder = v), items: ['engage', 'conceal'].map((o) => ({ value: o, label: orderLabel(o), hint: i18n.text('core', 'orders', o, 'short'), extra: ruleButton(`core/orders:${o}`) })) }),
-      );
-    }
-    return stepPanel({
-      title: t('game.prompt.chooseOperative', { name: playerName(e, p.player) }),
-      ruleRef: 'core/procedures:activation',
-      body,
-      actions: picked ? [button(t('game.prompt.activate'), () => { act({ type: 'activation/start', opId: picked.id, order: ui.pickOrder }, t('game.undo.activate', { name: picked.name })); ui.pickOp = null; }, { primary: true })] : [],
-    });
+    const picked = pickedOp(e, p);
+    const start = (order) => { ui.pickOp = null; act({ type: 'activation/start', opId: picked.id, order }, t('game.undo.activate', { name: picked.name })); };
+    const body = picked
+      ? [
+          h('div', { class: ['picked-op', picked.player === 'A' ? 'player-a' : 'player-b'] }, h('span', { class: 'picked-op__name' }, picked.name), h('span', { class: 'picked-op__wounds' }, `${picked.wounds}/${picked.stats.wounds}`), isInjured(picked) ? h('span', { class: 'badge badge--danger' }, t('game.op.injured')) : null, button(t('game.table.details'), () => openOperativeSheet(e, picked.id), { small: true })),
+          h('p', { class: 'muted small' }, t('game.table.orderHint')),
+          h('div', { class: 'order-pick' }, ['engage', 'conceal'].map((o) =>
+            h('div', { class: 'order-pick__col' },
+              h('button', { type: 'button', class: ['btn', 'order-btn', `order-btn--${o}`, { 'btn--primary': picked.order === o }], onClick: () => start(o) }, h('span', { class: ['token__order', `token__order--${o}`], 'aria-hidden': 'true' }), h('span', { class: 'order-btn__name' }, orderLabel(o)), h('span', { class: 'order-btn__hint' }, i18n.text('core', 'orders', o, 'short'))),
+              ruleButton(`core/orders:${o}`),
+            ))),
+        ]
+      : [h('p', { class: 'pick-hint' }, t('game.table.pickHint'))];
+    return stepPanel({ title: t('game.prompt.chooseOperative', { name: playerName(e, p.player) }), ruleRef: 'core/procedures:activation', body });
   }
 
   function counteractOffer(e, p) {
     return stepPanel({
       title: t('game.prompt.counteract', { name: playerName(e, p.player) }),
       ruleRef: 'core/procedures:counteract',
-      body: [h('p', {}, t('game.prompt.counteractHint')), h('div', { class: 'ops-grid' }, p.candidates.map((id) => opCard(e, e.operatives[id], { onClick: () => act({ type: 'counteract/start', opId: id }, t('game.undo.counteract')) })))],
+      body: [h('p', {}, t('game.prompt.counteractHint')), h('p', { class: 'pick-hint' }, t('game.table.counteractPick'))],
       actions: [button(t('game.prompt.noCounteract'), () => act({ type: 'counteract/pass' }, t('game.undo.pass')))],
     });
   }
@@ -360,26 +361,6 @@ export function renderPlay({ el, ctx }) {
   // --- compact view: track whose turn it is, not every action --------------------------------------
   // The engine still runs the exact alternation (activation, counteract, end of the turning point). Single actions,
   // AP and conditions are not recorded here: the players play them at the table. The dice assistant stays optional.
-  function compactChoose(e, p) {
-    const ops = p.ready.map((id) => e.operatives[id]);
-    const start = (o, order) => act({ type: 'activation/start', opId: o.id, order }, t('game.undo.activate', { name: o.name }));
-    return stepPanel({
-      title: t('game.prompt.chooseOperative', { name: playerName(e, p.player) }),
-      ruleRef: 'core/procedures:activation',
-      body: [
-        h('p', { class: 'muted small' }, t('game.compact.chooseHint')),
-        h('div', { class: 'compact-ops' }, ops.map((o) =>
-          h(
-            'div',
-            { class: ['compact-op', o.player === 'A' ? 'player-a' : 'player-b'] },
-            h('button', { type: 'button', class: 'compact-op__name', onClick: () => openOperativeSheet(e, o.id) }, o.name, h('span', { class: 'muted small' }, ` ${o.wounds}/${o.stats.wounds}`), isInjured(o) ? h('span', { class: 'badge badge--danger' }, t('game.op.injured')) : null),
-            h('span', { class: 'btn-row' }, ['engage', 'conceal'].map((order) => button(orderLabel(order), () => start(o, order), { small: true, primary: o.order === order }))),
-          ),
-        )),
-      ],
-    });
-  }
-
   function compactActivation(g, p, counteract) {
     const e = g.engine;
     const op = e.operatives[p.opId];
@@ -418,18 +399,6 @@ export function renderPlay({ el, ctx }) {
         ),
       ],
       actions: [button(counteract ? t('game.compact.counteractDone') : t('game.compact.activationDone'), end, { primary: true })],
-    });
-  }
-
-  function compactCounteractOffer(e, p) {
-    return stepPanel({
-      title: t('game.prompt.counteract', { name: playerName(e, p.player) }),
-      ruleRef: 'core/procedures:counteract',
-      body: [
-        h('p', {}, t('game.prompt.counteractHint')),
-        h('div', { class: 'compact-ops' }, p.candidates.map((id) => { const o = e.operatives[id]; return h('div', { class: ['compact-op', o.player === 'A' ? 'player-a' : 'player-b'] }, h('span', { class: 'compact-op__name' }, o.name), button(t('game.compact.counteractWith'), () => act({ type: 'counteract/start', opId: id }, t('game.undo.counteract')), { small: true, primary: true })); })),
-      ],
-      actions: [button(t('game.prompt.noCounteract'), () => act({ type: 'counteract/pass' }, t('game.undo.pass')))],
     });
   }
 

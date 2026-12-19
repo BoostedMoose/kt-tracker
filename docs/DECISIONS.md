@@ -151,3 +151,14 @@ Why: official wording ("re-roll any of your attack dice results of one result"; 
 them one at a time and see each result"; Guard: "once during each enemy operative's activation, after that enemy
 performs an action").
 
+
+## D18: Gefechtstisch: the game screen is a battle table, not a list of panels (2026-12-19)
+Context: the user found the interface "boring, expected, static" and asked for more overview and more fun.
+Decision: `ui/game/table.js` draws (1) a sticky scoreline (VP large, CP as coins, turning points as pips, VP tug bar),
+(2) the field: both kill teams as round tokens facing each other (wound ring, order mark, ready/expended, guard, marker,
+changed APL) with a front line that points at the player on turn, (3) the kill teams' own items as a hand of cards
+(moved out of the "Nicht vergessen" panel, which keeps facts and notes), (4) short effects: turn/turning-point banner,
+shake on damage, coin and VP pops, vibration. Operatives are picked by tapping a glowing token; the order tile then
+starts the activation (same in guided and compact view). Tokens that cannot be picked open the operative sheet.
+Why: one glance answers who is on turn, who is still ready, who is hurt and what can be played; the table mirrors the
+physical game. No rules logic moved: every mark is read from engine state. Effects respect `prefers-reduced-motion`.

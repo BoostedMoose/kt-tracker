@@ -480,6 +480,18 @@
       "addNote": "Add note",
       "editNote": "Change note",
       "noTeam": "No kill team stored: general reminders only."
+    },
+    "table": {
+      "label": "Battle table",
+      "vpUnit": "VP",
+      "tokenAria": "{name}: {n} of {max} wounds, {state}",
+      "readyCount": "{n}/{total} ready",
+      "hand": "Hand: {name}",
+      "tpBanner": "Turning point {n}",
+      "pickHint": "Tap a glowing operative on the battle table.",
+      "orderHint": "Choose the order: the activation starts at once.",
+      "details": "Stats and weapons",
+      "counteractPick": "Tap the operative on the battle table that counteracts."
     }
   }
 }

@@ -40,8 +40,9 @@ const STEP = `(() => {
     const yes = q('.situation', sheet).map((s) => q('button', s).find((b) => txt(b) === 'Ja')).filter((b) => b && !b.classList.contains('btn--primary'));
     if (yes.length) return click(yes[0], 'yes');
   }
-  const compact = q('.compact-op .btn', root).filter(vis);
-  if (compact.length) return click(compact.find((b) => b.classList.contains('btn--primary')) || compact[0], 'compact');
+  // operatives are picked on the battle table: tap a glowing token, then the order tile (primary)
+  const tok = sheet ? [] : q('.token.is-pickable').filter(vis);
+  if (tok.length && !document.querySelector('.token.is-picked')) return click(tok[0], 'token');
   const pick = q('.ops-grid .op-card', root).find(vis);
   const prompt = root.querySelector('.game-step .panel__title')?.textContent || '';
   if (pick && (/aktivieren$/.test(prompt) || /Ziel|Gegner/.test(title) || /Gegenmaßnahme\\?/.test(prompt)) && !root.querySelector('.op-card.is-highlight')) return click(pick, 'op');

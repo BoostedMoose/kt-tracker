@@ -480,6 +480,18 @@
       "addNote": "Notiz hinzufügen",
       "editNote": "Notiz ändern",
       "noTeam": "Kein Kill Team hinterlegt: nur allgemeine Erinnerungen."
+    },
+    "table": {
+      "label": "Gefechtstisch",
+      "vpUnit": "SP",
+      "tokenAria": "{name}: {n} von {max} LP, {state}",
+      "readyCount": "{n}/{total} bereit",
+      "hand": "Hand: {name}",
+      "tpBanner": "Wendepunkt {n}",
+      "pickHint": "Tippe auf dem Gefechtstisch auf einen leuchtenden Kämpfer.",
+      "orderHint": "Wähle den Befehl: die Aktivierung beginnt sofort.",
+      "details": "Werte und Waffen",
+      "counteractPick": "Tippe auf dem Gefechtstisch auf den Kämpfer, der die Gegenmaßnahme ausführt."
     }
   }
 }

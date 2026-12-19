@@ -90,3 +90,6 @@ Append one dated entry per work session: what changed, what's next, any blockers
   Accurate stacking, counteract limit timing, Guard interrupt conditions (D17). Unsettled points logged as A1–A7.
 - Next: Heavy/Range prompts (A3), automatic Limited booking (A4), tournament tiebreak, strategy tips, real-phone performance.
 
+- 2026-12-19 (fifth pass): Gefechtstisch UI (D18): scoreline, token field, card hand, effects; operative picking moved
+  onto the table in both views; smoke drivers updated. Check green, smoke OK (guided, compact, combat).
+- Next: real-phone feel of the table with 10+ operative teams; dice animation in the combat assistant; result screen restyle.
