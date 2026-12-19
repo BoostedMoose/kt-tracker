@@ -220,7 +220,7 @@
       "tacGambitNone": "In diesem Wendepunkt hat dieser Einsatz kein strategisches Manöver.",
       "tacGambitUsed": "In diesem Wendepunkt bereits eingesetzt.",
       "otherGambit": "Anderes strategisches Manöver eingesetzt",
-      "gambit": "{name}: strategisches Manöver einsetzen oder passen",
+      "gambit": "{name}: strategisches Manöver oder passen",
       "orderFor": "Befehl für {name}",
       "chooseOperative": "{name}: bereiten Kämpfer aktivieren",
       "activate": "Aktivieren",

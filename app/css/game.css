@@ -246,8 +246,13 @@
   right: 8px;
   color: var(--brass-strong);
 }
+/* tool buttons: an even two-column grid; a lone last button takes the full row */
 .game-tools {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.game-tools > .btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 /* activation */
@@ -1476,6 +1481,7 @@
 .op-card__name,
 .order-btn__name {
   overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .order-pick,
 .field__tokens,
@@ -1652,7 +1658,8 @@
 }
 .tip {
   display: grid;
-  grid-template-columns: auto 1fr;
+  /* one label column for all tips, so the texts start on the same line */
+  grid-template-columns: 7.75rem 1fr;
   align-items: baseline;
   gap: 2px 8px;
   width: 100%;
@@ -1676,7 +1683,8 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--brass-strong);
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .tip--watch .tip__label,
 .tip--term .tip__label {

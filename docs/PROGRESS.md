@@ -123,3 +123,10 @@ Append one dated entry per work session: what changed, what's next, any blockers
   Check green (662 tests), smoke OK: screens, game, combat, owntext, teamtext, mapgen, mapgen-ao2026, help, diagrams.
 - Next: EN Devastating chip format, Seek Light + Vantage hint, head height for Vantage sight, missing heights,
   remaining plug points for term links, open questions A1-A7.
+- 2026-12-19 (thirteenth pass, sanity and consistency check): fresh check and all nine smokes green. Fixed: "Base" is
+  neuter everywhere (GW: "das Base"); combat step header (diagram button icon-only, title no longer 3-4 lines);
+  newcomer tips share one label column; game tools as an even two-column grid; shorter gambit title; hyphenation for
+  operative names. New opt-in layout audit: `KT_AUDIT=1` prints multi-line headings, uneven button rows, clipped text
+  and displaced icons at every smoke screenshot. All t() keys exist, no hardcoded UI strings found.
+- Next: long operative names in the two-column target picker still break mid-word where the browser has no German
+  hyphenation; EN Devastating chip format; Seek Light + Vantage hint.

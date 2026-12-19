@@ -206,7 +206,7 @@ export function diagramButton(ref, { contextPack = 'core', label } = {}) {
     'button',
     { class: 'btn btn--small btn--ghost dg-btn', type: 'button', 'aria-label': t('help.openFor', { name: r ? ruleName(r) : String(ref) }), onClick: () => openDiagramSheet(ref, contextPack) },
     diagramIcon(),
-    label || t('help.open'),
+    h('span', { class: 'dg-btn__label' }, label || t('help.open')),
   );
 }
 

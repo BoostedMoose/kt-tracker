@@ -1094,3 +1094,19 @@ button.die {
   justify-content: flex-end;
   gap: 6px;
 }
+
+/* step header: the diagram button is icon-only here, so the step title keeps its width */
+.cbt-step__help .dg-btn__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cbt-step__help .dg-btn {
+  position: relative;
+  min-width: var(--tap);
+  padding-inline: 0;
+  justify-content: center;
+}

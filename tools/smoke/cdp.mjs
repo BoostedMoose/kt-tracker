@@ -44,7 +44,44 @@ try {
   };
   const go = async (url) => { await send('Page.navigate', { url }); await sleep(1200); };
   let n = 0;
+  // KT_AUDIT=1: layout audit at every screenshot (multi-line headings and buttons, uneven button rows, clipped text,
+  // icons pushed onto their own line). Findings are printed as "AUDIT <shot>: …", they do not fail the run.
+  const AUDIT = `(() => {
+    const out = [];
+    const vis = (e) => { const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && c.display !== 'none' && !e.closest('[hidden]'); };
+    const lines = (e) => { const c = getComputedStyle(e); const lh = parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.2; const h = e.getBoundingClientRect().height - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) - parseFloat(c.borderTopWidth) - parseFloat(c.borderBottomWidth); return Math.round(h / lh); };
+    const tag = (e) => (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\\s+/).join('.') : e.tagName.toLowerCase()) + ' "' + e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40) + '"';
+    for (const e of document.querySelectorAll('h1,h2,h3,h4,.section-title,[class*="__title"],[class*="__name"],[class*="__head"] > strong')) {
+      if (!vis(e) || e.children.length > 2 || !e.textContent.trim()) continue;
+      const n = lines(e); if (n >= 3) out.push('heading ' + n + ' lines: ' + tag(e));
+    }
+    for (const e of document.querySelectorAll('.btn, button, .chip, .badge, .tab')) {
+      if (!vis(e) || !e.textContent.trim()) continue;
+      const r = e.getBoundingClientRect();
+      const label = [...e.childNodes].filter((x) => x.nodeType === 3 || (x.nodeType === 1 && x.tagName !== 'svg'));
+      const range = document.createRange(); range.selectNodeContents(e);
+      const rects = [...range.getClientRects()].filter((q) => q.width > 1 && q.height > 6);
+      const tops = [...new Set(rects.map((q) => Math.round(q.top / 4)))];
+      const svg = e.querySelector(':scope > svg');
+      if (svg && label.length) { const sr = svg.getBoundingClientRect(); const txt = rects.filter((q) => Math.abs(q.left - sr.left) > 2 || Math.abs(q.width - sr.width) > 2); if (txt.length && txt.every((q) => q.top >= sr.bottom - 2)) out.push('icon above its label: ' + tag(e)); }
+      if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible' && getComputedStyle(e).textOverflow !== 'ellipsis') out.push('clipped text: ' + tag(e));
+      if (r.height > 110 && e.matches('.btn') && !e.querySelector('div,p,ul')) out.push('button ' + Math.round(r.height) + 'px high: ' + tag(e));
+    }
+    for (const row of document.querySelectorAll('.btn-row, [class*="__actions"], [class*="__help"], [class*="-row"]')) {
+      if (!vis(row)) continue;
+      const kids = [...row.children].filter((k) => vis(k) && k.matches('.btn, button'));
+      const byTop = {}; for (const k of kids) { const r = k.getBoundingClientRect(); (byTop[Math.round(r.top / 6)] ||= []).push(r.height); }
+      for (const hs of Object.values(byTop)) if (hs.length > 1 && Math.max(...hs) - Math.min(...hs) > 3) out.push('uneven button heights ' + hs.map(Math.round).join('/') + ': ' + tag(row));
+    }
+    const W = document.documentElement.clientWidth;
+    for (const e of document.querySelectorAll('body *')) { if (!vis(e) || e.closest('svg') || e.closest('[class*="scroll"], .tabs, .mg-table-wrap, table')) continue; const r = e.getBoundingClientRect(); if (r.right > W + 2 && r.left < W && getComputedStyle(e).position !== 'fixed') { out.push('beyond the right edge by ' + Math.round(r.right - W) + 'px: ' + tag(e)); break; } }
+    return JSON.stringify([...new Set(out)]);
+  })()`;
+  const audited = new Set();
   const shot = async (name, full = false) => {
+    if (process.env.KT_AUDIT) {
+      try { for (const x of JSON.parse(await ev(AUDIT))) if (!audited.has(x)) { audited.add(x); console.log(`AUDIT ${name}: ${x}`); } } catch (e) { console.log('AUDIT error', e.message); }
+    }
     const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: full });
     const f = path.join(OUT, `${String(++n).padStart(2, '0')}-${name}.png`);
     fs.writeFileSync(f, Buffer.from(r.result.data, 'base64'));
