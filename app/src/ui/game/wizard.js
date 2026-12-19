@@ -280,6 +280,22 @@ export function renderWizard({ el, ctx }) {
 
   function initiativeStep(g) {
     const e = g.engine;
+    if (g.view === 'compact') {
+      // compact view: the roll-off is rolled at the table (ties are re-rolled); only its winner is recorded
+      const w = local.rollWinner;
+      const set = (to) => { local.rollWinner = null; act([{ type: 'setup/initiative', player: to }, { type: 'setup/next' }], t('game.undo.initiative')); };
+      return {
+        next: false,
+        body: [
+          h('p', {}, t(e.rules.lite ? 'game.wizard.liteInitiative' : 'game.compact.setupRollOff')),
+          h('h3', { class: 'section-title' }, t('game.compact.whoWon')),
+          h('div', { class: 'btn-row pick-row' }, PLAYERS.map((x) => h('button', { type: 'button', class: ['btn', 'pick-btn', x === 'A' ? 'player-a' : 'player-b', { 'is-on': w === x }], 'aria-pressed': String(w === x), onClick: () => { local.rollWinner = x; draw(); } }, playerName(e, x)))),
+          !w ? null : e.rules.lite
+            ? button(t('game.wizard.hasInitiative', { name: playerName(e, w) }), () => set(w), { primary: true })
+            : [h('p', { class: 'initiative-winner' }, playerTag(e, w), ' ', t('game.wizard.winnerDecides')), h('div', { class: 'btn-row' }, button(t('game.wizard.takeInitiative', { name: playerName(e, w) }), () => set(w), { primary: true }), button(t('game.wizard.giveInitiative', { name: playerName(e, other(w)) }), () => set(other(w))))],
+        ],
+      };
+    }
     const r = local.rolls;
     const body = [
       e.rules.lite ? h('p', {}, t('game.wizard.liteInitiative')) : null,

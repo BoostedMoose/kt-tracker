@@ -436,7 +436,8 @@
       "rollOffCards": "Würfelt am Tisch: jeder 1W6, dann abwechselnd Initiativekarten spielen oder passen. Hinweise zu Gleichstand und Karten stehen unter „Nicht vergessen“.",
       "whoWon": "Wer hat den Wurf gewonnen?",
       "cardSpent": "{name} eingesetzt",
-      "rollsAtTable": "Würfe werden am Tisch ausgeführt. Schaden trägst du über den Kämpfer auf dem Gefechtstisch ein."
+      "rollsAtTable": "Würfe werden am Tisch ausgeführt. Schaden trägst du über den Kämpfer auf dem Gefechtstisch ein.",
+      "setupRollOff": "Würfelt am Tisch: jeder 1W6, das höhere Ergebnis gewinnt. Bei Gleichstand würfelt ihr erneut."
     },
     "remind": {
       "title": "Nicht vergessen",

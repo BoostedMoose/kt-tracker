@@ -436,7 +436,8 @@
       "rollOffCards": "Roll at the table: one D6 each, then alternate playing initiative cards or passing. Notes on ties and cards are under “Don't forget”.",
       "whoWon": "Who won the roll-off?",
       "cardSpent": "{name} used",
-      "rollsAtTable": "Rolls are made at the table. Record damage via the operative on the battle table."
+      "rollsAtTable": "Rolls are made at the table. Record damage via the operative on the battle table.",
+      "setupRollOff": "Roll at the table: one D6 each, the higher result wins. Re-roll ties."
     },
     "remind": {
       "title": "Don't forget",
