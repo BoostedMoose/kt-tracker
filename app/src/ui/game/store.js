@@ -1,5 +1,7 @@
 // Game slice: wires the pure game engine (engine/game.js) into the app store (undoable).
-// Slice shape: null | { id, status: 'setup'|'active'|'finished', createdAt, mission, engine: <engine state> }
+// Slice shape: null | { id, status: 'setup'|'active'|'finished', createdAt, mission, engine: <engine state>,
+//   view: 'guided'|'compact' (how the firefight is tracked; switchable at any time, same engine state),
+//   memo: { A|B: { note: string, timing: { '<kind>:<id>': timing } } } (reminder settings per player) }
 //   dispatch(newGame({...}))               start a game (engine createGame)
 //   act(engineAction, label)               run one engine action; engine errors become a toast, state unchanged
 import { createGame, reduce } from '../../engine/game.js';
@@ -32,6 +34,18 @@ export function gameReducer(slice = null, action) {
       const rosters = action.patch?.rosters ? { ...(slice.rosters || {}), ...action.patch.rosters } : slice.rosters;
       return { ...slice, engine, rosters, status: statusOf(engine) };
     }
+    case 'game/meta': {
+      // UI-side settings of the running game: view mode and reminder memo
+      if (!slice) return slice;
+      const next = { ...slice };
+      if (action.view) next.view = action.view;
+      if (action.memo) {
+        const cur = slice.memo || {};
+        next.memo = { ...cur };
+        for (const [p, m] of Object.entries(action.memo)) next.memo[p] = { note: cur[p]?.note || '', ...m, timing: { ...(cur[p]?.timing || {}), ...(m.timing || {}) } };
+      }
+      return next;
+    }
     case 'game/abandon':
       return null;
     default:
@@ -53,10 +67,12 @@ export function rulesFor(mission, options) {
   return applyGameOptions(missionRulesFromPack(collections(mission), collections('core')), options);
 }
 
-export function newGame({ mission = 'approved-ops-2026', players, options }) {
+export const VIEWS = ['guided', 'compact'];
+
+export function newGame({ mission = 'approved-ops-2026', players, options, view = 'guided' }) {
   const engine = createGame({ players, operatives: [], rules: rulesFor(mission, options) });
   const id = `g-${Date.now().toString(36)}`; // UI layer may use the clock; the engine never does
-  return { type: 'game/new', payload: { id, createdAt: new Date().toISOString(), mission: mission === 'lite' ? 'core' : mission, engine }, meta: { label: t('game.undo.newGame') } };
+  return { type: 'game/new', payload: { id, createdAt: new Date().toISOString(), mission: mission === 'lite' ? 'core' : mission, engine, view: VIEWS.includes(view) ? view : 'guided' }, meta: { label: t('game.undo.newGame') } };
 }
 
 export const gameState = () => app.store.getState().game || null;
@@ -88,6 +104,11 @@ export function act(engineAction, label, patch) {
     toast(errorText(e), { tone: 'danger' });
     return false;
   }
+}
+
+/** Change the view mode or the reminder memo of the running game. */
+export function setMeta(patch, label) {
+  app.store.dispatch({ type: 'game/meta', ...patch, meta: { label: label || t('game.undo.generic') } });
 }
 
 /** Display name for a player (falls back to "Spieler A/B"). */

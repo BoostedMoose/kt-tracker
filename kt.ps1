@@ -19,6 +19,7 @@ try {
       $fail = 0
       foreach ($s in 'screens', 'game', 'combat', 'owntext') {
         $out = & $node tools/smoke/cdp.mjs "tools/smoke/$s.mjs" 2>&1 | Out-String
+        if ($s -eq 'game') { $env:KT_VIEW = 'compact'; $out += & $node tools/smoke/cdp.mjs "tools/smoke/$s.mjs" 2>&1 | Out-String; Remove-Item Env:KT_VIEW; if (([regex]::Matches($out, 'SMOKE OK')).Count -lt 2) { $out += "`ncompact run failed"; $out = $out -replace 'SMOKE OK', 'SMOKE (one run ok)' } }
         if ($out -match 'SMOKE OK|route after combat #/game' -and $out -match '--- page errors ---\s+\(none\)') { Write-Host "smoke $s OK" } else { Write-Host "smoke $s FAILED"; Write-Host $out; $fail = 1 }
       }
       exit $fail

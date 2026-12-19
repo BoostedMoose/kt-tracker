@@ -96,7 +96,8 @@ describe('dice entry (physical dice)', () => {
 describe('re-roll helpers', () => {
   const dice = [{ id: 'a0', value: 2 }, { id: 'a1', value: 2 }, { id: 'a2', value: 5 }, { id: 'a3', value: null }];
   test('targets per source', () => {
-    assert.deepEqual(rerollTargets(dice, ['a0', 'a1', 'a2'], { source: 'ceaseless', value: 2 }), ['a0', 'a1']);
+    assert.deepEqual(rerollTargets(dice, ['a0', 'a1', 'a2'], { source: 'ceaseless', value: 2, dice: ['a0', 'a1'] }), ['a0', 'a1']);
+    assert.deepEqual(rerollTargets(dice, ['a0', 'a1', 'a2'], { source: 'ceaseless', value: 2, dice: ['a1', 'a2'] }), ['a1'], 'only dice showing the chosen result');
     assert.deepEqual(rerollTargets(dice, ['a0', 'a1', 'a2'], { source: 'balanced', dice: ['a2'] }), ['a2']);
     assert.deepEqual(rerollableValues(dice, ['a0', 'a1', 'a2']), [2, 5]);
   });
@@ -239,7 +240,7 @@ describe('i18n coverage for runtime-built combat keys', () => {
       'combat.resolved': ['strike', 'block', 'blocked', 'shock'],
       'combat.retain.reason': ['no-rule', 'obscured', 'no-crit-retained', 'crit-retained', 'none'],
       'combat.retain.what': ['punishing', 'rending', 'severe'],
-      'combat.reroll.mode': ['one', 'any', 'all-of-value'],
+      'combat.reroll.mode': ['one', 'any', 'any-of-value'],
       'combat.fight.suggest': ['strike', 'block'],
       'combat.fight.reason': ['kills', 'prevents-lethal-damage', 'most-damage'],
       'combat.sum': ['shootHeader', 'fightHeader', 'successes', 'blocked', 'devastating', 'incapByDevastating', 'damage', 'incapacitated', 'becameInjured', 'stunned', 'splash', 'hot', 'hotNone', 'cp', 'fightEnded'],

@@ -10,7 +10,7 @@ import { confirmDialog } from '../components/dialog.js';
 import { toast } from '../components/toast.js';
 import { setupStep, deploymentPlan, other } from '../../engine/game.js';
 import { killzoneTags, GAME_OPTIONS } from '../../engine/game-rules.js';
-import { ensureGameSlice, gameState, newGame, act, playerName, MISSIONS } from './store.js';
+import { ensureGameSlice, gameState, newGame, act, playerName, MISSIONS, VIEWS } from './store.js';
 import { stepPanel, button, diceInput, secretGate, checkList, radioList, playerTag } from './parts.js';
 
 const PLAYERS = ['A', 'B'];
@@ -69,6 +69,7 @@ export function renderWizard({ el, ctx }) {
   // --- before the engine exists ---------------------------------------------------------------
   function startForm() {
     let mission = MISSIONS[0];
+    let view = VIEWS[0];
     const names = { A: '', B: '' };
     // Components of the mission pack that can be left out for a simpler game (all on = the full pack).
     const on = new Set(GAME_OPTIONS);
@@ -96,6 +97,8 @@ export function renderWizard({ el, ctx }) {
             items: MISSIONS.map((m) => ({ value: m, label: t(`game.mission.${m}`), hint: t(`game.mission.${m}Hint`) })),
           }),
           optBox,
+          h('h3', { class: 'section-title' }, t('game.view.title')),
+          radioList({ name: 'view', value: view, onChange: (v) => (view = v), items: VIEWS.map((v) => ({ value: v, label: t(`game.view.${v}`), hint: t(`game.view.${v}Hint`) })) }),
         ],
       }),
       stepPanel({
@@ -103,7 +106,7 @@ export function renderWizard({ el, ctx }) {
         body: PLAYERS.map((p) =>
           h('label', { class: ['field', p === 'A' ? 'player-a' : 'player-b'] }, h('span', { class: 'field__label' }, t('game.player', { p })), h('input', { class: 'input', type: 'text', maxlength: 40, placeholder: t('game.player', { p }), onInput: (ev) => (names[p] = ev.target.value.trim()) })),
         ),
-        actions: [button(t('game.wizard.start'), () => ctx.store.dispatch(newGame({ mission, players: { A: { name: names.A }, B: { name: names.B } }, options: Object.fromEntries(GAME_OPTIONS.map((k) => [k, on.has(k)])) })), { primary: true, iconName: 'play' })],
+        actions: [button(t('game.wizard.start'), () => ctx.store.dispatch(newGame({ mission, view, players: { A: { name: names.A }, B: { name: names.B } }, options: Object.fromEntries(GAME_OPTIONS.map((k) => [k, on.has(k)])) })), { primary: true, iconName: 'play' })],
       }),
     );
   }

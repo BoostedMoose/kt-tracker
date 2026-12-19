@@ -9,7 +9,8 @@ import { ruleButton } from '../rule-view.js';
 import { openSheet } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
 import { nextPrompt, availableActions, effectiveApl, effectiveMove, isInjured, initiativeDecider, other, requiredGambitsMissing, scoreOf, opsOf, readyCpGains } from '../../engine/game.js';
-import { ensureGameSlice, gameState, act, playerName, engineCtx } from './store.js';
+import { ensureGameSlice, gameState, act, playerName, engineCtx, setMeta } from './store.js';
+import { remindersPanel } from './remind.js';
 import { stepPanel, button, diceInput, secretGate, playerTag, radioList, checkList } from './parts.js';
 import { opsOverview, opCard, orderLabel, openOperativeSheet } from './ops.js';
 import { scoringPanel, scoreboard, resultView } from './score.js';
@@ -89,11 +90,22 @@ export function renderPlay({ el, ctx }) {
       h(
         'div',
         { class: 'stack game-screen' },
+        phaseTrack(e, p),
         promptView(g, p),
+        remindersPanel(g, { open: g.view === 'compact' }),
         toolsRow(g),
         opsOverview(e),
       ),
     );
+  };
+
+  /** Where the turning point stands: Initiative › Bereit › Manöver › Gefecht › Wertung. */
+  const phaseTrack = (e, p) => {
+    if (e.phase === 'ended') return null;
+    const at = e.phase === 'strategy' ? e.step : p.kind === 'end-turning-point' ? 'score' : 'firefight';
+    const steps = ['initiative', 'ready', 'gambit', 'firefight', 'score'];
+    const idx = steps.indexOf(at);
+    return h('ol', { class: 'phase-track', 'aria-label': t('game.track.label') }, steps.map((s, i) => h('li', { class: ['phase-track__step', { 'is-done': i < idx, 'is-now': i === idx }], 'aria-current': i === idx ? 'step' : null }, t(`game.track.${s}`))));
   };
 
   const headerTitle = (e) => {
@@ -146,13 +158,13 @@ export function renderPlay({ el, ctx }) {
       case 'gambit':
         return gambitPrompt(g, p);
       case 'choose-operative':
-        return chooseOperative(e, p);
+        return g.view === 'compact' ? compactChoose(e, p) : chooseOperative(e, p);
       case 'activation':
-        return activationPrompt(g, p, false);
+        return g.view === 'compact' ? compactActivation(g, p, false) : activationPrompt(g, p, false);
       case 'counteract-offer':
-        return counteractOffer(e, p);
+        return g.view === 'compact' ? compactCounteractOffer(e, p) : counteractOffer(e, p);
       case 'counteract-action':
-        return activationPrompt(g, p, true);
+        return g.view === 'compact' ? compactActivation(g, p, true) : activationPrompt(g, p, true);
       case 'end-turning-point':
         return stepPanel({
           title: t('game.prompt.endTp', { tp: e.tp }),
@@ -345,6 +357,82 @@ export function renderPlay({ el, ctx }) {
     });
   }
 
+  // --- compact view: track whose turn it is, not every action --------------------------------------
+  // The engine still runs the exact alternation (activation, counteract, end of the turning point). Single actions,
+  // AP and conditions are not recorded here: the players play them at the table. The dice assistant stays optional.
+  function compactChoose(e, p) {
+    const ops = p.ready.map((id) => e.operatives[id]);
+    const start = (o, order) => act({ type: 'activation/start', opId: o.id, order }, t('game.undo.activate', { name: o.name }));
+    return stepPanel({
+      title: t('game.prompt.chooseOperative', { name: playerName(e, p.player) }),
+      ruleRef: 'core/procedures:activation',
+      body: [
+        h('p', { class: 'muted small' }, t('game.compact.chooseHint')),
+        h('div', { class: 'compact-ops' }, ops.map((o) =>
+          h(
+            'div',
+            { class: ['compact-op', o.player === 'A' ? 'player-a' : 'player-b'] },
+            h('button', { type: 'button', class: 'compact-op__name', onClick: () => openOperativeSheet(e, o.id) }, o.name, h('span', { class: 'muted small' }, ` ${o.wounds}/${o.stats.wounds}`), isInjured(o) ? h('span', { class: 'badge badge--danger' }, t('game.op.injured')) : null),
+            h('span', { class: 'btn-row' }, ['engage', 'conceal'].map((order) => button(orderLabel(order), () => start(o, order), { small: true, primary: o.order === order }))),
+          ),
+        )),
+      ],
+    });
+  }
+
+  function compactActivation(g, p, counteract) {
+    const e = g.engine;
+    const op = e.operatives[p.opId];
+    const rosterOp = g.rosters?.[op.player]?.operatives?.find((x) => x.id === op.teamOpId);
+    const own = [...(rosterOp?.abilities || []), ...(rosterOp?.actions || []).map((a) => ({ ...a, name: `${a.name} · ${t('badge.ap', { n: a.ap ?? 1 })}` }))];
+    const dice = async (kind) => {
+      const outcome = await runCombat(g, op, kind);
+      if (!outcome) return; // cancelled, or resolved by hand
+      const follow = outcomeActions(g.engine, outcome);
+      const splash = await askSplash(g.engine, outcome, follow);
+      if (follow.length || splash.length) act([...follow, ...splash], t('game.undo.action', { name: actionText('core', kind) }));
+    };
+    const guards = counteract ? [] : opsOf(e, other(op.player)).filter((o) => o.onGuard);
+    const end = () =>
+      counteract
+        // the once-per-TP counteract is spent by its action; the compact view records it as one untracked action
+        ? act([{ type: 'counteract/action', actionId: 'untracked', custom: true }, { type: 'counteract/end' }], t('game.undo.endActivation', { name: op.name }))
+        : act({ type: 'activation/end' }, t('game.undo.endActivation', { name: op.name }));
+    return stepPanel({
+      title: counteract ? t('game.prompt.counteracting', { name: op.name }) : t('game.prompt.activating', { name: op.name }),
+      ruleRef: counteract ? 'core/procedures:counteract' : 'core/procedures:activation',
+      body: [
+        opCard(e, op, { onClick: () => openOperativeSheet(e, op.id) }),
+        h('p', { class: 'activation-meta' }, counteract ? t('game.prompt.counteractLimits') : t('game.compact.apl', { n: effectiveApl(op) }), ' · ', t('game.prompt.move', { n: effectiveMove(op) }), ' · ', orderLabel(op.order), isInjured(op) ? h('span', { class: 'badge badge--danger' }, t('game.op.injured')) : null),
+        h('p', { class: 'muted small' }, i18n.text('core', 'orders', op.order, 'short')),
+        own.length ? h('div', { class: 'compact-own' }, h('h4', { class: 'team-ref__head' }, t('game.compact.ownRules')), own.map((a) => h('details', { class: 'ability' }, h('summary', {}, a.name), h('div', { class: 'prose', html: renderMarkdown(a.text || '') })))) : null,
+        guards.length && !e.firefight.active?.guardInterrupted
+          ? h('div', { class: 'callout callout--info guard-offer' }, h('p', {}, t('game.compact.guardHint'), ' ', ruleButton('core/actions:guard')), guards.map((o) => h('div', { class: 'btn-row' }, button(t('game.compact.guardUsed', { name: o.name }), () => act({ type: 'guard/interrupt', opId: o.id, untracked: true }, t('game.undo.guard', { name: o.name })), { small: true, iconName: 'target' }))))
+          : null,
+        h(
+          'div',
+          { class: 'btn-row' },
+          button(t('game.compact.diceShoot'), () => dice('shoot'), { small: true, iconName: 'target' }),
+          button(t('game.compact.diceFight'), () => dice('fight'), { small: true }),
+          counteract ? null : button(op.onGuard ? t('game.op.endGuard') : t('game.compact.setGuard'), () => act({ type: 'operative/set', opId: op.id, onGuard: !op.onGuard }, t('game.undo.guardEnd')), { small: true }),
+        ),
+      ],
+      actions: [button(counteract ? t('game.compact.counteractDone') : t('game.compact.activationDone'), end, { primary: true })],
+    });
+  }
+
+  function compactCounteractOffer(e, p) {
+    return stepPanel({
+      title: t('game.prompt.counteract', { name: playerName(e, p.player) }),
+      ruleRef: 'core/procedures:counteract',
+      body: [
+        h('p', {}, t('game.prompt.counteractHint')),
+        h('div', { class: 'compact-ops' }, p.candidates.map((id) => { const o = e.operatives[id]; return h('div', { class: ['compact-op', o.player === 'A' ? 'player-a' : 'player-b'] }, h('span', { class: 'compact-op__name' }, o.name), button(t('game.compact.counteractWith'), () => act({ type: 'counteract/start', opId: id }, t('game.undo.counteract')), { small: true, primary: true })); })),
+      ],
+      actions: [button(t('game.prompt.noCounteract'), () => act({ type: 'counteract/pass' }, t('game.undo.pass')))],
+    });
+  }
+
   // --- activation / counteract ------------------------------------------------------------------
   function activationPrompt(g, p, counteract) {
     const e = g.engine;
@@ -384,7 +472,8 @@ export function renderPlay({ el, ctx }) {
   function guardOffer(g, activeOp, run) {
     const e = g.engine;
     const guards = opsOf(e, other(activeOp.player)).filter((o) => o.onGuard);
-    if (!guards.length) return null;
+    // once per enemy activation; a counteract is not an activation
+    if (!guards.length || run.guardInterrupted || e.firefight.counteract) return null;
     const ready = run.actions.length > 0;
     return h(
       'div',
@@ -639,6 +728,7 @@ export function renderPlay({ el, ctx }) {
       button(t('game.tools.score'), () => liveSheet(t('game.tools.score'), (e2) => [scoreboard(e2), h('h3', { class: 'section-title' }, t('game.tools.adjustVp')), scoringPanel(e2)]), { small: true, iconName: 'skull' }),
       button(t('game.tools.cp'), () => cpSheet(g), { small: true }),
       g.rosters ? button(t('game.tools.teams'), () => teamSheet(g), { small: true, iconName: 'book' }) : null,
+      e.phase !== 'ended' ? button(t(g.view === 'compact' ? 'game.view.toGuided' : 'game.view.toCompact'), () => switchView(g), { small: true }) : null,
       button(t('game.tools.log'), () => liveSheet(t('game.tools.log'), (e2) => logView(e2)), { small: true, iconName: 'data' }),
     );
   }
@@ -655,6 +745,15 @@ export function renderPlay({ el, ctx }) {
         unsub = ctx.store.subscribe(draw2);
       },
     });
+  }
+
+  /** Switch between the guided and the compact view. Only between activations, so no half-tracked activation remains. */
+  function switchView(g) {
+    const ff = g.engine.firefight;
+    if (ff?.active || ff?.counteract) return toast(t('game.view.finishFirst'), { tone: 'warn' });
+    const view = g.view === 'compact' ? 'guided' : 'compact';
+    setMeta({ view }, t('game.undo.view'));
+    toast(t(`game.view.now.${view}`));
   }
 
   /** Kill team reference: faction rules, chosen equipment and all ploys of both teams (from the on-device roster). */

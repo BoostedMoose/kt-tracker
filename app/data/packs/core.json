@@ -274,7 +274,7 @@
       { "id": "balanced", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot", "fight"], "stage": "reroll", "rerolls": 1 },
       { "id": "blast", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "param": "distance", "appliesTo": ["shoot"], "stage": "target-selection", "secondaries": "visible-to-primary-within-x-incl-friendly-ignore-conceal", "inheritsCoverObscured": true },
       { "id": "brutal", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["fight", "shoot"], "stage": "block", "note": "Wörtlich gilt Brutal für jedes Blocken; in der Praxis steht es auf Nahkampfwaffen." },
-      { "id": "ceaseless", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot", "fight"], "stage": "reroll", "rerolls": "all-of-one-result" },
+      { "id": "ceaseless", "src": ["gw-lite-de", "wp-apx"], "confidence": "verified", "appliesTo": ["shoot", "fight"], "stage": "reroll", "rerolls": "any-of-one-result" },
       { "id": "devastating", "src": ["gw-lite-de", "wp-apx", "gw-corelog-en"], "confidence": "verified", "param": "number", "optionalDistance": true, "appliesTo": ["shoot", "fight"], "stage": "retain", "critNotDiscarded": true },
       { "id": "heavy", "src": ["gw-lite-de", "wp-apx", "gw-corelog-en"], "confidence": "verified", "param": "moveAction-optional", "appliesTo": ["shoot", "fight"], "stage": "use", "noMoveSameActivationOrCounteract": true, "doesNotPreventGuard": true },
       { "id": "hot", "src": ["gw-lite-de", "wp-apx", "gw-corelog-en"], "confidence": "verified", "appliesTo": ["shoot", "fight"], "stage": "after", "selfDamage": "roll*2 if roll < hit", "oncePerAction": true },

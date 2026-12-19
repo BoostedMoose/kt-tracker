@@ -121,3 +121,33 @@ Decision: `tools/smoke/` holds a dependency-free CDP driver and three scripts (s
 that process. Run it after UI changes.
 Why: unit tests cover the engine, not the DOM.
 
+## D16: Compact view and reminders (2026-12-19)
+Context: the user wants a streamlined way to track a game: phase, whose turn, and reminders of what each player set up
+and can do (ploys, faction rules such as chosen tactics), because those are easy to forget at the table.
+Decision: one engine, two views of the same game state, switchable between activations (`game.view`):
+- **Guided** (existing): every action with AP, conditions and the dice assistant.
+- **Compact**: the engine still runs the exact sequence (initiative, ready, gambit alternation, activation alternation,
+  counteract, end of TP), but an activation is "operative + order → finished". Single actions, AP and positional
+  conditions are not recorded. The dice assistant, Guard and wounds stay available as optional tools.
+- **Reminders panel** ("Nicht vergessen") in both views. Facts come from the engine (`engine/reminders.js`, pure and
+  tested): CP for ploys, required gambit, counteract now/soon, enemy on guard, injured/stunned operatives, carried
+  markers, scoring. The UI adds the kill team's own items from the on-device roster, each at its moment: faction rules
+  (default: always), strategy ploys (strategy phase), firefight ploys and chosen equipment (firefight phase). Per item the
+  player can change the moment (always / strategy / firefight / own turn / enemy turn / scoring / never), and add a
+  free note per player (e.g. the faction option chosen for this battle). Ploys can be used from the reminder (CP and
+  once-per-TP are booked by the engine).
+The app does not guess a rule's timing from its text: defaults follow the rule's type, the player adjusts.
+Why: rule 3 (exact flow) is kept by the engine; the compact view only stops asking for what the players resolve
+themselves. Reminders are facts and the players' own material, never invented advice.
+
+## D17: Re-rolls one at a time; counteract and Guard bookkeeping (2026-12-19)
+Context: independent audit of interacting rules against the research notes and the official Lite text.
+Decision: Ceaseless re-rolls ANY of the dice showing one chosen result (was: all) and may be used die by die, locked to
+the first result; Relentless may be used die by die. The once-per-TP counteract is spent by the counteract's action, not
+by selecting the operative. A Guard interrupt needs an enemy activation with at least one action and is once per enemy
+activation (the compact view vouches for the timing with `untracked`). Several Accurate instances: the higher of the
+largest x and 2.
+Why: official wording ("re-roll any of your attack dice results of one result"; "with multiple re-rolls you can do
+them one at a time and see each result"; Guard: "once during each enemy operative's activation, after that enemy
+performs an action").
+

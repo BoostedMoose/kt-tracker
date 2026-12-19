@@ -1,5 +1,5 @@
 // Smoke test: import an invented team, click through the whole wizard and a full game with heuristics.
-// Env: KT_MISSION = approved-ops-2026 (default) | core | lite, KT_OPTIONS=minimal leaves out all optional components.
+// Env: KT_VIEW = guided (default) | compact, KT_MISSION = approved-ops-2026 (default) | core | lite, KT_OPTIONS=minimal leaves out all optional components.
 const BASE = process.env.KT_BASE || 'http://127.0.0.1:8080/';
 const MISSION = process.env.KT_MISSION || 'approved-ops-2026';
 const MINIMAL = process.env.KT_OPTIONS === 'minimal';
@@ -40,6 +40,8 @@ const STEP = `(() => {
     const yes = q('.situation', sheet).map((s) => q('button', s).find((b) => txt(b) === 'Ja')).filter((b) => b && !b.classList.contains('btn--primary'));
     if (yes.length) return click(yes[0], 'yes');
   }
+  const compact = q('.compact-op .btn', root).filter(vis);
+  if (compact.length) return click(compact.find((b) => b.classList.contains('btn--primary')) || compact[0], 'compact');
   const pick = q('.ops-grid .op-card', root).find(vis);
   const prompt = root.querySelector('.game-step .panel__title')?.textContent || '';
   if (pick && (/aktivieren$/.test(prompt) || /Ziel|Gegner/.test(title) || /Gegenmaßnahme\\?/.test(prompt)) && !root.querySelector('.op-card.is-highlight')) return click(pick, 'op');
@@ -63,6 +65,7 @@ export default async ({ go, ev, shot, sleep, errors }) => {
   await ev('location.reload()'); await sleep(1500);
   const picked = await ev(`(() => { const r = [...document.querySelectorAll('input[type=radio]')].find((x) => x.value === ${JSON.stringify(MISSION)}); if (!r) return 'no radio'; r.click(); return r.closest('label, .choice')?.className || 'clicked'; })()`);
   console.log('mission', MISSION, '->', picked);
+  if (process.env.KT_VIEW) console.log('view', process.env.KT_VIEW, await ev(`(() => { const r = [...document.querySelectorAll('input[type=radio][name=view]')].find((x) => x.value === ${JSON.stringify(process.env.KT_VIEW)}); if (!r) return 'no radio'; r.click(); return 'ok'; })()`));
   if (MINIMAL) console.log('minimal', await ev(`(() => { const b = [...document.querySelectorAll('.game-options .btn')].find((x) => /Einfach/.test(x.textContent)); if (!b) return 'no button'; b.click(); return [...document.querySelectorAll('.game-options input:checked')].length + ' checked'; })()`));
   await shot('wizard-start', true);
   const seen = new Set();

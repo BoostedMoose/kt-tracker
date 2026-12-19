@@ -18,6 +18,7 @@
   "common": {
     "close": "Schließen",
     "cancel": "Abbrechen",
+    "save": "Speichern",
     "confirm": "Bestätigen",
     "confirmTitle": "Bist du sicher?",
     "next": "Weiter",

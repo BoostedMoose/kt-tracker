@@ -180,7 +180,12 @@ export function weaponProfile(rulesOrTokens = []) {
   for (const r of rules) {
     if (r.custom) { p.custom.push(r); continue; }
     switch (r.id) {
-      case 'accurate': accurateInstances++; p.accurate = accurateInstances > 1 ? 2 : r.x; break;
+      case 'accurate':
+        // Several instances: "you CAN treat it as one instance of Accurate 2 instead" (official Lite rules, weapon
+        // rules) – an option, so it never lowers a single higher x.
+        accurateInstances++;
+        p.accurate = Math.max(p.accurate, r.x, accurateInstances > 1 ? 2 : 0);
+        break;
       case 'lethal': p.lethal = p.lethal == null ? r.x : Math.min(p.lethal, r.x); break;
       case 'piercing': p.piercing = Math.max(p.piercing, r.x); break;
       case 'piercing-crits': p.piercingCrits = Math.max(p.piercingCrits, r.x); break;

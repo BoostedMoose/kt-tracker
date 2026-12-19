@@ -199,7 +199,7 @@
       "allOfValue": "all dice showing {v}",
       "pickOne": "Tap the die you re-roll.",
       "pickAny": "Tap every die you re-roll.",
-      "pickValue": "Choose the result: all dice showing it are re-rolled.",
+      "pickValue": "Choose the result. Tap dice you do not want to re-roll.",
       "enterNew": "Enter the new results",
       "slotLabel": "D{n} (was {v})",
       "apply": "Apply re-roll",
@@ -209,7 +209,7 @@
       "mode": {
         "one": "1 die",
         "any": "any number of dice",
-        "all-of-value": "all dice of one result"
+        "any-of-value": "any dice showing one result"
       }
     },
     "cp": {
@@ -357,6 +357,8 @@
       "unknown-reroll-source": "Unknown re-roll source.",
       "reroll-source-unavailable": "This re-roll isn't available.",
       "reroll-source-used": "This re-roll has already been used.",
+      "reroll-value-locked": "Ceaseless is locked to the result chosen first.",
+      "reroll-wrong-value": "This die does not show the chosen result.",
       "reroll-value-required": "Choose the result to re-roll.",
       "reroll-no-dice": "Choose at least one die.",
       "reroll-duplicate-die": "A die can only be re-rolled once.",

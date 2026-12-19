@@ -114,7 +114,17 @@ describe('shoot: re-rolls (core/concepts:re-roll)', () => {
     throwsCode(() => applyShoot(s, { type: 'reroll', side: 'attack', source: 'balanced', dice: ['a0', 'a1'], values: [6, 6] }), 'reroll-one-die');
   });
 
-  test('Ceaseless re-rolls all dice showing one chosen result (core/weaponRules:ceaseless)', () => {
+  test('Ceaseless: any of the dice showing one result, one at a time, locked to that result (Lite rules: "re-roll any of your attack dice results of one result")', () => {
+    let s = applyShoot(mk(['ceaseless'], { weapon: { atk: 5 } }), { type: 'attackDice', values: [2, 3, 2, 6, 2] });
+    s = applyShoot(s, { type: 'reroll', side: 'attack', source: 'ceaseless', value: 2, dice: ['a0'], values: [3] });
+    assert.deepEqual(s.attack.dice.map((d) => d.value), [3, 3, 2, 6, 2]);
+    throwsCode(() => applyShoot(s, { type: 'reroll', side: 'attack', source: 'ceaseless', value: 3, values: [6] }), 'reroll-value-locked');
+    throwsCode(() => applyShoot(s, { type: 'reroll', side: 'attack', source: 'ceaseless', value: 2, dice: ['a1'], values: [6] }), 'reroll-wrong-value');
+    s = applyShoot(s, { type: 'reroll', side: 'attack', source: 'ceaseless', value: 2, values: [6, 6] });
+    assert.deepEqual(s.attack.dice.map((d) => d.value), [3, 3, 6, 6, 6]);
+  });
+
+  test('Ceaseless without a dice list re-rolls all dice showing the chosen result (core/weaponRules:ceaseless)', () => {
     let s = applyShoot(mk(['ceaseless'], { weapon: { atk: 5 } }), { type: 'attackDice', values: [2, 3, 2, 6, 2] });
     s = applyShoot(s, { type: 'reroll', side: 'attack', source: 'ceaseless', value: 2, values: [4, 5, 1] });
     assert.deepEqual(s.attack.dice.map((d) => d.value), [4, 3, 5, 6, 1]);
@@ -125,7 +135,10 @@ describe('shoot: re-rolls (core/concepts:re-roll)', () => {
     let s = applyShoot(mk(['relentless']), { type: 'attackDice', values: [1, 2, 3, 4] });
     s = applyShoot(s, { type: 'reroll', side: 'attack', source: 'relentless', dice: ['a0', 'a1', 'a2'], values: [6, 6, 6] });
     assert.deepEqual(rolls(s), ['crit', 'crit', 'crit', 'normal']);
-    throwsCode(() => applyShoot(s, { type: 'reroll', side: 'attack', source: 'relentless', dice: ['a3'], values: [6] }), 'reroll-source-used');
+    // core-rules.md §3: with multiple re-rolls you can do them one at a time and see each result
+    s = applyShoot(s, { type: 'reroll', side: 'attack', source: 'relentless', dice: ['a3'], values: [1] });
+    assert.deepEqual(rolls(s), ['crit', 'crit', 'crit', 'fail']);
+    throwsCode(() => applyShoot(s, { type: 'reroll', side: 'attack', source: 'relentless', dice: ['a3'], values: [6] }), 'reroll-twice');
   });
 
   test('Command Re-roll is repeatable on different dice and counted for CP (core/ploys:command-re-roll)', () => {

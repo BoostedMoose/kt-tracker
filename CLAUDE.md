@@ -74,6 +74,11 @@ Give each agent explicit file ownership (no shared files). Only the lead session
 deleting user-facing data or files you didn't create, changing the data-pack format in a breaking way,
 pushing to any remote.
 
+**Stay inside this directory (user rule, 2026-12-19):** `.claude/settings.json` pre-approves shell and file tools so work
+runs without prompts. Never read, write or run anything outside the project folder. Temporary files go to `local/tmp/`,
+smoke screenshots to `local/smoke/` (both git-ignored). The only outside program is the headless browser the smoke
+harness starts. Do not kill processes you did not start.
+
 **Git:** standing permission (granted 2026-12-19) to make **local commits** at milestones or meaningful checkpoints,
 only with `.\kt.ps1 check` green. Message format: `M<n>: <what>`. Never push. Never commit `local/` or `.tools/`.
 

@@ -81,3 +81,12 @@ Append one dated entry per work session: what changed, what's next, any blockers
 - Still open: tournament tiebreak (needs an event mode first), strategy tips layer (content decision), performance on a real
   phone, in-app camera OCR (D6c, only if the user asks). Own text covers the `text` field of rule entities, not team data.
 
+## 2026-12-19 (fourth pass: compact view, interaction audit)
+- Settings: `.claude/settings.json` pre-approves tools, denies push, blocks file access outside the project. Smoke output
+  moved to `local/smoke/`.
+- New: compact view + reminders panel (D16): `engine/reminders.js` (tested), `ui/game/remind.js`, compact prompts and
+  phase track in `play.js`, view choice in the wizard, switch in the tools row.
+- Audit (independent agent): 13 interaction groups pass with 63 new tests; fixed Ceaseless/Relentless granularity,
+  Accurate stacking, counteract limit timing, Guard interrupt conditions (D17). Unsettled points logged as A1–A7.
+- Next: Heavy/Range prompts (A3), automatic Limited booking (A4), tournament tiebreak, strategy tips, real-phone performance.
+

@@ -54,6 +54,8 @@ Each item should be finishable in one focused work session. Split it if it isn't
 - [ ] Performance pass on a real low-end phone
 - [x] Scripted playtest scenarios as engine tests (full game smoke) + headless browser smoke (`.\kt.ps1 smoke`)
 - [x] Lite Rules mode (official Kurzregeln) next to Approved Ops and core-only
+- [x] Compact view (phases, turn order, reminders) next to the guided view; reminders panel in both (D16)
+- [x] Rules-interaction audit of the combat engine: 13 interaction groups with tests (`combat-interactions.test.mjs`)
 
 ## M6 Kill team data
 - [x] Importer for the best community data format (see `docs/research/data-sources.md`)

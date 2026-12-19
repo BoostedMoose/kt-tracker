@@ -347,9 +347,23 @@ describe('counteract', () => {
     let s = toFirefight(newGame({ killzoneTags: ['close-quarters'], operatives: [fixtureOp('a1', 'A'), fixtureOp('b1', 'B'), fixtureOp('b2', 'B')] }));
     s = activate(s, 'a1', 'engage', [{ actionId: 'guard', situation: { 'in-enemy-control-range': false } }]);
     assert.equal(s.operatives.a1.onGuard, true);
-    s = run(s, { type: 'guard/interrupt', opId: 'a1' });
-    s = activate(s, 'b1');
+    // docs/research/core-rules.md Guard: once during each enemy activation, after that enemy performed an action
+    assert.throws(() => run(s, { type: 'guard/interrupt', opId: 'a1' }), /enemy activation/);
+    s = run(s, { type: 'activation/start', opId: 'b1', order: 'engage' });
+    assert.throws(() => run(s, { type: 'guard/interrupt', opId: 'a1' }), /after the enemy performed an action/);
+    s = run(s, { type: 'activation/action', actionId: 'dash', situation: { 'in-enemy-control-range': false } }, { type: 'guard/interrupt', opId: 'a1' });
+    assert.equal(s.operatives.a1.onGuard, false);
+    s = run(s, { type: 'operative/set', opId: 'a1', onGuard: true });
+    assert.throws(() => run(s, { type: 'guard/interrupt', opId: 'a1' }), /already interrupted/);
+    s = run(s, { type: 'activation/end' });
     assert.equal(counteractCandidates(s, 'A').length, 0);
+  });
+  it('the once-per-TP counteract is spent by the action, not by selecting the operative', () => {
+    let s = toFirefight(uneven());
+    s = activate(s, 'a1', 'engage');
+    s = activate(s, 'b1');
+    s = run(s, { type: 'counteract/start', opId: 'a1' }, { type: 'counteract/end' });
+    assert.notEqual(s.operatives.a1.counteractedTp, s.tp);
   });
 });
 

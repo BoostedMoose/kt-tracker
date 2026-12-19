@@ -121,7 +121,7 @@ export function parseDiceText(text) {
 // ---------------------------------------------------------------------------------------------------------------
 // Re-rolls, cover, allocation
 
-/** How many dice a re-roll source re-rolls: 'one' | 'any' | 'all-of-value' (engine REROLL_SOURCES). */
+/** How many dice a re-roll source re-rolls: 'one' | 'any' | 'any-of-value' (engine REROLL_SOURCES). */
 export const rerollMode = (source) => REROLL_SOURCES[source]?.dice || 'one';
 
 /** Values shown on the re-rollable dice (choices for Ceaseless). */
@@ -132,9 +132,10 @@ export function rerollableValues(dice, rerollable) {
 
 /** Dice ids a re-roll action will affect (for entering the new values in physical mode). */
 export function rerollTargets(dice, rerollable, { source, dice: picked = [], value = null }) {
-  if (rerollMode(source) === 'all-of-value') {
+  // Ceaseless: any of the dice showing the chosen result (the player may leave some out)
+  if (rerollMode(source) === 'any-of-value') {
     const ids = new Set(rerollable);
-    return dice.filter((d) => ids.has(d.id) && d.value === value).map((d) => d.id);
+    return dice.filter((d) => ids.has(d.id) && d.value === value && picked.includes(d.id)).map((d) => d.id);
   }
   return [...picked];
 }

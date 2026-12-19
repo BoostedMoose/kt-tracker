@@ -104,7 +104,9 @@
       "ploy": "List eingesetzt",
       "cp": "BP geändert",
       "guard": "{name} unterbricht",
-      "guardEnd": "Wachsamkeit beendet"
+      "guardEnd": "Wachsamkeit beendet",
+      "memo": "Erinnerung geändert",
+      "view": "Ansicht gewechselt"
     },
     "err": {
       "generic": "Das geht gerade nicht ({detail}).",
@@ -390,6 +392,94 @@
       "primaryOpHint": "Aus: keine geheime Wahl und kein Bonus am Spielende.",
       "all": "Vollständig",
       "minimal": "Einfach"
+    },
+    "view": {
+      "title": "Spielweise",
+      "guided": "Geführt",
+      "guidedHint": "Schritt für Schritt: jede Aktion mit AP, Bedingungen und Würfelhilfe.",
+      "compact": "Kompakt",
+      "compactHint": "Nur Phasen und Zugreihenfolge, dazu Erinnerungen an Listen, Fraktionsregeln und Möglichkeiten. Aktionen spielt ihr am Tisch.",
+      "toCompact": "Kompakt-Ansicht",
+      "toGuided": "Geführte Ansicht",
+      "finishFirst": "Beende zuerst die laufende Aktivierung.",
+      "now": {
+        "guided": "Geführte Ansicht aktiv",
+        "compact": "Kompakt-Ansicht aktiv"
+      }
+    },
+    "track": {
+      "label": "Stand im Wendepunkt",
+      "initiative": "Initiative",
+      "ready": "Bereit",
+      "gambit": "Manöver",
+      "firefight": "Gefecht",
+      "score": "Wertung"
+    },
+    "compact": {
+      "chooseHint": "Wähle den Kämpfer und seinen Befehl. Tippe auf den Namen für Werte und Waffen.",
+      "apl": "APG {n}",
+      "ownRules": "Eigene Fähigkeiten und Aktionen",
+      "guardHint": "Ein wachsamer Gegner darf einmal in dieser Aktivierung nach einer Aktion unterbrechen.",
+      "guardUsed": "{name} hat unterbrochen",
+      "diceShoot": "Würfelhilfe: Schießen",
+      "diceFight": "Würfelhilfe: Kämpfen",
+      "setGuard": "Ist jetzt wachsam",
+      "activationDone": "Aktivierung beendet",
+      "counteractDone": "Gegenmaßnahme beendet",
+      "counteractWith": "Gegenmaßnahme"
+    },
+    "remind": {
+      "title": "Nicht vergessen",
+      "onTurn": "am Zug",
+      "initiativeTie": "Bei Gleichstand entscheidet {name} (hatte nicht die Initiative).",
+      "initiativeCards": "Initiativekarten auf der Hand: {cards}",
+      "readyCp": "BP jetzt: {a} +{ga}, {b} +{gb}. Alle Kämpfer werden bereit.",
+      "requiredGambit": "Pflicht in diesem Wendepunkt: Primäreinsatz geheim wählen.",
+      "cpAvailable": "{n} BP für Listen verfügbar.",
+      "noCp": "0 BP: keine Listen, kein Befehlswiederholungswurf.",
+      "gambitOnce": "Jedes strategische Manöver nur einmal pro Wendepunkt.",
+      "commandReRoll": "Befehlswiederholungswurf möglich: 1 BP, ein Attacken- oder Verteidigungswürfel ({n} BP übrig).",
+      "lastReady": "Letzter bereiter Kämpfer.",
+      "counteractSoon": "Danach sind Gegenmaßnahmen möglich, aber nur für Kämpfer mit Offensivbefehl. Bedenke das beim Befehl.",
+      "counteract": "Gegenmaßnahme möglich mit: {ops}. Eine 1-AP-Aktion kostenlos, höchstens 2 Zoll Bewegung, nicht Wachsamkeit.",
+      "onGuard": "Wachsam: {ops}. Darf nach einer Aktion des Gegners mit Schießen oder Kämpfen unterbrechen.",
+      "injured": "Verletzt: {ops}. Bewegung −2 Zoll, Trefferwert um 1 schlechter.",
+      "aplChanged": "APG geändert: {ops}",
+      "apl": "APG {n}",
+      "carrying": "Trägt einen Marker: {ops}",
+      "scoreNow": "Siegespunkte für Wendepunkt {tp} werten.",
+      "killGrade": "Tötungsstufe {n}",
+      "primaryReveal": "Letzter Wendepunkt: Primäreinsätze werden aufgedeckt, der Bonus wird addiert.",
+      "tacGambit": "Geheimeinsatz prüfen: Hat er in diesem Wendepunkt ein strategisches Manöver?",
+      "critOp": "Kritischer Einsatz: {name}",
+      "tacScore": "Geheimeinsatz werten.",
+      "tacScoreSecret": "Geheimeinsatz prüfen (noch geheim): Punkte nur, wenn er offenbart ist oder jetzt offenbart wird.",
+      "usePloy": "Einsetzen ({n} BP)",
+      "notYourGambit": "Einsetzen erst, wenn du im Manöver-Schritt an der Reihe bist.",
+      "noText": "Kein Text hinterlegt.",
+      "when": "Erinnern",
+      "kind": {
+        "fr": "Fraktionsregel",
+        "sp": "Strategielist",
+        "fp": "Gefechtslist",
+        "eq": "Fraktionsausrüstung"
+      },
+      "timing": {
+        "always": "Immer",
+        "strategy": "Strategiephase",
+        "firefight": "Gefechtsphase",
+        "own": "Eigener Zug",
+        "enemy": "Gegnerischer Zug",
+        "end": "Wertung",
+        "off": "Nie"
+      },
+      "note": "Notiz",
+      "noteFor": "Notiz: {name}",
+      "noteHint": "Zum Beispiel die für dieses Gefecht gewählte Fraktionsoption. Die Notiz steht immer bei den Erinnerungen.",
+      "notePlaceholder": "z. B. gewählte Taktiken …",
+      "addNote": "Notiz hinzufügen",
+      "editNote": "Notiz ändern",
+      "noTeam": "Kein Kill Team hinterlegt: nur allgemeine Erinnerungen."
     }
   }
 }

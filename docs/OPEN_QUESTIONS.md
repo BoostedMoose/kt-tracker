@@ -77,3 +77,15 @@ Remove an entry when the entity is set to `verified`, and mention it in PROGRESS
 | F3 | Marker-specific action limits (`perMarkerPerBattle`) | The app does not track single markers | Asked as a condition ("marker already fired?"), not counted |
 | F4 | Tac op reveal "first marker placed" | The app cannot see marker placement | Player reveals by hand (score sheet → Geheimeinsatz → Offenbaren) |
 | G9 | Glossary terms marked uncertain | 11 of 204 entries | Aktionspunktgrenze, Aktionspunkte, Befehl festlegen, Aktionen ausführen, Waffe(n) wählen, Verteidigungswürfel abhandeln/werfen, Universalaktion, Teamregeln, Ausgewogenes Spiel |
+
+## Rules-interaction audit (2026-12-19)
+| # | Question | Evidence | Current handling |
+|---|---|---|---|
+| A1 | Hot with an effective Hit of 7+ (6+ and injured) | Literal text: damage if the roll is less than the Hit stat | A roll of 6 inflicts 12 damage; no source addresses it |
+| A2 | Fight: "blocking" when the opponent only has crits left and the die is a normal | Research covers only "no unresolved successes" | The die may be spent as a block without a target (discarded) |
+| A3 | Heavy and Range | Parsed into the weapon profile | Shown as rule chips; not enforced or asked (the app does not track movement or distance) |
+| A4 | Limited | `operative/use-weapon` exists | Not booked automatically; hint in the assistant only |
+| A5 | Guard end conditions "moves or is set up" and "enemy ends an action within its control range without interrupt" | The app cannot see positions | Manual ("Wachsamkeit beenden" on the operative / in the guard offer) |
+| A6 | May a Conceal operative with a Silent weapon Guard? | Guard is treated as Shoot; Silent allows Shoot on Conceal; sources do not combine them | Barred |
+| A7 | "With multiple re-rolls, one at a time": several dice of one source, or several sources? | core-rules.md §3 | Read as both: Relentless/Ceaseless die by die (D17) |
+

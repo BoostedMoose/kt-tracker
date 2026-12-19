@@ -104,7 +104,9 @@
       "ploy": "Ploy used",
       "cp": "CP changed",
       "guard": "{name} interrupts",
-      "guardEnd": "Guard ended"
+      "guardEnd": "Guard ended",
+      "memo": "Reminder changed",
+      "view": "View switched"
     },
     "err": {
       "generic": "That is not possible right now ({detail}).",
@@ -390,6 +392,94 @@
       "primaryOpHint": "Off: no secret choice and no end-of-battle bonus.",
       "all": "Full",
       "minimal": "Simple"
+    },
+    "view": {
+      "title": "How to track",
+      "guided": "Guided",
+      "guidedHint": "Step by step: every action with AP, conditions and dice assistant.",
+      "compact": "Compact",
+      "compactHint": "Only phases and turn order, plus reminders of ploys, faction rules and options. You play the actions at the table.",
+      "toCompact": "Compact view",
+      "toGuided": "Guided view",
+      "finishFirst": "Finish the current activation first.",
+      "now": {
+        "guided": "Guided view active",
+        "compact": "Compact view active"
+      }
+    },
+    "track": {
+      "label": "Position in the turning point",
+      "initiative": "Initiative",
+      "ready": "Ready",
+      "gambit": "Gambit",
+      "firefight": "Firefight",
+      "score": "Scoring"
+    },
+    "compact": {
+      "chooseHint": "Choose the operative and its order. Tap the name for stats and weapons.",
+      "apl": "APL {n}",
+      "ownRules": "Own abilities and actions",
+      "guardHint": "An enemy on guard may interrupt once in this activation, after an action.",
+      "guardUsed": "{name} interrupted",
+      "diceShoot": "Dice assistant: Shoot",
+      "diceFight": "Dice assistant: Fight",
+      "setGuard": "Is now on guard",
+      "activationDone": "Activation finished",
+      "counteractDone": "Counteract finished",
+      "counteractWith": "Counteract"
+    },
+    "remind": {
+      "title": "Don't forget",
+      "onTurn": "on turn",
+      "initiativeTie": "On a tie {name} decides (did not have initiative).",
+      "initiativeCards": "Initiative cards in hand: {cards}",
+      "readyCp": "CP now: {a} +{ga}, {b} +{gb}. All operatives become ready.",
+      "requiredGambit": "Required this turning point: secretly select your primary op.",
+      "cpAvailable": "{n} CP available for ploys.",
+      "noCp": "0 CP: no ploys, no Command Re-roll.",
+      "gambitOnce": "Each strategic gambit only once per turning point.",
+      "commandReRoll": "Command Re-roll possible: 1 CP, one attack or defence die ({n} CP left).",
+      "lastReady": "Last ready operative.",
+      "counteractSoon": "After this, counteracting is possible, but only for operatives with an Engage order. Consider that when choosing the order.",
+      "counteract": "Counteract possible with: {ops}. One 1AP action for free, at most 2\" of movement, not Guard.",
+      "onGuard": "On guard: {ops}. May interrupt with Shoot or Fight after an enemy action.",
+      "injured": "Injured: {ops}. Move −2\", Hit worse by 1.",
+      "aplChanged": "APL changed: {ops}",
+      "apl": "APL {n}",
+      "carrying": "Carrying a marker: {ops}",
+      "scoreNow": "Score victory points for turning point {tp}.",
+      "killGrade": "Kill grade {n}",
+      "primaryReveal": "Last turning point: primary ops are revealed and the bonus is added.",
+      "tacGambit": "Check your tac op: does it have a strategic gambit this turning point?",
+      "critOp": "Crit op: {name}",
+      "tacScore": "Score the tac op.",
+      "tacScoreSecret": "Check the tac op (still secret): points only if it is revealed or revealed now.",
+      "usePloy": "Use ({n} CP)",
+      "notYourGambit": "Use it when it is your turn in the gambit step.",
+      "noText": "No text stored.",
+      "when": "Remind me",
+      "kind": {
+        "fr": "Faction rule",
+        "sp": "Strategy ploy",
+        "fp": "Firefight ploy",
+        "eq": "Faction equipment"
+      },
+      "timing": {
+        "always": "Always",
+        "strategy": "Strategy phase",
+        "firefight": "Firefight phase",
+        "own": "Own turn",
+        "enemy": "Enemy turn",
+        "end": "Scoring",
+        "off": "Never"
+      },
+      "note": "Note",
+      "noteFor": "Note: {name}",
+      "noteHint": "For example the faction option chosen for this battle. The note always shows with the reminders.",
+      "notePlaceholder": "e.g. chosen tactics …",
+      "addNote": "Add note",
+      "editNote": "Change note",
+      "noTeam": "No kill team stored: general reminders only."
     }
   }
 }

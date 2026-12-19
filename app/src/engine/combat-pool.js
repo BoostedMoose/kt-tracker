@@ -97,8 +97,10 @@ export function enterValues(dice, values, threshold, lethal) {
 /** Re-roll sources and how many dice each re-rolls. `command` = Command Re-roll ploy (core/ploys:command-re-roll). */
 export const REROLL_SOURCES = Object.freeze({
   balanced: { dice: 'one', repeatable: false }, // core/weaponRules:balanced
-  ceaseless: { dice: 'all-of-value', repeatable: false }, // core/weaponRules:ceaseless
-  relentless: { dice: 'any', repeatable: false }, // core/weaponRules:relentless
+  // Ceaseless: any dice showing ONE chosen result; Relentless: any dice. Both may be used one die at a time, seeing each
+  // result (core-rules.md §3 re-roll rules); the once-per-die rule bounds them. Ceaseless stays locked to its first result.
+  ceaseless: { dice: 'any-of-value', repeatable: true }, // core/weaponRules:ceaseless
+  relentless: { dice: 'any', repeatable: true }, // core/weaponRules:relentless
   command: { dice: 'one', repeatable: true }, // core/ploys:command-re-roll (1CP each, usable repeatedly)
   'ammo-resupply': { dice: 'one', repeatable: false }, // core/equipment:ammo-cache (one attack die)
 });
@@ -121,6 +123,7 @@ export function rerollableIds(dice) {
 /**
  * Apply a re-roll action.
  * action: { source, dice?: string[], value?: number (ceaseless), values?: number[] }
+ * Ceaseless: `value` is the chosen result; `dice` optionally narrows it to some of the dice showing it (default: all).
  * @returns {{ dice, rerolls, entry }}
  */
 export function applyReroll(dice, rerolls, action, { threshold, lethal = null, rng } = {}) {
@@ -132,11 +135,15 @@ export function applyReroll(dice, rerolls, action, { threshold, lethal = null, r
 
   const can = new Set(rerollableIds(dice));
   let ids;
-  if (def.dice === 'all-of-value') {
+  if (def.dice === 'any-of-value') {
     const v = action.value;
     if (!Number.isInteger(v) || v < 1 || v > 6) fail('reroll-value-required', 'Ceaseless needs the chosen result (1-6)');
-    ids = dice.filter((d) => can.has(d.id) && d.value === v).map((d) => d.id);
-    if (ids.length === 0) fail('reroll-no-dice', `no re-rollable dice showing ${v}`);
+    if (rerolls.ceaselessValue != null && rerolls.ceaselessValue !== v) fail('reroll-value-locked', `Ceaseless is locked to results of ${rerolls.ceaselessValue}`);
+    const showing = dice.filter((d) => can.has(d.id) && d.value === v).map((d) => d.id);
+    if (showing.length === 0) fail('reroll-no-dice', `no re-rollable dice showing ${v}`);
+    ids = Array.isArray(action.dice) && action.dice.length ? action.dice : showing;
+    if (new Set(ids).size !== ids.length) fail('reroll-duplicate-die', 'a die can only be re-rolled once');
+    for (const id of ids) if (!showing.includes(id)) fail('reroll-wrong-value', `die ${id} is not a re-rollable die showing ${v}`);
   } else {
     ids = action.dice;
     if (!Array.isArray(ids) || ids.length === 0) fail('reroll-no-dice', 'choose dice to re-roll');
@@ -161,6 +168,7 @@ export function applyReroll(dice, rerolls, action, { threshold, lethal = null, r
   });
   const used = { ...rerolls.used, [source]: true };
   const next = { ...rerolls, used, command: rerolls.command + (source === 'command' ? 1 : 0) };
+  if (source === 'ceaseless') next.ceaselessValue = action.value;
   const entry = { event: 'reroll', source, dice: ids, from: ids.map((id) => dice.find((d) => d.id === id).value), to: newValues };
   return { dice: out, rerolls: next, entry };
 }
@@ -168,7 +176,11 @@ export function applyReroll(dice, rerolls, action, { threshold, lethal = null, r
 /** Sources still usable right now (with at least one re-rollable die). */
 export function usableRerollSources(dice, rerolls) {
   if (rerollableIds(dice).length === 0) return [];
-  return rerolls.available.filter((s) => REROLL_SOURCES[s].repeatable || !rerolls.used[s]);
+  const can = new Set(rerollableIds(dice));
+  return rerolls.available.filter((s) => {
+    if (s === 'ceaseless' && rerolls.ceaselessValue != null) return dice.some((d) => can.has(d.id) && d.value === rerolls.ceaselessValue);
+    return REROLL_SOURCES[s].repeatable || !rerolls.used[s];
+  });
 }
 
 /**
@@ -185,6 +197,7 @@ export function suggestReroll(dice, rerolls) {
   if (usable.includes('ceaseless')) {
     const counts = {};
     for (const d of fails) counts[d.value] = (counts[d.value] || 0) + 1;
+    if (rerolls.ceaselessValue != null) return counts[rerolls.ceaselessValue] ? { type: 'reroll', source: 'ceaseless', value: rerolls.ceaselessValue } : null;
     const best = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
     return { type: 'reroll', source: 'ceaseless', value: Number(best[0]) };
   }

@@ -766,7 +766,7 @@ export function reduce(state, action, ctx) {
       if (s.phase !== 'firefight' || ff.active || ff.counteract) fail('cannot counteract now');
       const cands = counteractCandidates(s, ff.turn);
       if (!cands.some((o) => o.id === a.opId)) fail('operative cannot counteract');
-      s.operatives[a.opId].counteractedTp = s.tp;
+      // the once-per-TP limit is spent when the operative actually performs its action (counteract/action)
       ff.counteract = { opId: a.opId, actions: [] };
       log(s, 'counteract-start', { opId: a.opId });
       return s;
@@ -784,6 +784,7 @@ export function reduce(state, action, ctx) {
       if (opt?.needsReduction && !a.reduced) fail('action only allowed as a counteract with its cost reduction');
       run.actions.push({ id: a.actionId, ap: 0, free: true, maxMove: 2, meta: a.meta || null });
       const op = s.operatives[run.opId];
+      op.counteractedTp = s.tp; // core/procedures:counteract — once per turning point per operative
       if (op.onGuard) op.onGuard = false; // counteracting ends guard
       log(s, 'action', { opId: run.opId, actionId: a.actionId, counteract: true });
       revealTacOpByAction(s, op, a);
@@ -897,6 +898,13 @@ export function reduce(state, action, ctx) {
       // core/actions:guard — the interrupting operative cannot counteract this TP
       const op = s.operatives[a.opId] || fail('unknown operative');
       if (!op.onGuard) fail('operative is not on guard');
+      // once during each ENEMY operative's activation, after that enemy performed an action
+      const run = s.firefight?.active;
+      if (!run || s.operatives[run.opId].player === op.player) fail('guard can only interrupt an enemy activation');
+      // a.untracked: the compact tracker does not record single actions; the players vouch for the timing
+      if (run.actions.length === 0 && !a.untracked) fail('guard can interrupt only after the enemy performed an action');
+      if (run.guardInterrupted) fail('guard already interrupted this activation');
+      run.guardInterrupted = true;
       op.onGuard = false;
       op.guardInterruptTp = s.tp;
       log(s, 'guard-interrupt', { opId: op.id });

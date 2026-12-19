@@ -199,7 +199,7 @@
       "allOfValue": "alle Würfel mit {v}",
       "pickOne": "Tippe den Würfel an, den du wiederholst.",
       "pickAny": "Tippe alle Würfel an, die du wiederholst.",
-      "pickValue": "Wähle das Ergebnis: Alle Würfel mit diesem Ergebnis werden wiederholt.",
+      "pickValue": "Wähle das Ergebnis. Tippe Würfel an, die du nicht wiederholen willst.",
       "enterNew": "Neue Ergebnisse eintippen",
       "slotLabel": "W{n} (war {v})",
       "apply": "Wiederholung übernehmen",
@@ -209,7 +209,7 @@
       "mode": {
         "one": "1 Würfel",
         "any": "beliebig viele Würfel",
-        "all-of-value": "alle Würfel mit einem Ergebnis"
+        "any-of-value": "beliebige Würfel mit einem Ergebnis"
       }
     },
     "cp": {
@@ -357,6 +357,8 @@
       "unknown-reroll-source": "Unbekannte Quelle für einen Wiederholungswurf.",
       "reroll-source-unavailable": "Dieser Wiederholungswurf steht nicht zur Verfügung.",
       "reroll-source-used": "Dieser Wiederholungswurf wurde schon genutzt.",
+      "reroll-value-locked": "Unablässig ist auf das zuerst gewählte Ergebnis festgelegt.",
+      "reroll-wrong-value": "Dieser Würfel zeigt nicht das gewählte Ergebnis.",
       "reroll-value-required": "Wähle das Ergebnis, das wiederholt wird.",
       "reroll-no-dice": "Wähle mindestens einen Würfel.",
       "reroll-duplicate-die": "Ein Würfel kann nur einmal wiederholt werden.",

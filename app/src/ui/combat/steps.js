@@ -70,6 +70,12 @@ export function rerollStep(p) {
   const cp = cpStatus(p.cp, player, p.spent || 0);
   const sug = options.suggestion?.type === 'reroll' ? options.suggestion : null;
   const mode = sel.source ? rerollMode(sel.source) : null;
+  // Ceaseless: choosing a result preselects every die showing it; the player may then leave some out
+  if (mode === 'any-of-value' && sel.value != null && sel.valueFor !== sel.value) {
+    sel.dice = dice.filter((d) => can.has(d.id) && d.value === sel.value).map((d) => d.id);
+    sel.valueFor = sel.value;
+  }
+  if (sel.value == null) sel.valueFor = null;
   const targets = sel.source ? rerollTargets(dice, rerollable, { source: sel.source, dice: sel.dice, value: sel.value }) : [];
   const targetKey = `${sel.source}|${targets.join(',')}`;
   if (diceMode === 'physical' && sel.entryKey !== targetKey) {
@@ -90,7 +96,7 @@ export function rerollStep(p) {
 
   const pool = diceRow(
     dice.map((d, i) => {
-      const pickable = sel.source && mode !== 'all-of-value' && can.has(d.id);
+      const pickable = sel.source && can.has(d.id) && (mode !== 'any-of-value' || (sel.value != null && d.value === sel.value));
       const isTarget = targets.includes(d.id);
       return dieFace({
         ...dieProps(d, false),
@@ -138,7 +144,7 @@ export function rerollStep(p) {
   ];
   let pad = null;
   if (sel.source) {
-    if (mode === 'all-of-value') {
+    if (mode === 'any-of-value') {
       const vals = rerollableValues(dice, rerollable);
       body.push(
         h('p', { class: 'cbt-hint' }, t('combat.reroll.pickValue')),
@@ -157,7 +163,7 @@ export function rerollStep(p) {
   const ready = targets.length > 0 && (diceMode === 'virtual' || entryComplete(sel.entry));
   const action = () => {
     const a = { type: 'reroll', side: p.side, source: sel.source };
-    if (mode === 'all-of-value') a.value = sel.value;
+    if (mode === 'any-of-value') { a.value = sel.value; a.dice = [...targets]; }
     else a.dice = [...sel.dice];
     if (diceMode === 'physical') a.values = [...sel.entry.values];
     return a;

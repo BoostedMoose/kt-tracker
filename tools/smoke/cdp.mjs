@@ -1,16 +1,17 @@
 // Minimal headless-browser driver (Chrome DevTools Protocol, no dependencies) for UI smoke tests.
 // Usage: .tools/node/node.exe tools/smoke/cdp.mjs tools/smoke/game.mjs   (dev server must be running)
 // Env: KT_BROWSER = path to a Chromium browser (default: Edge), KT_BASE = app URL, KT_SMOKE_OUT = output dir.
-// It starts its own browser with an isolated profile in the temp dir and stops only that process.
+// It starts its own browser with an isolated profile in local/smoke (git-ignored) and stops only that process.
 // The script default-exports async ({ go, ev, shot, sleep, errors }) => {}.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { fileURLToPath } from 'node:url';
 
 const EDGE = process.env.KT_BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const DBG = 9333;
-const ROOT = process.env.KT_SMOKE_OUT || path.join(os.tmpdir(), 'kt-smoke');
+// output stays inside the project: local/ is git-ignored
+const ROOT = process.env.KT_SMOKE_OUT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../local/smoke');
 const OUT = path.join(ROOT, 'shots');
 fs.mkdirSync(OUT, { recursive: true });
 const profile = path.join(ROOT, 'profile');
