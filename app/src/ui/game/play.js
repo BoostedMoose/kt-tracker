@@ -72,7 +72,7 @@ async function combatApi() {
 export function renderPlay({ el, ctx }) {
   ensureGameSlice();
   // Situation answers (e.g. in enemy control range) are only valid until the next action: a move can change them.
-  const ui = { key: null, situation: {}, pickOp: null, adjust: {}, prev: null };
+  const ui = { key: null, situation: {}, pickOp: null, rollWinner: null, adjust: {}, prev: null };
 
   const draw = () => {
     const g = gameState();
@@ -135,8 +135,9 @@ export function renderPlay({ el, ctx }) {
     const e = g.engine;
     switch (p.kind) {
       case 'initiative-roll-off':
-        return coreInitiative(e);
+        return g.view === 'compact' ? compactInitiative(g) : coreInitiative(e);
       case 'initiative-roll':
+        if (g.view === 'compact') return compactInitiative(g);
         return stepPanel({
           title: t('game.prompt.initiativeRoll'),
           ruleRef: `${g.mission}/procedures:ao-initiative`,
@@ -178,6 +179,31 @@ export function renderPlay({ el, ctx }) {
       default:
         return h('p', { class: 'muted' }, t('game.prompt.none'));
     }
+  }
+
+  /**
+   * Compact view: the roll-off is played at the table (dice, ties, initiative cards). The app reminds of the rules
+   * and records who won it and who that player gives the initiative to.
+   */
+  function compactInitiative(g) {
+    const e = g.engine;
+    const cards = !!e.rules.initiative?.cards;
+    const win = ui.rollWinner;
+    const set = (to) => { ui.rollWinner = null; act({ type: 'initiative/set', player: to, ...(cards ? { rollWinner: win } : { decidedBy: win }) }, t('game.undo.initiative')); };
+    const held = cards ? ['A', 'B'].filter((x) => e.players[x].initiativeCards.length) : [];
+    return stepPanel({
+      title: t('game.prompt.initiativeRoll'),
+      ruleRef: cards ? `${g.mission}/procedures:ao-initiative` : 'core/procedures:strategy-phase',
+      rulePack: cards ? g.mission : 'core',
+      body: [
+        h('p', {}, t(cards ? 'game.compact.rollOffCards' : 'game.compact.rollOff')),
+        held.map((x) => h('div', { class: 'held-cards' }, playerTag(e, x), e.players[x].initiativeCards.map((c) => button(t('game.compact.cardSpent', { name: i18n.text(g.mission, 'initiativeCards', c, 'name') }), () => act({ type: 'initiative/card-spent', player: x, cardId: c }, t('game.undo.card')), { small: true })))),
+        h('h3', { class: 'section-title' }, t('game.compact.whoWon')),
+        h('div', { class: 'btn-row pick-row' }, ['A', 'B'].map((x) => h('button', { type: 'button', class: ['btn', 'pick-btn', x === 'A' ? 'player-a' : 'player-b', { 'is-on': win === x }], 'aria-pressed': String(win === x), onClick: () => { ui.rollWinner = x; draw(); } }, playerName(e, x)))),
+        win ? h('p', {}, playerTag(e, win), ' ', t('game.wizard.winnerDecides')) : null,
+      ],
+      actions: win ? [button(t('game.wizard.takeInitiative', { name: playerName(e, win) }), () => set(win), { primary: true }), button(t('game.wizard.giveInitiative', { name: playerName(e, other(win)) }), () => set(other(win)))] : [],
+    });
   }
 
   function coreInitiative(e) {
@@ -366,13 +392,6 @@ export function renderPlay({ el, ctx }) {
     const op = e.operatives[p.opId];
     const rosterOp = g.rosters?.[op.player]?.operatives?.find((x) => x.id === op.teamOpId);
     const own = [...(rosterOp?.abilities || []), ...(rosterOp?.actions || []).map((a) => ({ ...a, name: `${a.name} · ${t('badge.ap', { n: a.ap ?? 1 })}` }))];
-    const dice = async (kind) => {
-      const outcome = await runCombat(g, op, kind);
-      if (!outcome) return; // cancelled, or resolved by hand
-      const follow = outcomeActions(g.engine, outcome);
-      const splash = await askSplash(g.engine, outcome, follow);
-      if (follow.length || splash.length) act([...follow, ...splash], t('game.undo.action', { name: actionText('core', kind) }));
-    };
     const guards = counteract ? [] : opsOf(e, other(op.player)).filter((o) => o.onGuard);
     const end = () =>
       counteract
@@ -390,11 +409,11 @@ export function renderPlay({ el, ctx }) {
         guards.length && !e.firefight.active?.guardInterrupted
           ? h('div', { class: 'callout callout--info guard-offer' }, h('p', {}, t('game.compact.guardHint'), ' ', ruleButton('core/actions:guard')), guards.map((o) => h('div', { class: 'btn-row' }, button(t('game.compact.guardUsed', { name: o.name }), () => act({ type: 'guard/interrupt', opId: o.id, untracked: true }, t('game.undo.guard', { name: o.name })), { small: true, iconName: 'target' }))))
           : null,
+        h('p', { class: 'muted small' }, t('game.compact.rollsAtTable')),
+        h('div', { class: 'btn-row' }, ['shoot', 'fight'].map((k) => h('span', { class: 'rule-pair' }, actionText('core', k), ' ', ruleButton(`core/actions:${k}`)))),
         h(
           'div',
           { class: 'btn-row' },
-          button(t('game.compact.diceShoot'), () => dice('shoot'), { small: true, iconName: 'target' }),
-          button(t('game.compact.diceFight'), () => dice('fight'), { small: true }),
           counteract ? null : button(op.onGuard ? t('game.op.endGuard') : t('game.compact.setGuard'), () => act({ type: 'operative/set', opId: op.id, onGuard: !op.onGuard }, t('game.undo.guardEnd')), { small: true }),
         ),
       ],

@@ -2,7 +2,7 @@
 //   shell (html/css/js/icons): cache-first, refreshed in the background (stale-while-revalidate)
 //   data (data/**/*.json):     network-first, cache fallback
 // Bump VERSION on release to drop old caches; the page then shows the "new version" toast.
-const VERSION = 'kt-2026-12-19.8';
+const VERSION = 'kt-2026-12-19.9';
 const SHELL_CACHE = `kt-shell-${VERSION}`;
 const DATA_CACHE = `kt-data-${VERSION}`;
 
@@ -46,6 +46,7 @@ const SHELL = [
   'src/core/kv.js',
   'src/core/loader.js',
   'src/core/overlay.js',
+  'src/core/composition.js',
   'src/core/markdown.js',
   'src/core/search.js',
   'src/core/settings.js',

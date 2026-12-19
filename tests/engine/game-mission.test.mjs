@@ -199,6 +199,24 @@ describe('initiative with cards (approved-ops procedures:ao-initiative)', () => 
     const s = run(begun(), { type: 'initiative/roll', rolls: { A: 3, B: 4 } });
     assert.throws(() => run(s, { type: 'initiative/set', player: 'A' }), /not finished/);
   });
+  it('roll-off played at the table: only its winner is recorded, the loser still gains the card', () => {
+    const before = begun();
+    const cardsB = before.players.B.initiativeCards.length;
+    let s = run(before, { type: 'initiative/set', player: 'A', rollWinner: 'A' });
+    assert.equal(s.initiative, 'A');
+    assert.equal(s.step, 'ready');
+    assert.equal(s.players.B.initiativeCards.length, cardsB + (before.rules.initiative.cardByTp?.[before.tp] ? 1 : 0));
+    assert.throws(() => run(before, { type: 'initiative/set', player: 'A' }), /not finished/);
+  });
+  it('a card played at the table leaves the hand; not while the roll-off is tracked', () => {
+    let s = begun();
+    s.players.A.initiativeCards = ['plus-minus-1'];
+    const t = run(s, { type: 'initiative/card-spent', player: 'A', cardId: 'plus-minus-1' });
+    assert.deepEqual(t.players.A.initiativeCards, []);
+    assert.throws(() => run(t, { type: 'initiative/card-spent', player: 'A', cardId: 'plus-minus-1' }), /does not hold/);
+    const rolled = run(s, { type: 'initiative/roll', rolls: { A: 3, B: 4 } });
+    assert.throws(() => run(rolled, { type: 'initiative/card-spent', player: 'A', cardId: 'plus-minus-1' }), /tracked/);
+  });
   it('no card is gained in TP4', () => {
     let s = begun();
     for (let tp = 1; tp <= 4; tp++) {

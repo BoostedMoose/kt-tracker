@@ -630,14 +630,27 @@ export function reduce(state, action, ctx) {
       log(s, 'initiative-pass', { player: a.player });
       return s;
     }
+    case 'initiative/card-spent': {
+      // a card played at the table (roll-off not tracked): it only leaves the player's hand
+      if (s.phase !== 'strategy' || s.step !== 'initiative') fail('not in initiative step');
+      if (s.initRoll) fail('the roll-off is tracked: use initiative/card');
+      const hand = s.players[a.player]?.initiativeCards || fail('player must be A|B');
+      const idx = hand.indexOf(a.cardId);
+      if (idx < 0) fail('player does not hold this card');
+      hand.splice(idx, 1);
+      log(s, 'initiative-card', { player: a.player, card: a.cardId, untracked: true });
+      return s;
+    }
     case 'initiative/set': {
       // The roll-off winner DECIDES who has initiative; a.player = the player who gets it.
       if (s.phase !== 'strategy' || s.step !== 'initiative') fail('not in initiative step');
       if (!PLAYERS.includes(a.player)) fail('player must be A|B');
       let rollWinner = null;
       if (s.rules.initiative?.cards) {
-        if (!s.initRoll?.decided) fail('initiative cards phase not finished');
-        const st = initiativeStanding(s);
+        // a.rollWinner: the roll-off (dice and cards) was played at the table and only its winner is recorded
+        const untracked = !s.initRoll && PLAYERS.includes(a.rollWinner);
+        if (!untracked && !s.initRoll?.decided) fail('initiative cards phase not finished');
+        const st = untracked ? { winner: a.rollWinner, loser: other(a.rollWinner) } : initiativeStanding(s);
         if (!st.winner) fail('tie with no current initiative holder');
         rollWinner = st.winner;
         // ao-initiative gain-card: the roll-off LOSER gains the card for this TP (not in excepted TPs)

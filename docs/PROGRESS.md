@@ -93,3 +93,7 @@ Append one dated entry per work session: what changed, what's next, any blockers
 - 2026-12-19 (fifth pass): Gefechtstisch UI (D18): scoreline, token field, card hand, effects; operative picking moved
   onto the table in both views; smoke drivers updated. Check green, smoke OK (guided, compact, combat).
 - Next: real-phone feel of the table with 10+ operative teams; dice animation in the combat assistant; result screen restyle.
+- 2026-12-19 (sixth pass): selection limits in the operative picker (D19, tried on the local KTDash sample: 45 of 52
+  teams yield limits, the rest are mission packs or irregular texts); compact initiative without dice; overflow now
+  scrolls (phase track, card hand, tables, header lines). Imported team content stays English: KTDash has no German.
+- Next: German team texts need a source the user owns (own-text paste per team item is not built yet).

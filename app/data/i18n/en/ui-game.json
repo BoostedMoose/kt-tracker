@@ -65,7 +65,14 @@
       "tacOpsHidden": "Tac ops stay hidden until their reveal condition is met.",
       "revealed": "Revealed simultaneously",
       "none": "None",
-      "incompleteTeams": "{n} incomplete teams hidden. Complete them under Teams."
+      "incompleteTeams": "{n} incomplete teams hidden. Complete them under Teams.",
+      "limitMax": "max {n}",
+      "limitList": "List of {k} operatives",
+      "limitGroupExact": "{names}: {have} of {n}",
+      "limitGroupUpTo": "{names}: {have}, at most {n}",
+      "limitsDerived": "These limits are derived from the team's selection rules. Check them against your team rules. The team editor lets you set a max per operative.",
+      "limitsBad": "The selection does not match the team's selection rules yet.",
+      "limitsOverride": "Use anyway"
     },
     "undo": {
       "tacGambit": "Tac op gambit",
@@ -416,17 +423,18 @@
       "score": "Scoring"
     },
     "compact": {
-      "chooseHint": "Choose the operative and its order. Tap the name for stats and weapons.",
       "apl": "APL {n}",
       "ownRules": "Own abilities and actions",
       "guardHint": "An enemy on guard may interrupt once in this activation, after an action.",
       "guardUsed": "{name} interrupted",
-      "diceShoot": "Dice assistant: Shoot",
-      "diceFight": "Dice assistant: Fight",
       "setGuard": "Is now on guard",
       "activationDone": "Activation finished",
       "counteractDone": "Counteract finished",
-      "counteractWith": "Counteract"
+      "rollOff": "Roll at the table: one D6 each, the higher result wins. Who wins a tie is listed under “Don't forget”.",
+      "rollOffCards": "Roll at the table: one D6 each, then alternate playing initiative cards or passing. Notes on ties and cards are under “Don't forget”.",
+      "whoWon": "Who won the roll-off?",
+      "cardSpent": "{name} used",
+      "rollsAtTable": "Rolls are made at the table. Record damage via the operative on the battle table."
     },
     "remind": {
       "title": "Don't forget",

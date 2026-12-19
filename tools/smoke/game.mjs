@@ -48,6 +48,8 @@ const STEP = `(() => {
   if (pick && (/aktivieren$/.test(prompt) || /Ziel|Gegner/.test(title) || /Gegenmaßnahme\\?/.test(prompt)) && !root.querySelector('.op-card.is-highlight')) return click(pick, 'op');
   const acts = q('.action-btn', root).filter(vis);
   if (acts.length && !window.__acted?.[prompt]) { (window.__acted ||= {})[prompt] = 1; const a = acts.find((b) => /Neu positionieren|Platzieren|Sprinten/.test(txt(b))) || acts.find((b) => !/Schießen|Kampf|Angriff|Wachsam/.test(txt(b))); if (a) return click(a, 'action'); }
+  const pickBtn = q('.pick-row .pick-btn', root).filter(vis);
+  if (pickBtn.length && !pickBtn.some((b) => b.classList.contains('is-on'))) return click(pickBtn[0], 'pick');
   const prim = q('.btn--primary', root).filter(vis).pop();
   if (prim) return click(prim, 'primary');
   const pass = q('.btn', root).filter(vis).find((b) => /^(Passen|Keine Gegenmaßnahme)$/.test(txt(b)));

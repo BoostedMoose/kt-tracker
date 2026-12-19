@@ -1364,3 +1364,121 @@
   75% { opacity: 1; transform: none; }
   100% { opacity: 0; transform: translateX(20%); }
 }
+
+/* selection limits in the operative picker */
+.limits {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.limit {
+  padding: 4px 8px;
+  box-shadow: inset 3px 0 0 var(--ok);
+}
+.limit.is-bad {
+  color: var(--warn);
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+.op-picker__name .badge {
+  margin-left: 6px;
+}
+
+/* compact initiative: who won the roll-off */
+.pick-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.btn.pick-btn {
+  min-height: 56px;
+  white-space: normal;
+  color: var(--player-strong);
+  box-shadow: inset 0 0 0 1px var(--player);
+}
+.btn.pick-btn.is-on {
+  color: var(--player-ink);
+  background: var(--player);
+}
+.held-cards,
+.rule-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- nothing is cut off: what does not fit scrolls ---------- */
+.phase-track {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.phase-track::-webkit-scrollbar {
+  display: none;
+}
+.phase-track__step {
+  flex: 1 0 auto;
+  padding: 6px 8px;
+  overflow: visible;
+  text-overflow: clip;
+}
+.field__team {
+  white-space: normal;
+  overflow: visible;
+}
+.hand__cards {
+  padding-top: 10px;
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.hand__cards::-webkit-scrollbar {
+  display: block;
+  height: 4px;
+}
+.hand__cards::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+}
+.hand__cards::after {
+  content: "";
+  flex: 0 0 4px;
+}
+.weapon-table,
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.sheet__body .prose,
+.game-step .prose {
+  overflow-x: auto;
+}
+.sheet__body pre,
+.game-step pre {
+  overflow-x: auto;
+}
+.score-side__name,
+.topbar__title,
+.topbar__subtitle {
+  overflow-x: auto;
+  text-overflow: clip;
+  scrollbar-width: none;
+}
+.score-side__name::-webkit-scrollbar,
+.topbar__title::-webkit-scrollbar,
+.topbar__subtitle::-webkit-scrollbar {
+  display: none;
+}
+.card__name,
+.picked-op__name,
+.op-card__name,
+.order-btn__name {
+  overflow-wrap: anywhere;
+}
+.order-pick,
+.field__tokens,
+.game-tools {
+  min-width: 0;
+}

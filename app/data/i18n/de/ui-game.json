@@ -65,7 +65,14 @@
       "tacOpsHidden": "Die Geheimeinsätze bleiben verborgen, bis ihre Aufdeckbedingung eintritt.",
       "revealed": "Gleichzeitig aufgedeckt",
       "none": "Keine",
-      "incompleteTeams": "{n} unvollständige Teams ausgeblendet. Vervollständige sie unter „Teams“."
+      "incompleteTeams": "{n} unvollständige Teams ausgeblendet. Vervollständige sie unter „Teams“.",
+      "limitMax": "max. {n}",
+      "limitList": "Liste mit {k} Kämpfern",
+      "limitGroupExact": "{names}: {have} von {n}",
+      "limitGroupUpTo": "{names}: {have}, höchstens {n}",
+      "limitsDerived": "Diese Grenzen sind aus den Auswahlregeln des Teams abgeleitet. Bitte mit deinen Teamregeln abgleichen. Im Team-Editor lässt sich „max.“ je Kämpfer festlegen.",
+      "limitsBad": "Die Auswahl passt noch nicht zu den Auswahlregeln des Teams.",
+      "limitsOverride": "Trotzdem übernehmen"
     },
     "undo": {
       "tacGambit": "Manöver des Geheimeinsatzes",
@@ -416,17 +423,18 @@
       "score": "Wertung"
     },
     "compact": {
-      "chooseHint": "Wähle den Kämpfer und seinen Befehl. Tippe auf den Namen für Werte und Waffen.",
       "apl": "APG {n}",
       "ownRules": "Eigene Fähigkeiten und Aktionen",
       "guardHint": "Ein wachsamer Gegner darf einmal in dieser Aktivierung nach einer Aktion unterbrechen.",
       "guardUsed": "{name} hat unterbrochen",
-      "diceShoot": "Würfelhilfe: Schießen",
-      "diceFight": "Würfelhilfe: Kämpfen",
       "setGuard": "Ist jetzt wachsam",
       "activationDone": "Aktivierung beendet",
       "counteractDone": "Gegenmaßnahme beendet",
-      "counteractWith": "Gegenmaßnahme"
+      "rollOff": "Würfelt am Tisch: jeder 1W6, das höhere Ergebnis gewinnt. Wer bei Gleichstand gewinnt, steht unter „Nicht vergessen“.",
+      "rollOffCards": "Würfelt am Tisch: jeder 1W6, dann abwechselnd Initiativekarten spielen oder passen. Hinweise zu Gleichstand und Karten stehen unter „Nicht vergessen“.",
+      "whoWon": "Wer hat den Wurf gewonnen?",
+      "cardSpent": "{name} eingesetzt",
+      "rollsAtTable": "Würfe werden am Tisch ausgeführt. Schaden trägst du über den Kämpfer auf dem Gefechtstisch ein."
     },
     "remind": {
       "title": "Nicht vergessen",

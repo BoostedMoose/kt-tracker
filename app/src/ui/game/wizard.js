@@ -11,6 +11,7 @@ import { toast } from '../components/toast.js';
 import { setupStep, deploymentPlan, other } from '../../engine/game.js';
 import { killzoneTags, GAME_OPTIONS } from '../../engine/game-rules.js';
 import { ensureGameSlice, gameState, newGame, act, playerName, MISSIONS, VIEWS } from './store.js';
+import { deriveLimits, checkSelection } from '../../core/composition.js';
 import { stepPanel, button, diceInput, secretGate, checkList, radioList, playerTag } from './parts.js';
 
 const PLAYERS = ['A', 'B'];
@@ -337,10 +338,23 @@ export function renderWizard({ el, ctx }) {
   function secretContent(g, kind, p, finish) {
     const roster = g.rosters?.[p] || { operatives: [], equipment: [] };
     const box = h('div', { class: 'stack' });
-    const redraw = () => fill(box, ...inner(), h('div', { class: 'btn-row btn-row--end' }, button(t('game.secret.done'), finish, { primary: true, iconName: 'lock' })));
+    // kill team selection rules (operative max, list sizes), read from the composition text; an editor max wins
+    const limits = kind === 'operatives' ? deriveLimits(roster.composition, roster.operatives || []) : null;
+    const redraw = () => {
+      const bad = limits ? checkSelection(limits, local.counts[p]).length > 0 : false;
+      fill(box, ...inner(), bad ? h('p', { class: 'callout callout--warn' }, t('game.wizard.limitsBad')) : null, h('div', { class: 'btn-row btn-row--end' }, button(t(bad ? 'game.wizard.limitsOverride' : 'game.secret.done'), finish, { primary: true, iconName: 'lock' })));
+    };
     const inner = () => {
       if (kind === 'operatives') {
         const counts = local.counts[p];
+        const maxOf = (o) => limits?.max[o.id] ?? o.max ?? null;
+        const opName = (id) => roster.operatives.find((o) => o.id === id)?.name || id;
+        const groupLine = (g) => {
+          const have = g.ops.reduce((a, id) => a + (counts[id] || 0), 0);
+          const names = g.ops.length > 3 ? t('game.wizard.limitList', { k: g.ops.length }) : g.ops.map(opName).join(', ');
+          const ok = g.kind === 'exact' ? have === g.n : have <= g.n;
+          return h('li', { class: ['limit', ok ? 'is-ok' : 'is-bad'] }, t(g.kind === 'exact' ? 'game.wizard.limitGroupExact' : 'game.wizard.limitGroupUpTo', { names, have, n: g.n }));
+        };
         return [
           roster.composition ? h('details', { class: 'composition' }, h('summary', {}, t('game.wizard.composition')), h('div', { class: 'prose', html: renderMarkdown(roster.composition) })) : null,
           h(
@@ -350,18 +364,20 @@ export function renderWizard({ el, ctx }) {
               h(
                 'li',
                 { class: 'op-picker__row' },
-                h('span', { class: 'op-picker__name' }, o.name, h('span', { class: 'muted small' }, ` ${t('game.stats.line', { apl: o.apl, move: o.move, save: o.save, wounds: o.wounds })}`)),
+                h('span', { class: 'op-picker__name' }, o.name, h('span', { class: 'muted small' }, ` ${t('game.stats.line', { apl: o.apl, move: o.move, save: o.save, wounds: o.wounds })}`), maxOf(o) != null ? h('span', { class: ['badge', (counts[o.id] || 0) >= maxOf(o) ? 'badge--brass' : 'badge--neutral'] }, t('game.wizard.limitMax', { n: maxOf(o) })) : null),
                 h(
                   'span',
                   { class: 'stepper' },
                   button('−', () => { counts[o.id] = Math.max(0, (counts[o.id] || 0) - 1); redraw(); }, { small: true }),
                   h('span', { class: 'stepper__value', 'aria-live': 'polite' }, String(counts[o.id] || 0)),
-                  button('+', () => { if (o.max == null || (counts[o.id] || 0) < o.max) counts[o.id] = (counts[o.id] || 0) + 1; redraw(); }, { small: true }),
+                  button('+', () => { counts[o.id] = (counts[o.id] || 0) + 1; redraw(); }, { small: true, disabled: maxOf(o) != null && (counts[o.id] || 0) >= maxOf(o) }),
                 ),
               ),
             ),
           ),
           h('p', { class: 'muted small' }, t('game.wizard.selected', { n: Object.values(counts).reduce((a, b) => a + b, 0) })),
+          limits?.groups.length ? h('ul', { class: 'limits' }, limits.groups.map(groupLine)) : null,
+          limits && roster.composition ? h('p', { class: 'muted small' }, t('game.wizard.limitsDerived')) : null,
         ];
       }
       if (kind === 'equipment') {

@@ -162,3 +162,16 @@ shake on damage, coin and VP pops, vibration. Operatives are picked by tapping a
 starts the activation (same in guided and compact view). Tokens that cannot be picked open the operative sheet.
 Why: one glance answers who is on turn, who is still ready, who is hurt and what can be played; the table mirrors the
 physical game. No rules logic moved: every mark is read from engine state. Effects respect `prefers-reduced-motion`.
+
+## D19: Selection limits from the composition text; compact view records roll results only (2026-12-19)
+Context: imported teams (KTDash) carry their selection rules only as English prose, so the operative picker allowed
+any number of every operative. The user also wants the compact view to stop asking for dice.
+Decision: `core/composition.js` reads leader lines, "N operatives selected from the following list", "other than X …
+each operative once" and "up to N X operatives" from `roster.composition` and returns per-operative max and group
+sizes. The picker disables "+" at the max, shows group counters and warns (with an explicit override) when the
+selection does not fit. A max set in the team editor wins. Nothing is derived at import, so existing rosters benefit.
+Compact view: the initiative roll-off (dice, ties, cards) is played at the table; the app records its winner
+(`initiative/set` with `rollWinner`) and who gets the initiative. Initiative cards used at the table are removed with
+`initiative/card-spent`. The dice assistant is no longer offered in the compact activation.
+Why: heuristic, so it warns instead of blocking and the text stays visible; rule 3 (never decide silently) holds.
+Limits the parser cannot express (weapon option limits, "if it also includes") remain the player's job.
