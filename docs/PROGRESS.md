@@ -133,3 +133,5 @@ Append one dated entry per work session: what changed, what's next, any blockers
 - 2026-12-20: "Kampfunfähig" step before removal (D28): `ui/game/incap.js`, engine fields `survive` / `lastAction`,
   2 engine tests, smoke `incap`. Check green (664 tests), all ten smokes OK. Not covered by a browser test: the same
   step reached from a combat outcome (only damage entered by hand is clicked through).
+- 2026-12-20: public repo prepared: README (install and use), start language English (`startLocale`, D29),
+  `.gitignore` covers rulebook files and local exports. Devices without a stored language choice now start in English.

@@ -1,6 +1,6 @@
 // Minimal headless-browser driver (Chrome DevTools Protocol, no dependencies) for UI smoke tests.
 // Usage: .tools/node/node.exe tools/smoke/cdp.mjs tools/smoke/game.mjs   (dev server must be running)
-// Env: KT_BROWSER = path to a Chromium browser (default: Edge), KT_BASE = app URL, KT_SMOKE_OUT = output dir.
+// Env: KT_LOCALE = language the pages are switched to (default de), KT_BROWSER = path to a Chromium browser (default: Edge), KT_BASE = app URL, KT_SMOKE_OUT = output dir.
 // It starts its own browser with an isolated profile in local/smoke (git-ignored) and stops only that process.
 // The script default-exports async ({ go, ev, shot, sleep, errors }) => {}.
 import { spawn } from 'node:child_process';
@@ -42,7 +42,16 @@ try {
     if (r.result?.exceptionDetails) throw new Error('eval: ' + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text));
     return r.result?.result?.value;
   };
-  const go = async (url) => { await send('Page.navigate', { url }); await sleep(1200); };
+  // The click-through scripts match German labels, the app starts in English (D29): every page is switched to
+  // KT_LOCALE (default de; "keep" leaves the app's own language). A watcher in the page repeats that after reloads
+  // and state resets a script does on its own.
+  const LOCALE = process.env.KT_LOCALE || 'de';
+  const SWITCH = `import('/src/ui/app.js').then(async (m) => { if (document.documentElement.classList.contains('is-booting') || m.app.store.getState().settings?.locale === '${LOCALE}') return false; await m.app.setLocale('${LOCALE}'); return true; }).catch(() => false)`;
+  if (LOCALE !== 'keep') await send('Page.addScriptToEvaluateOnNewDocument', { source: `setInterval(() => { ${SWITCH}; }, 250);` });
+  const go = async (url) => {
+    await send('Page.navigate', { url }); await sleep(1200);
+    if (LOCALE !== 'keep' && (await ev(SWITCH))) await sleep(400);
+  };
   let n = 0;
   // KT_AUDIT=1: layout audit at every screenshot (multi-line headings and buttons, uneven button rows, clipped text,
   // icons pushed onto their own line). Findings are printed as "AUDIT <shot>: …", they do not fail the run.

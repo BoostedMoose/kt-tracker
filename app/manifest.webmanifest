@@ -1,8 +1,8 @@
 {
   "name": "Kill Team Tracker",
   "short_name": "KT Tracker",
-  "description": "Begleiter für Kill Team (Genehmigte Einsätze): Spielablauf, Regeln, Zustände. Offline nutzbar.",
-  "lang": "de",
+  "description": "Companion for Kill Team (Approved Ops): game flow, rules, state tracking. Works offline.",
+  "lang": "en",
   "dir": "ltr",
   "start_url": "./#/",
   "scope": "./",

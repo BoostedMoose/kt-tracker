@@ -267,3 +267,11 @@ Decision: when damage would bring an operative to 0 wounds (combat outcome or da
 choose: remove (default, one tap), one free action then remove, or stays in play with 1 wound (fixed: the official rules of this kind, "Sani!" and the Tomb World reanimation, leave exactly 1; user decision 2026-12-20). The choice travels
 with the damage action (`lastAction`, `survive`); the engine only records it. The sheet lists both teams' rules whose
 text mentions incapacitation or removal. The free action itself is played at the table, not in the combat assistant.
+
+## D29: English is the start language, German stays the fallback (2026-12-20)
+Context: the repo is public now; new users should land in English. German is the complete locale (the validator
+requires it), English may have gaps.
+Decision: `manifest.startLocale: "en"` is the language shown until the user picks one in the settings;
+`defaultLocale: "de"` stays the fallback for missing texts and the locale the validator checks for completeness.
+A stored language choice is kept. The smoke driver switches every page to `KT_LOCALE` (default `de`) because the
+click-through scripts match German labels.

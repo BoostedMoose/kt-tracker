@@ -94,6 +94,7 @@ function validateData() {
   const defLocale = manifest.defaultLocale;
   const locales = manifest.locales || [];
   if (!defLocale || !locales.includes(defLocale)) err('manifest: defaultLocale must be listed in locales');
+  if (manifest.startLocale && !locales.includes(manifest.startLocale)) err('manifest: startLocale must be listed in locales');
 
   const packs = new Map();
   for (const id of manifest.packs || []) {

@@ -53,7 +53,7 @@ export async function loadAppData({ locale } = {}) {
   data.version = Date.now();
   applyToI18n(i18n, data);
   current = data;
-  lastLocale = locale || data.defaultLocale;
+  lastLocale = locale || data.startLocale;
   return data;
 }
 

@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "defaultLocale": "de",
+  "startLocale": "en",
   "locales": [ "de", "en" ],
   "packs": [ "core", "approved-ops-2026" ],
   "ui": [ "ui", "ui-game", "ui-roster", "ui-combat", "ui-map", "ui-help" ]

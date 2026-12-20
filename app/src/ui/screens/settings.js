@@ -152,7 +152,7 @@ export const settingsScreen = {
 
     const draw = () => {
       const s = store.getState().settings || {};
-      const locale = s.locale || ctx.data.defaultLocale;
+      const locale = s.locale || ctx.data.startLocale;
       const sources = new Map();
       for (const p of ctx.data.catalog.packs) for (const src of p.sources || []) if (!sources.has(src.title || src.id)) sources.set(src.title || src.id, src);
 

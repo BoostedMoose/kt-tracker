@@ -31,7 +31,7 @@ async function boot() {
   }
 
   const wanted = store.getState().settings?.locale;
-  i18n.setLocale(wanted && data.locales.includes(wanted) ? wanted : data.defaultLocale);
+  i18n.setLocale(wanted && data.locales.includes(wanted) ? wanted : data.startLocale);
   document.documentElement.lang = i18n.locale;
 
   app.shell = createShell(root, { store });

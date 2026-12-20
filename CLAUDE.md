@@ -4,7 +4,7 @@ A mobile-first, offline-capable web app that walks players through a full game o
 **Warhammer Kill Team (current edition) with the current Approved Ops ("Genehmigte Einsätze") mission pack**:
 setup → turning points → activations → every action → shooting/fight resolution → scoring.
 It tracks state (CP, VP, wounds, orders, tokens), reminds players of the exact rule at the point it applies,
-and lets updated rules be imported as data packs. German first; built for more languages.
+and lets updated rules be imported as data packs. German and English; built for more languages. The app starts in English (`startLocale`), German is the complete fallback locale.
 
 ## Golden rules (non-negotiable)
 

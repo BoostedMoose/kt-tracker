@@ -226,7 +226,7 @@ export function buildCatalog(packs) {
  * Fetch shipped data and merge imported packs.
  *   fetchJson(path) → Promise<json>  (path relative to the data root, e.g. "manifest.json")
  *   imported: user packs (rules/mission/killteam), overlays: overlay packs (D6)
- *   locales: which locales to load texts for (default: [manifest.defaultLocale])
+ *   locales: which locales to load texts for (default: [manifest.startLocale]; the default locale is always loaded)
  * Returns a `data` object:
  *   { manifest, catalog, texts: {loc:{packId:texts}}, overlays: {loc:{packId:texts}}, ui: {loc:strings},
  *     loadLocale(loc) → Promise (fetch texts + ui for another locale, cached), shippedIds }
@@ -234,6 +234,8 @@ export function buildCatalog(packs) {
 export async function loadData({ fetchJson, imported = [], overlays = [], locales } = {}) {
   const manifest = await fetchJson('manifest.json');
   const defaultLocale = manifest.defaultLocale || 'de';
+  // startLocale: language shown until the user picks one; defaultLocale stays the complete fallback language
+  const startLocale = (manifest.locales || []).includes(manifest.startLocale) ? manifest.startLocale : defaultLocale;
   const shippedIds = manifest.packs || [];
   const shipped = (
     await Promise.all(
@@ -250,6 +252,7 @@ export async function loadData({ fetchJson, imported = [], overlays = [], locale
   const data = {
     manifest,
     defaultLocale,
+    startLocale,
     locales: manifest.locales || [defaultLocale],
     shippedIds,
     catalog,
@@ -271,7 +274,7 @@ export async function loadData({ fetchJson, imported = [], overlays = [], locale
       });
     },
   };
-  await Promise.all([...new Set([defaultLocale, ...(locales || [])])].map((l) => data.loadLocale(l)));
+  await Promise.all([...new Set([defaultLocale, ...(locales?.length ? locales : [startLocale])])].map((l) => data.loadLocale(l)));
   return data;
 }
 

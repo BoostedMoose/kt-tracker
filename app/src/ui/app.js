@@ -44,6 +44,6 @@ export const app = {
   async applyLocale() {
     const data = getData();
     const loc = store.getState().settings?.locale;
-    await useLocale(loc && data?.locales.includes(loc) ? loc : data?.defaultLocale);
+    await useLocale(loc && data?.locales.includes(loc) ? loc : data?.startLocale);
   },
 };

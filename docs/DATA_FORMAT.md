@@ -2,7 +2,7 @@
 
 ## Files
 ```
-app/data/manifest.json              { schema, defaultLocale, locales[], packs[] }
+app/data/manifest.json              { schema, defaultLocale, startLocale?, locales[], packs[] }
 app/data/packs/<packId>.json        mechanics + structure
 app/data/i18n/<lang>/<packId>.json  texts for that pack
 app/data/i18n/<lang>/ui.json        UI strings

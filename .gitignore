@@ -1,3 +1,4 @@
+# Tooling and OS noise
 .tools/
 node_modules/
 .claude/settings.local.json
@@ -5,8 +6,18 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# User-owned / official source material: personal reference only, NEVER commit
+# Games Workshop material and anything derived from it: personal reference only, NEVER commit.
+# This repo ships no rulebook text, no datacards, no faction data and no official artwork.
 local/
-
-# Official team rules PDFs supplied by the user: personal reference only, NEVER commit
 ressources/
+resources/
+sources/
+*.pdf
+*.epub
+*.cbz
+*.docx
+
+# Kill teams and saved states exported from the app (they hold faction / datacard data)
+*.ktpack.json
+kt-tracker-20*.json
+exports/

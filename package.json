@@ -2,7 +2,7 @@
   "name": "kt-tracker",
   "version": "0.1.0",
   "private": true,
-  "description": "Kill Team companion & game tracker (Approved Ops) — mobile-first, offline-capable, data-driven, German-first.",
+  "description": "Kill Team companion & game tracker (Approved Ops) — mobile-first, offline-capable, data-driven, English and German.",
   "type": "module",
   "scripts": {
     "test": "node --test tests/",

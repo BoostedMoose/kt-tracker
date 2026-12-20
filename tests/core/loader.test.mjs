@@ -147,3 +147,25 @@ test('loadData: fetches manifest/packs/i18n, merges imports and inline texts, fe
   assert.equal(i.textInfo('core', 'actions', 'dash', 'text').overlay, true);
   assert.equal(data.catalog.resolve('extra/missions:m1').pack.origin, 'imported');
 });
+
+test('loadData: startLocale is the language before the user picks one, defaultLocale stays the fallback', async () => {
+  const files = {
+    'packs/core.json': shipped(),
+    'i18n/de/ui.json': { hi: 'Hallo' },
+    'i18n/en/ui.json': { hi: 'Hi' },
+  };
+  const load = (manifest, opts = {}) => loadData({ ...opts, fetchJson: async (p) => {
+    if (p === 'manifest.json') return manifest;
+    if (!(p in files)) throw new Error('404 ' + p);
+    return structuredClone(files[p]);
+  } });
+  const base = { schema: 1, defaultLocale: 'de', locales: ['de', 'en'], packs: ['core'] };
+  const en = await load({ ...base, startLocale: 'en' });
+  assert.equal(en.startLocale, 'en');
+  assert.equal(en.defaultLocale, 'de');
+  assert.deepEqual(Object.keys(en.texts).sort(), ['de', 'en'], 'start and fallback locale are both loaded');
+  assert.equal((await load(base)).startLocale, 'de', 'without startLocale the default locale starts');
+  assert.equal((await load({ ...base, startLocale: 'fr' })).startLocale, 'de', 'an unlisted startLocale is ignored');
+  const picked = await load({ ...base, startLocale: 'en' }, { locales: ['de'] });
+  assert.deepEqual(Object.keys(picked.texts), ['de'], 'a stored choice does not load the start locale');
+});
