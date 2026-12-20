@@ -80,7 +80,7 @@ smoke screenshots to `local/smoke/` (both git-ignored). The only outside program
 harness starts. Do not kill processes you did not start.
 
 **Git:** standing permission (granted 2026-12-19) to make **local commits** at milestones or meaningful checkpoints,
-only with `.\kt.ps1 check` green. Message format: `M<n>: <what>`. Never push. Never commit `local/` or `.tools/`.
+only with `.\kt.ps1 check` green. Message format: `M<n>: <what>`. Push to `origin` (public GitHub repo) only when the user explicitly asks. Never commit `local/` or `.tools/`.
 
 ## Detailed rules
 Path-scoped rules in `.claude/rules/` load automatically: `rules-data.md` (packs/sources),
