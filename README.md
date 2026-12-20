@@ -10,6 +10,12 @@ wounds, orders and tokens, and shows the rule that applies at each step.
 - Map generator with killzone layouts and fairness metrics
 - No build step, no dependencies, no account, no tracking: everything stays on your device
 
+| Game table | Combat assistant | Map generator | Rule diagrams | Home |
+|---|---|---|---|---|
+| <img src="docs/screenshots/game.png" width="170" alt="Firefight phase: both kill teams, the current step and what happens now"> | <img src="docs/screenshots/combat.png" width="170" alt="Combat assistant: step 1 of a shooting attack, weapon selection"> | <img src="docs/screenshots/map.png" width="170" alt="Map generator: random fair map with fire lanes overlay"> | <img src="docs/screenshots/diagram.png" width="170" alt="Rule diagram explaining cover in three steps"> | <img src="docs/screenshots/home.png" width="170" alt="Home screen with new game, map generator, rules, teams and settings"> |
+
+The operatives and weapons in the screenshots are invented test data.
+
 > **Unofficial fan project.** Not affiliated with or endorsed by Games Workshop. The app contains its own
 > paraphrases of the game flow, no rulebook text, no datacards and no official artwork. You need the official
 > rules to play. Kill teams are not included: enter your own in the roster editor or import them.
