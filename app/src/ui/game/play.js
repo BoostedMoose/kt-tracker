@@ -10,7 +10,7 @@ import { openSheet } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
 import { nextPrompt, availableActions, effectiveApl, effectiveMove, isInjured, initiativeDecider, other, requiredGambitsMissing, scoreOf, opsOf, readyCpGains } from '../../engine/game.js';
 import { ensureGameSlice, gameState, act, playerName, engineCtx, setMeta } from './store.js';
-import { remindersPanel } from './remind.js';
+import { remindersPanel, optionsOf, chosenOptions, openOptions } from './remind.js';
 import { resolveIncapacitated } from './incap.js';
 import { stepPanel, button, diceInput, secretGate, playerTag, radioList, checkList, helpTips, whyLine, infoButton, newcomerToggle, openGlossarySheet } from './parts.js';
 import { promptHelp, reasonRef, conditionRef, statusRefs, turningPointRef, combatStepHelp, SCORELINE_REFS } from './help.js';
@@ -849,6 +849,7 @@ export function renderPlay({ el, ctx }) {
             { class: ['team-ref', p === 'A' ? 'player-a' : 'player-b'] },
             h('h3', { class: 'section-title' }, playerTag(e, p), ' · ', r.name),
             group(t('game.tools.factionRules'), r.factionRules),
+            optionsOf(g, p).length ? [group(t('game.teamOpt.chosen'), chosenOptions(g, p)), h('div', { class: 'btn-row' }, button(t('game.teamOpt.choose'), () => openOptions(g, p), { small: true }))] : null,
             e.rules.options?.ploys === false ? null : group(t('game.tools.strategyPloys'), r.ploys?.strategy, cp),
             e.rules.options?.ploys === false ? null : group(t('game.tools.firefightPloys'), r.ploys?.firefight, cp),
             group(t('game.tools.equipment'), teamEq),

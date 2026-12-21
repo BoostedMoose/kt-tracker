@@ -8,7 +8,8 @@ import { h, icon } from '../dom.js';
 import { t } from '../../core/i18n.js';
 import { isInjured, effectiveApl, scoreOf, other } from '../../engine/game.js';
 import { playerName } from './store.js';
-import { teamItems, itemApplies, itemUsed, openItem } from './remind.js';
+import { tokenMarks } from './marks.js';
+import { teamItems, itemApplies, itemUsed, openItem, optionsOf, chosenOptions, openOptions } from './remind.js';
 
 const side = (p) => (p === 'A' ? 'player-a' : 'player-b');
 const MAX_COINS = 6;
@@ -58,20 +59,6 @@ export function scoreline(e, prev, { onExplain } = {}) {
   );
 }
 
-/** Two letters for a token; operatives sharing them are numbered. */
-function tokenMarks(e) {
-  const marks = {};
-  const groups = {};
-  for (const o of Object.values(e.operatives)) {
-    const words = o.name.replace(/\(.*?\)/g, ' ').split(/[\s\-–]+/).filter(Boolean);
-    const ini = ((words[0]?.[0] || '?') + (words[1]?.[0] || words[0]?.[1] || '')).toUpperCase();
-    (groups[`${o.player}:${ini}`] ||= []).push(o.id);
-    marks[o.id] = { ini, n: null };
-  }
-  for (const ids of Object.values(groups)) if (ids.length > 1) ids.forEach((id, i) => (marks[id].n = i + 1));
-  return marks;
-}
-
 function token(e, op, mark, { pickable, picked, active, onTap, prev }) {
   const max = op.stats.wounds;
   const pct = Math.max(0, Math.min(100, (op.wounds / max) * 100));
@@ -107,7 +94,7 @@ function token(e, op, mark, { pickable, picked, active, onTap, prev }) {
  */
 export function battlefield(g, prompt, { pickable = [], picked = null, onPick, onOpen, prev = null } = {}) {
   const e = g.engine;
-  const marks = tokenMarks(e);
+  const marks = tokenMarks(Object.values(e.operatives));
   const can = new Set(pickable);
   const activeId = e.firefight?.active?.opId || e.firefight?.counteract?.opId || null;
   const actor = e.phase === 'ended' ? null : prompt.player ?? (activeId ? e.operatives[activeId]?.player : null);
@@ -180,6 +167,10 @@ export function hand(g, prompt, { show = null, onShow } = {}) {
           h('span', { class: 'card__name' }, it.name),
         ),
       ),
+      // the team has options to select for the battle (e.g. tactics): always one tap away
+      optionsOf(g, shown).length
+        ? h('button', { type: 'button', class: ['card', 'card--opt', 'card--pick', { 'is-playable': !chosenOptions(g, shown).length }], onClick: () => openOptions(g, shown) }, h('span', { class: 'card__kind' }, t('game.remind.kind.opt')), h('span', { class: 'card__name' }, t('game.teamOpt.choose')))
+        : null,
     ),
   );
 }

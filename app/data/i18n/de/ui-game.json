@@ -494,7 +494,8 @@
         "fr": "Fraktionsregel",
         "sp": "Strategielist",
         "fp": "Gefechtslist",
-        "eq": "Fraktionsausrüstung"
+        "eq": "Fraktionsausrüstung",
+        "opt": "Option"
       },
       "timing": {
         "always": "Immer",
@@ -511,7 +512,8 @@
       "notePlaceholder": "z. B. gewählte Taktiken …",
       "addNote": "Notiz hinzufügen",
       "editNote": "Notiz ändern",
-      "noTeam": "Kein Kill Team hinterlegt: nur allgemeine Erinnerungen."
+      "noTeam": "Kein Kill Team hinterlegt: nur allgemeine Erinnerungen.",
+      "commandReRollCombat": "Im Kampfassistenten buchst du den Wiederholungswurf direkt am Würfel. Dieser Knopf ist für Würfe, die ihr am Tisch abhandelt."
     },
     "table": {
       "label": "Gefechtstisch",
@@ -546,6 +548,16 @@
       "trackRule": "Ablauf des Wendepunkts: Regel öffnen",
       "rulesFor": "Regeln dazu",
       "blockedBy": "Gesperrt durch"
+    },
+    "teamOpt": {
+      "sheetTitle": "Optionen des Kill Teams",
+      "choose": "Optionen wählen",
+      "none": "Dein Kill Team hat wählbare Optionen (z. B. Taktiken). Noch keine gewählt.",
+      "chosen": "Gewählte Optionen",
+      "text": "Regeltext",
+      "textFor": "Regeltext · {names}",
+      "hintPick": "Wähle, was dein Kill Team für dieses Gefecht erhält. Wie viele Optionen erlaubt sind und wann du sie ändern darfst, steht in deinen Teamregeln; die App begrenzt die Auswahl nicht.",
+      "manual": "Gewählte Optionen werden angezeigt, ihre Wirkung (z. B. zusätzliche Waffenregeln) verrechnet die App nicht automatisch."
     }
   }
 }

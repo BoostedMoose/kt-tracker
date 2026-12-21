@@ -275,3 +275,20 @@ Decision: `manifest.startLocale: "en"` is the language shown until the user pick
 `defaultLocale: "de"` stays the fallback for missing texts and the locale the validator checks for completeness.
 A stored language choice is kept. The smoke driver switches every page to `KT_LOCALE` (default `de`) because the
 click-through scripts match German labels.
+
+## D30: Team options, the core ploy in the hand, name-based token letters (2026-12-21)
+Context: KTDash keeps what a team selects for the battle (tactics, marks, boons, mutations: 7 teams in the data set)
+as options on every operative. The importer stored them, but no screen showed them. The Command Re-roll was only a
+reminder line and a button in the ploys sheet, not a card in the hand. Token letters were the first two initials, so
+operatives of one team often shared them and were told apart only by a number.
+Decision:
+- `core/roster.js teamOptions(team)` folds operative options into one list (tag from a `[XX]` name prefix, scope =
+  the operatives that have it). The choice is stored per player in the game memo (`memo[p].options`), made with the
+  operatives in the wizard and changeable at any time from the hand ("choose options" card), the reminders and the
+  kill teams sheet. Chosen options are cards of kind `opt`. The app does not cap the choice and does not apply
+  effects: the limits and effects are in the user's own team text, not in app data.
+- The Command Re-roll (`core/ploys:command-re-roll`) is a card in every hand, also without a roster and with the
+  teams' own ploys switched off; it is never marked used.
+- `ui/game/marks.js`: initial of the first word + initial of the word that tells the operative apart in its team; a
+  third letter when two names would still collide; numbers only for operatives with the same name.
+Not done: option texts are not covered by the own-text (PDF) import and cannot be edited in the roster editor.

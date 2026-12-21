@@ -42,7 +42,7 @@ export function gameReducer(slice = null, action) {
       if (action.memo) {
         const cur = slice.memo || {};
         next.memo = { ...cur };
-        for (const [p, m] of Object.entries(action.memo)) next.memo[p] = { note: cur[p]?.note || '', ...m, timing: { ...(cur[p]?.timing || {}), ...(m.timing || {}) } };
+        for (const [p, m] of Object.entries(action.memo)) next.memo[p] = { note: '', ...(cur[p] || {}), ...m, timing: { ...(cur[p]?.timing || {}), ...(m.timing || {}) } };
       }
       return next;
     }

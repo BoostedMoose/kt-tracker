@@ -135,3 +135,7 @@ Append one dated entry per work session: what changed, what's next, any blockers
   step reached from a combat outcome (only damage entered by hand is clicked through).
 - 2026-12-20: public repo prepared: README (install and use), start language English (`startLocale`, D29),
   `.gitignore` covers rulebook files and local exports. Devices without a stored language choice now start in English.
+- 2026-12-21: team options (D30: chapter-tactic style choices, 7 teams in the KTDash data), Command Re-roll as a hand
+  card, token letters derived from the names (`ui/game/marks.js`). New smoke `options`. Fixed: the memo reducer dropped
+  other memo fields when one was written. Next: option texts in the own-text import and the roster editor; KTDash
+  option `effects` strings (weapon rule changes) are stored but not applied.

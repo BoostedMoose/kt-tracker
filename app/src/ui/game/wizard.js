@@ -15,6 +15,9 @@ import { deriveLimits, checkSelection } from '../../core/composition.js';
 import { OPTIONS_BY_SOURCE } from '../../engine/game-rules.js';
 import { stepPanel, button, diceInput, secretGate, checkList, radioList, playerTag, infoButton } from './parts.js';
 import { setupHelp, missionRef, optionRef } from './help.js';
+import { teamOptions } from '../../core/roster.js';
+import { optionList } from './remind.js';
+import { setMeta } from './store.js';
 
 const PLAYERS = ['A', 'B'];
 const seqOf = (mission) => (mission === 'core' ? { pack: 'core', id: 'game-sequence' } : { pack: mission, id: 'ao-game-sequence' });
@@ -51,10 +54,10 @@ function buildOperatives(player, team, counts) {
 
 export function renderWizard({ el, ctx }) {
   ensureGameSlice();
-  const local = { key: null, teams: null, picks: {}, done: {}, rolls: null, kz: null, map: 1, crit: null, counts: { A: {}, B: {} }, eq: { A: new Set(), B: new Set() }, tac: {} };
+  const local = { key: null, teams: null, picks: {}, done: {}, rolls: null, kz: null, map: 1, crit: null, counts: { A: {}, B: {} }, opts: { A: {}, B: {} }, eq: { A: new Set(), B: new Set() }, tac: {} };
   const resetForStep = (key) => {
     if (local.key === key) return;
-    Object.assign(local, { key, done: {}, rolls: null, counts: { A: {}, B: {} }, eq: { A: new Set(), B: new Set() }, tac: {} });
+    Object.assign(local, { key, done: {}, rolls: null, counts: { A: {}, B: {} }, opts: { A: {}, B: {} }, eq: { A: new Set(), B: new Set() }, tac: {} });
   };
 
   const draw = () => {
@@ -406,6 +409,10 @@ export function renderWizard({ el, ctx }) {
           limits?.groups.length ? h('ul', { class: 'limits' }, limits.groups.map(groupLine)) : null,
           limits && roster.composition ? h('p', { class: 'muted small' }, t('game.wizard.limitsDerived')) : null,
           derived ? button(t(limits ? 'game.wizard.limitsOff' : 'game.wizard.limitsOn'), () => { limits = limits ? null : derived; redraw(); }, { small: true }) : null,
+          // options the team selects with its operatives (e.g. tactics): chosen here, shown in the hand during the battle
+          teamOptions(roster).length
+            ? [h('h3', { class: 'section-title' }, t('game.teamOpt.sheetTitle')), h('p', { class: 'muted small' }, t('game.teamOpt.hintPick')), optionList(teamOptions(roster), local.opts[p], (id, v) => { local.opts[p][id] = v; redraw(); }, (ids) => ids.map(opName).join(', '))]
+            : null,
         ];
       }
       if (kind === 'equipment') {
@@ -438,6 +445,7 @@ export function renderWizard({ el, ctx }) {
     if (kind === 'operatives') {
       const ops = buildOperatives(p, g.rosters?.[p] || {}, local.counts[p]);
       if (!ops.length) return toast(t('game.err.pickOperatives'), { tone: 'warn' }) && false;
+      if (Object.values(local.opts[p]).some(Boolean)) setMeta({ memo: { [p]: { options: { ...local.opts[p] } } } }, t('game.undo.memo'));
       return act({ type: 'setup/operatives', player: p, operatives: ops }, t('game.undo.operatives'));
     }
     if (kind === 'equipment') return act({ type: 'setup/equipment', player: p, equipment: [...local.eq[p]] }, t('game.undo.equipment'));

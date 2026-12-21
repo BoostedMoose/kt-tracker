@@ -1304,6 +1304,12 @@
 .card--eq {
   --kind: var(--info);
 }
+.card--opt {
+  --kind: var(--bone, var(--player));
+}
+.card--pick {
+  border-style: dashed;
+}
 .card__kind {
   font-size: 0.62rem;
   letter-spacing: 0.08em;
@@ -1837,4 +1843,27 @@
 }
 .incap-hints {
   margin: 10px 0;
+}
+
+/* options a kill team selects for the battle (remind.js optionList) */
+.opt-group + .opt-group {
+  margin-top: var(--space-3, 0.75rem);
+}
+.opt-row {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.opt-row .chip-btn {
+  justify-self: start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: left;
+}
+.opt-row .chip-btn .icon {
+  width: 16px;
+  height: 16px;
 }

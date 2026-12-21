@@ -325,3 +325,17 @@ describe('storage', () => {
     assert.equal(out.source.credit, 'Erfundene Testdaten');
   });
 });
+
+test('teamOptions: options on the operatives become one entry per name, with tag and scope', async () => {
+  const { teamOptions } = await import('../../app/src/core/roster.js');
+  const opt = (name, text = 'x') => ({ id: name, name, text });
+  const team = { operatives: [
+    { id: 'a', name: 'Rostwächter (fiktiv)', options: [opt('[RT] Zäh', 'Text Zäh'), opt('[RT] Flink'), opt('Schild')] },
+    { id: 'b', name: 'Rußläufer (fiktiv)', options: [opt('[RT] Zäh', 'Text Zäh'), opt('[RT] Flink')] },
+  ] };
+  const o = teamOptions(team);
+  assert.deepEqual(o.map((x) => [x.name, x.group, x.all, x.operatives.join()]), [['Zäh', 'RT', true, 'a,b'], ['Flink', 'RT', true, 'a,b'], ['Schild', '', false, 'a']]);
+  assert.equal(o[0].text, 'Text Zäh');
+  assert.deepEqual(teamOptions({ operatives: [{ id: 'a', name: 'x' }] }), []);
+  assert.deepEqual(teamOptions(null), []);
+});

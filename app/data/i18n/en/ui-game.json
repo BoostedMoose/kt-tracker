@@ -494,7 +494,8 @@
         "fr": "Faction rule",
         "sp": "Strategy ploy",
         "fp": "Firefight ploy",
-        "eq": "Faction equipment"
+        "eq": "Faction equipment",
+        "opt": "Option"
       },
       "timing": {
         "always": "Always",
@@ -511,7 +512,8 @@
       "notePlaceholder": "e.g. chosen tactics …",
       "addNote": "Add note",
       "editNote": "Change note",
-      "noTeam": "No kill team stored: general reminders only."
+      "noTeam": "No kill team stored: general reminders only.",
+      "commandReRollCombat": "In the combat assistant you book the re-roll directly at the die. This button is for rolls you resolve at the table."
     },
     "table": {
       "label": "Battle table",
@@ -546,6 +548,16 @@
       "trackRule": "Turning point sequence: open rule",
       "rulesFor": "Related rules",
       "blockedBy": "Blocked by"
+    },
+    "teamOpt": {
+      "sheetTitle": "Kill team options",
+      "choose": "Choose options",
+      "none": "Your kill team has options to select (e.g. tactics). None chosen yet.",
+      "chosen": "Chosen options",
+      "text": "Rule text",
+      "textFor": "Rule text · {names}",
+      "hintPick": "Select what your kill team gains for this battle. How many options are allowed and when you may change them is in your team rules; the app does not limit the choice.",
+      "manual": "Chosen options are shown, but the app does not apply their effects (e.g. extra weapon rules) automatically."
     }
   }
 }

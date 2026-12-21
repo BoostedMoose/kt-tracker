@@ -12,16 +12,21 @@ import { reminders } from '../../engine/reminders.js';
 import { act, setMeta, playerName, engineCtx, gameState } from './store.js';
 import { button, playerTag, whyLine } from './parts.js';
 import { factRef } from './help.js';
+import { teamOptions } from '../../core/roster.js';
 
 /** When a team item is shown. 'firefight' = the whole firefight phase, 'own'/'enemy' = that player's / the enemy's turn. */
 export const TIMINGS = ['always', 'strategy', 'firefight', 'own', 'enemy', 'end', 'off'];
-const DEFAULT_TIMING = { fr: 'always', sp: 'strategy', fp: 'firefight', eq: 'firefight' };
+const DEFAULT_TIMING = { fr: 'always', sp: 'strategy', fp: 'firefight', eq: 'firefight', opt: 'always' };
+/** The ploy every player has (core/ploys:command-re-roll); it is shown with the team's own items. */
+const COMMAND_RE_ROLL = 'core/ploys:command-re-roll';
 
 /** Every remindable item of a player's kill team: [{ key, kind, id, name, text, cp?, timing }]. */
 export function teamItems(g, p) {
-  const r = g.rosters?.[p];
-  if (!r) return [];
   const timing = g.memo?.[p]?.timing || {};
+  // core ploy: every player has it, also without a roster and when the teams' own ploys are left out
+  const core = [{ key: 'fp:core-command-re-roll', kind: 'fp', id: 'command-re-roll', name: i18n.text('core', 'ploys', 'command-re-roll', 'name'), text: i18n.text('core', 'ploys', 'command-re-roll', 'text'), cp: 1, timing: timing['fp:core-command-re-roll'] || DEFAULT_TIMING.fp, core: true, ref: COMMAND_RE_ROLL }];
+  const r = g.rosters?.[p];
+  if (!r) return core;
   const chosen = g.engine.players[p].equipment || [];
   const mk = (kind, list) => (list || []).map((x) => ({ key: `${kind}:${x.id}`, kind, id: x.id, name: x.name, text: x.text || '', cp: kind === 'sp' || kind === 'fp' ? x.cp ?? 1 : null, timing: timing[`${kind}:${x.id}`] || DEFAULT_TIMING[kind] }));
   const ploys = g.engine.rules?.options?.ploys !== false; // game option: the teams' own ploys can be left out
@@ -29,9 +34,20 @@ export function teamItems(g, p) {
     ...mk('fr', r.factionRules),
     ...(ploys ? mk('sp', r.ploys?.strategy) : []),
     ...(ploys ? mk('fp', r.ploys?.firefight) : []),
+    ...core,
+    // options chosen for this battle (e.g. a tactic selected with the kill team)
+    ...mk('opt', chosenOptions(g, p)),
     // equipment: only what was chosen at setup, or all of it when no equipment step was played
     ...mk('eq', (r.equipment || []).filter((x) => !chosen.length || chosen.includes(`team:${x.id}`))),
   ];
+}
+
+/** The team's selectable options and the ones chosen for this battle. */
+export const optionsOf = (g, p) => teamOptions(g.rosters?.[p]);
+export function chosenOptions(g, p) {
+  const on = g.memo?.[p]?.options || {};
+  const names = (ids) => ids.map((id) => g.rosters[p].operatives.find((o) => o.id === id)?.name || id).join(', ');
+  return optionsOf(g, p).filter((o) => on[o.id]).map((o) => ({ ...o, name: o.all ? o.name : `${o.name} (${names(o.operatives)})` }));
 }
 
 /** Does an item with this timing apply now, for player p? */
@@ -48,7 +64,7 @@ export function itemApplies(timing, e, prompt, p) {
   return false;
 }
 
-export const itemUsed = (e, p, it) => (it.kind === 'sp' ? e.players[p].gambitsUsed.includes(it.id) : it.kind === 'fp' ? e.players[p].firefightPloysUsed.includes(it.id) : false);
+export const itemUsed = (e, p, it) => (it.core ? false : it.kind === 'sp' ? e.players[p].gambitsUsed.includes(it.id) : it.kind === 'fp' ? e.players[p].firefightPloysUsed.includes(it.id) : false);
 
 /** Text for one engine reminder. */
 function factText(g, r) {
@@ -120,8 +136,10 @@ export function openItem(g0, p, key) {
           body,
           h('p', { class: 'muted small' }, playerTag(e, p), ' · ', t(`game.remind.kind.${it.kind}`), it.cp != null ? ` · ${t('badge.cp', { n: it.cp })}` : ''),
           h('div', { class: 'prose', html: renderMarkdown(it.text || t('game.remind.noText')) }),
+          it.kind === 'opt' ? h('p', { class: 'muted small' }, t('game.teamOpt.manual')) : null,
+          it.core && e.phase === 'firefight' ? h('p', { class: 'muted small' }, t('game.remind.commandReRollCombat')) : null,
           use ? h('div', { class: 'btn-row' }, use) : null,
-          whyLine(it.kind === 'sp' || it.kind === 'fp' ? 'core/ploys:ploy-rules' : it.kind === 'eq' ? 'core/equipment:equipment-rules' : null, { text: t('game.help.rulesFor') }),
+          whyLine(it.ref ? it.ref : it.kind === 'sp' || it.kind === 'fp' ? 'core/ploys:ploy-rules' : it.kind === 'eq' ? 'core/equipment:equipment-rules' : null, { text: t('game.help.rulesFor') }),
           h('h3', { class: 'section-title' }, t('game.remind.when')),
           h(
             'div',
@@ -130,6 +148,52 @@ export function openItem(g0, p, key) {
               h('button', { type: 'button', class: ['chip-btn', { 'is-on': it.timing === tm }], role: 'radio', 'aria-checked': it.timing === tm ? 'true' : 'false', onClick: () => { setMeta({ memo: { [p]: { timing: { [it.key]: tm } } } }, t('game.undo.memo')); draw(); } }, t(`game.remind.timing.${tm}`)),
             ),
           ),
+        );
+      };
+      draw();
+    },
+  });
+}
+
+/**
+ * Checklist of a team's selectable options. The rules that limit the choice are in the option texts themselves
+ * (the app does not know them), so nothing is capped here. onToggle(id, on) stores the choice.
+ */
+export function optionList(options, on, onToggle, opNames) {
+  const groups = [...new Set(options.map((o) => o.group))];
+  return groups.map((grp) =>
+    h(
+      'div',
+      { class: 'opt-group' },
+      grp ? h('h4', { class: 'team-ref__head' }, grp) : null,
+      options.filter((o) => o.group === grp).map((o) =>
+        h(
+          'div',
+          { class: ['opt-row', { 'is-on': !!on[o.id] }] },
+          h('button', { type: 'button', class: ['chip-btn', { 'is-on': !!on[o.id] }], role: 'checkbox', 'aria-checked': on[o.id] ? 'true' : 'false', onClick: () => onToggle(o.id, !on[o.id]) }, on[o.id] ? icon('check') : null, o.name),
+          h('details', { class: 'ability' }, h('summary', {}, o.all ? t('game.teamOpt.text') : t('game.teamOpt.textFor', { names: opNames(o.operatives) })), h('div', { class: 'prose', html: renderMarkdown(o.text || t('game.remind.noText')) })),
+        ),
+      ),
+    ),
+  );
+}
+
+/** Sheet to choose or change a team's options during the battle. */
+export function openOptions(g0, p) {
+  openSheet({
+    title: t('game.teamOpt.sheetTitle'),
+    content: (body, sheet) => {
+      const draw = () => {
+        const g = gameState();
+        if (!g) return sheet.close();
+        const on = g.memo?.[p]?.options || {};
+        const opNames = (ids) => ids.map((id) => g.rosters[p].operatives.find((o) => o.id === id)?.name || id).join(', ');
+        fill(
+          body,
+          h('p', { class: 'muted small' }, playerTag(g.engine, p), ' · ', g.rosters?.[p]?.name || ''),
+          h('p', { class: 'muted small' }, t('game.teamOpt.hintPick')),
+          optionList(optionsOf(g, p), on, (id, v) => { setMeta({ memo: { [p]: { options: { ...on, [id]: v } } } }, t('game.undo.memo')); draw(); }, opNames),
+          h('p', { class: 'muted small' }, t('game.teamOpt.manual')),
         );
       };
       draw();
@@ -170,7 +234,7 @@ export function remindersPanel(g, { open = false } = {}) {
     const mine = [...facts.filter((r) => r.player === p), ...mission.filter((m) => m.player === p).map((m) => ({ ...m, mission: true }))];
     const note = g.memo?.[p]?.note;
     // the team's own items at their moment; a ploy only while it can still be paid and was not used this turning point
-    const items = teamItems(g, p).filter((it) => itemApplies(it.timing, e, prompt, p) && !itemUsed(e, p, it) && (it.cp == null || e.players[p].cp >= it.cp));
+    const items = teamItems(g, p).filter((it) => !it.core && itemApplies(it.timing, e, prompt, p) && !itemUsed(e, p, it) && (it.cp == null || e.players[p].cp >= it.cp));
     count += mine.length + items.length + (note ? 1 : 0);
     return h(
       'div',
@@ -180,6 +244,7 @@ export function remindersPanel(g, { open = false } = {}) {
       items.length
         ? h('ul', { class: 'remind__items' }, items.map((it) => h('li', {}, h('button', { type: 'button', class: ['remind-item', `remind-item--${it.kind}`], onClick: () => openItem(g, p, it.key) }, h('span', { class: 'remind-item__kind' }, t(`game.remind.kind.${it.kind}`)), h('span', { class: 'remind-item__name' }, it.name), it.cp != null ? h('span', { class: 'remind-item__cp' }, t('badge.cp', { n: it.cp })) : null))))
         : null,
+      optionsOf(g, p).length && !chosenOptions(g, p).length ? h('ul', { class: 'remind__facts' }, h('li', { class: 'remind__fact remind__fact--warn' }, h('span', {}, t('game.teamOpt.none')), button(t('game.teamOpt.choose'), () => openOptions(g, p), { small: true }))) : null,
       note ? h('p', { class: 'remind__note' }, icon('info'), note) : null,
       g.rosters?.[p] || note ? null : h('p', { class: 'muted small' }, t('game.remind.noTeam')),
       h('div', { class: 'btn-row' }, button(t(note ? 'game.remind.editNote' : 'game.remind.addNote'), () => openNote(g, p), { small: true })),

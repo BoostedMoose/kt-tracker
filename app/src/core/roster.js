@@ -172,6 +172,31 @@ export function normalizeTeam(t, taken = new Set()) {
   };
 }
 
+/**
+ * Options a kill team selects for the battle (KTDash operative options, e.g. a tactic or boon chosen at team selection).
+ * They sit on the operatives; the same option on several operatives is one entry here.
+ * → [{ id, name, group, text, operatives: [opId], all }]   group = the "[TAG]" prefix of the name, all = every operative has it
+ */
+export function teamOptions(team) {
+  const ops = arr(team?.operatives).filter(isPlainObject);
+  const by = new Map();
+  for (const op of ops) {
+    for (const o of arr(op.options).filter(isPlainObject)) {
+      const full = str(o.name);
+      if (!full) continue;
+      const id = slugify(full, 'option');
+      let e = by.get(id);
+      if (!e) {
+        const m = /^\[([^\]]+)\]\s*(.+)$/.exec(full);
+        e = { id, name: m ? m[2] : full, group: m ? m[1] : '', text: typeof o.text === 'string' ? o.text : '', operatives: [] };
+        by.set(id, e);
+      }
+      e.operatives.push(op.id);
+    }
+  }
+  return [...by.values()].map((e) => ({ ...e, all: e.operatives.length === ops.length }));
+}
+
 export function normalizeKtpack(json) {
   const src = isPlainObject(json) ? clone(json) : {};
   const teams = arr(src.teams).filter(isPlainObject);
