@@ -34,6 +34,7 @@ Open `http://localhost:8080`. The server also prints a LAN address: open that on
 "Add to Home Screen" to install the app.
 
 Other port: `node tools/serve.mjs --port 9000`. On Windows you can use `.\kt.ps1 serve` instead.
+`PORT` and `HOST` in the environment work too, and the `Procfile` names the start command for tools that read one.
 
 `app/` is a plain static site, so any static web server or host works too.
 

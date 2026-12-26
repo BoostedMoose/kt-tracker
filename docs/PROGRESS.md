@@ -139,3 +139,5 @@ Append one dated entry per work session: what changed, what's next, any blockers
   card, token letters derived from the names (`ui/game/marks.js`). New smoke `options`. Fixed: the memo reducer dropped
   other memo fields when one was written. Next: option texts in the own-text import and the roster editor; KTDash
   option `effects` strings (weapon rule changes) are stored but not applied.
+- 2026-12-26: `Procfile` and `HOST` for the dev server, so that a launcher can start the app like any other (D31).
+  The start by hand is unchanged.

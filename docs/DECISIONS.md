@@ -292,3 +292,11 @@ Decision:
 - `ui/game/marks.js`: initial of the first word + initial of the word that tells the operative apart in its team; a
   third letter when two names would still collide; numbers only for operatives with the same name.
 Not done: option texts are not covered by the own-text (PDF) import and cannot be edited in the roster editor.
+
+## D31: Procfile, PORT and HOST (2026-12-26)
+Context: the owner starts several self-made apps from one launcher and wants one convention for all of them, without
+any app depending on that launcher.
+Decision: the start command stands in a `Procfile` (`web: node tools/serve.mjs`), a format many tools read. The dev
+server takes `PORT` and now also `HOST` from the environment; `--port` and `--host` go first, and the defaults stay
+(8080, all interfaces). Nothing in the project names the launcher. Teams and games are stored per address and port in
+the browser, so whoever starts the app should keep the port.

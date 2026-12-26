@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Zero-dependency static dev server for app/.
-//   node tools/serve.mjs [--port 8080] [--host 0.0.0.0]
+//   node tools/serve.mjs [--port 8080] [--host 0.0.0.0]   (or PORT and HOST in the environment)
 // Binds to all interfaces by default so a phone on the same Wi-Fi can open the printed LAN URL.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ const opt = (name, def) => {
   return i >= 0 && argv[i + 1] ? argv[i + 1] : def;
 };
 const PORT = Number(opt('port', process.env.PORT || 8080));
-const HOST = opt('host', '0.0.0.0');
+const HOST = opt('host', process.env.HOST || '0.0.0.0');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
